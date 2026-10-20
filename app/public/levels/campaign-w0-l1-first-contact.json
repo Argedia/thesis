@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w0-l1-first-contact",
   "title": "W1-L1 · Primer contacto",
   "initialState": [
@@ -40,7 +41,6 @@
       "SIZE": "forbidden",
       "PEEK": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

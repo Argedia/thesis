@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-03-queue-stack-reverse",
   "title": "W3-L4 · Invertir cola con pila auxiliar",
   "initialState": [
@@ -63,7 +64,6 @@
       "GET_TAIL": "forbidden",
       "SIZE": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

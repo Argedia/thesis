@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w0-l3-read-before-run",
   "title": "W1-L3 · Descripción, bloques y salida",
   "initialState": [
@@ -48,7 +49,6 @@
       "REVERSE": "forbidden",
       "CLEAR": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 1,
       "var_binary_operation:arithmetic": 0,

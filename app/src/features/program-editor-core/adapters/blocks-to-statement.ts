@@ -256,7 +256,7 @@ const normalizeEditorBlock = (block: EditorBlock): EditorBlock => {
 blocksToStatements = (blocks: EditorBlock[]): import("../types").StatementNode[] =>
 	blocks.map(normalizeEditorBlock).map(editorBlockToStatement);
 
-export const migrateEditorBlocksToProgram = (
+export const editorBlocksToProgram = (
 	blocks: EditorBlock[],
 	programId = "program-root"
 ): ProgramNode => ({

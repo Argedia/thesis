@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "mixed-playground",
   "title": "Mixed Playground",
   "initialState": [
@@ -95,7 +96,6 @@
       "GET_TAIL": "permitted",
       "SIZE": "permitted"
     },
-    "forbiddenBlocks": [],
     "maxSteps": 99
   },
   "playLayout": {

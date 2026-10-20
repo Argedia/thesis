@@ -1,0 +1,169 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { LEVEL_FORMAT_VERSION } from "@thesis/game-system";
+import {
+  CAMPAIGN_WORLD_FORMAT_VERSION,
+  LocalProgressRepository,
+  LocalUiPreferencesRepository,
+  parseCampaignWorldDefinitions,
+  parseImportedLevelDefinition,
+  parseLevelDefinition,
+  parseLevelDefinitions
+} from "@thesis/storage";
+import {
+  deserializeProgramDocument,
+  serializeProgramDocument
+} from "../app/src/features/program-editor-core/persistence";
+import type { EditorDocument } from "../app/src/features/program-editor-core/types";
+
+const readJson = (relativePath: string): unknown =>
+  JSON.parse(readFileSync(new URL(relativePath, import.meta.url), "utf8")) as unknown;
+
+describe("persisted format versions", () => {
+  it("parses bundled levels explicitly stored as level format v1", () => {
+    const levels = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+
+    expect(levels.length).toBeGreaterThan(0);
+    expect(levels.every((level) => level.schemaVersion === LEVEL_FORMAT_VERSION)).toBe(true);
+  });
+
+  it("parses bundled campaign worlds explicitly stored as campaign format v1", () => {
+    const worlds = parseCampaignWorldDefinitions(
+      readJson("../app/public/levels/campaign-worlds.json")
+    );
+
+    expect(worlds.length).toBeGreaterThan(0);
+    expect(
+      worlds.every((world) => world.schemaVersion === CAMPAIGN_WORLD_FORMAT_VERSION)
+    ).toBe(true);
+  });
+
+  it("rejects a future level version instead of guessing its shape", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+
+    expect(() => parseLevelDefinition({ ...level, schemaVersion: 999 })).toThrow(
+      /schemaVersion/
+    );
+    const { schemaVersion: _schemaVersion, ...unversioned } = level!;
+    expect(() => parseLevelDefinition(unversioned)).toThrow(/schemaVersion/);
+  });
+
+  it("serializes editor documents as v3 and rejects obsolete versions", () => {
+    const document: EditorDocument = {
+      activeRoutineId: "routine-main",
+      routines: [
+        {
+          id: "routine-main",
+          name: "principal",
+          program: {
+            id: "program-main",
+            kind: "program",
+            statements: []
+          }
+        }
+      ]
+    };
+
+    expect(serializeProgramDocument(document)).toEqual({
+      version: 3,
+      activeRoutineId: "routine-main",
+      routines: document.routines
+    });
+
+    expect(() => deserializeProgramDocument({
+      version: 2,
+      program: {
+        id: "program-v2",
+        kind: "program",
+        statements: []
+      }
+    } as never)).toThrow(/Unsupported editor document version/);
+
+    expect(() => deserializeProgramDocument({ blocks: [] } as never)).toThrow(
+      /Unsupported editor document version/
+    );
+  });
+
+  it("normalizes a minimal imported level with safe defaults", () => {
+    const level = parseImportedLevelDefinition({
+      id: "minimal",
+      title: "Minimal",
+      initialState: [{ id: "S", kind: "stack", values: [] }],
+      goalState: [{ id: "S", kind: "stack", values: [1] }],
+      constraints: { allowedOperations: ["push"] }
+    });
+
+    expect(level.schemaVersion).toBe(LEVEL_FORMAT_VERSION);
+    expect(level.constraints.maxSteps).toBe(99);
+    expect(level.constraints.operationPolicy.PUSH).toBe("permitted");
+    expect(level.constraints.operationPolicy.POP).toBe("forbidden");
+    expect(level.playLayout.initialPanel).toBe("board");
+    expect(level.metadata.structuresUsed).toEqual(["stack"]);
+  });
+
+  it("rejects malformed level identities and snapshots", () => {
+    expect(() => parseImportedLevelDefinition({
+      id: "",
+      title: "Broken",
+      initialState: [{ id: "S", kind: "tree", values: [] }],
+      goalState: [],
+      constraints: {}
+    })).toThrow(/Imported level is invalid/);
+  });
+
+  it("roundtrips progress and preferences and falls back on corrupt storage", async () => {
+    const values = new Map<string, string>();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, value: string) => { values.set(key, value); },
+        removeItem: (key: string) => { values.delete(key); },
+        clear: () => values.clear()
+      }
+    });
+    const progress = new LocalProgressRepository("progress-test");
+    const preferences = new LocalUiPreferencesRepository("preferences-test");
+    const preferenceValue = {
+      player: { activePanel: "steps" as const, isSecondaryPanelOpen: true },
+      editor: {
+        leftPanel: "palette" as const,
+        rightPanel: "inspector" as const,
+        bottomPanel: "timeline" as const,
+        openTabs: ["canvas" as const, "preview" as const]
+      }
+    };
+
+    await progress.saveProgress({ completedLevelIds: ["one"], lastPlayedLevelId: "one" });
+    await preferences.savePreferences(preferenceValue);
+    expect(await progress.loadProgress()).toEqual({ completedLevelIds: ["one"], lastPlayedLevelId: "one" });
+    expect(await preferences.loadPreferences()).toEqual(preferenceValue);
+
+    values.set("progress-test", "not-json");
+    values.set("preferences-test", JSON.stringify({ unexpected: true }));
+    expect(await progress.loadProgress()).toEqual({ completedLevelIds: [] });
+    expect(await preferences.loadPreferences()).toBeNull();
+  });
+
+  it("persists and reloads an editor document without semantic loss", () => {
+    const document: EditorDocument = {
+      activeRoutineId: "routine-main",
+      routines: [{
+        id: "routine-main",
+        name: "principal",
+        program: {
+          id: "program-main",
+          kind: "program",
+          statements: [{
+            id: "loop",
+            kind: "while",
+            condition: { id: "false", kind: "literal", outputType: "boolean", valueType: "boolean", value: false },
+            body: []
+          }]
+        }
+      }]
+    };
+
+    expect(deserializeProgramDocument(serializeProgramDocument(document))).toEqual(document);
+  });
+});

@@ -105,7 +105,7 @@ Archivo principal:
 Responsabilidad:
 
 - definir modelo de nivel;
-- definir restricciones (`allowedOperations`, `forbiddenBlocks`, `maxSteps`);
+- definir restricciones (`operationPolicy`, `blockLimits`, `maxSteps`);
 - definir layout de juego y editor;
 - validar un programa contra estado objetivo.
 
@@ -254,7 +254,7 @@ El editor tiene dos capas conceptuales:
 
 1. **modelo semántico tree-first**  
    vive en `app/src/features/program-editor-core`;
-2. **editor DOM/imperativo legacy-compatible**  
+2. **proyección visual DOM/imperativa**
    vive en `app/src/play-editor`.
 
 Documentos de apoyo ya existentes:
@@ -414,7 +414,7 @@ Archivos clave:
 Responsabilidad:
 
 - derivar paleta desde nivel y documento;
-- mutar árbol legacy;
+- mutar árbol visual proyectado;
 - aplicar drop en root, ramas y slots;
 - construir previews de drag;
 - buscar bloques.
@@ -697,7 +697,7 @@ Ver:
 ### 18.1 Fuente de verdad
 
 - árbol semántico primero;
-- legacy blocks como adaptación de interacción/render.
+- bloques visuales como adaptación de interacción/render.
 
 ### 18.2 Editor imperativo
 
@@ -727,7 +727,7 @@ Consecuencia:
 
 ### 19.1 Doble modelo
 
-Aunque árbol manda, todavía existe proyección legacy para el editor DOM.  
+Aunque árbol manda, todavía existe una proyección visual para el editor DOM.
 Eso introduce riesgo en:
 
 - roundtrip de tipos;

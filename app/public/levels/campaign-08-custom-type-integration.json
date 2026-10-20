@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-08-custom-type-integration",
   "title": "Campaign 08 · Integrate Custom Type + Default DS",
   "initialState": [
@@ -81,7 +82,6 @@
       "GET_TAIL": "forbidden",
       "SIZE": "forbidden"
     },
-    "forbiddenBlocks": [],
     "maxSteps": 14,
     "valueDomain": {
       "numericOnly": true

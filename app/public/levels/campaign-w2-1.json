@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w2-1",
   "title": "W2-L3 · Destapar y restaurar",
   "initialState": [
@@ -91,7 +92,6 @@
       "REVERSE": "forbidden",
       "CLEAR": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

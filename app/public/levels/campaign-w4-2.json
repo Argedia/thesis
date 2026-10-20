@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w4-2",
   "title": "W4-L3 · Primer helper sobre lista",
   "initialState": [
@@ -71,7 +72,6 @@
       "REVERSE": "forbidden",
       "CLEAR": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

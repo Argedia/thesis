@@ -1,15 +1,10 @@
 import type { StructureSnapshot } from "@thesis/core-engine";
-import type { EditorDocument, RoutineNode, ProgramNode } from "./ast";
+import type { EditorDocument, RoutineNode } from "./ast";
 
 export interface SerializedEditorDocument {
 	version: 3;
 	routines: RoutineNode[];
 	activeRoutineId: string;
-}
-
-export interface SerializedEditorDocumentV2 {
-	version: 2;
-	program: ProgramNode;
 }
 
 export interface EditorSurfaceAdapter {

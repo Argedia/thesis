@@ -1,20 +1,18 @@
 import type {
   EditorDocument,
-  SerializedEditorDocument,
-  SerializedEditorDocumentV2
+  SerializedEditorDocument
 } from "./types";
 import { createEditorDocument } from "./tree";
 import {
   deserializeEditorDocument as deserializeViaAdapter,
-  serializeEditorDocument,
-  type LegacySerializedEditorDocument
+  serializeEditorDocument
 } from "./adapters/index";
 
 export const serializeProgramDocument = (document: EditorDocument): SerializedEditorDocument =>
   serializeEditorDocument(document);
 
 export const deserializeProgramDocument = (
-  payload: SerializedEditorDocument | SerializedEditorDocumentV2 | LegacySerializedEditorDocument
+  payload: SerializedEditorDocument
 ): EditorDocument => deserializeViaAdapter(payload);
 
 export const createEmptyEditorDocument = () => createEditorDocument();

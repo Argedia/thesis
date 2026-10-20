@@ -1,5 +1,6 @@
 [
   {
+    "schemaVersion": 1,
     "id": "world-thesis-onboarding",
     "name": "W1 · Familiarización con el editor",
     "theme": "onboarding",
@@ -83,6 +84,7 @@
     }
   },
   {
+    "schemaVersion": 1,
     "id": "world-thesis-stack",
     "name": "W2 · Las torres de pila",
     "theme": "stack",
@@ -178,6 +180,7 @@
     }
   },
   {
+    "schemaVersion": 1,
     "id": "world-thesis-queue",
     "name": "W3 · Las rutas de cola",
     "theme": "queue",
@@ -273,6 +276,7 @@
     }
   },
   {
+    "schemaVersion": 1,
     "id": "world-thesis-list",
     "name": "W4 · El taller de listas",
     "theme": "list",
@@ -368,6 +372,7 @@
     }
   },
   {
+    "schemaVersion": 1,
     "id": "world-thesis-integration",
     "name": "W5 · La prueba final de estructuras",
     "theme": "integration",

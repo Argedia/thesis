@@ -1,2 +1,2 @@
 export { editorBlockToExpression } from "./blocks-to-expression";
-export { editorBlockToStatement, migrateEditorBlocksToProgram } from "./blocks-to-statement";
+export { editorBlockToStatement, editorBlocksToProgram } from "./blocks-to-statement";

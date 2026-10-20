@@ -771,10 +771,6 @@
 	min-width: 0;
 }
 
-/* legacy classes kept for compat */
-.ide-output-line.primary { color: #5dca8a; }
-.ide-output-line.muted   { color: #4a607a; }
-
 /* console-specific */
 .console-muted  { color: #7a8ea8; font-style: italic; }
 .console-status { color: #1a7a45; font-weight: 600; }

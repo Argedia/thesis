@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w0-l2-step-and-reset",
   "title": "W1-L2 · Step y reset",
   "initialState": [
@@ -41,7 +42,6 @@
       "SIZE": "forbidden",
       "PEEK": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

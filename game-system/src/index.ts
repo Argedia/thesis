@@ -63,7 +63,6 @@ export const getRequiredOperationsFromPolicy = (
 
 export interface LevelConstraints {
   operationPolicy: LevelOperationPolicy;
-  forbiddenBlocks: string[];
   requiredBlockKinds?: string[];
   blockLimits?: Record<string, number>;
   maxSteps: number;
@@ -139,7 +138,11 @@ export interface LevelCatalogMetadata {
   hidden?: boolean;
 }
 
+export const LEVEL_FORMAT_VERSION = 1 as const;
+export type LevelFormatVersion = typeof LEVEL_FORMAT_VERSION;
+
 export interface LevelDefinition {
+  schemaVersion: LevelFormatVersion;
   id: string;
   title: string;
   initialState: StructureSnapshot[];

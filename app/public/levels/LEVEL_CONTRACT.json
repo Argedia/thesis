@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "_comment": "LEVEL CONTRACT — exhaustive reference for every supported field. All fields marked REQUIRED must be present. Fields marked OPTIONAL can be omitted; defaults are noted. Delete this _comment key from real levels.",
 
   "id": "my-level-id",
@@ -78,8 +79,6 @@
       "CLEAR": "forbidden"
     },
 
-    "forbiddenBlocks": [],
-    "_forbiddenBlocks": "REQUIRED (can be empty array). Legacy per-kind block banning. Prefer blockLimits instead. Values are EditorBlockKind strings: value | var_binary_operation | conditional | while | for_each | break | function_definition | type_definition | return | var_declaration | var_assign | var_reference | var_operation",
 
     "blockLimits": {
       "_comment": "OPTIONAL. Per-kind max block counts. Keys are BlockLimitKey strings. Omitted keys default to unlimited. Set to 0 to forbid, positive integer to cap.",

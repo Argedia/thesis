@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-w3-2",
   "title": "W3-L2 · Rotar sin invertir",
   "initialState": [
@@ -40,7 +41,6 @@
       "REVERSE": "forbidden",
       "CLEAR": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

@@ -1,15 +1,10 @@
 import type {
 	EditorBlock,
 	EditorDocument,
-	SerializedEditorDocument,
-	SerializedEditorDocumentV2
+	SerializedEditorDocument
 } from "../types";
 import { createEditorDocument, getActiveProgram, replaceActiveProgram } from "../tree";
-import { migrateEditorBlocksToProgram } from "./editor-blocks-to-tree";
-
-export interface LegacySerializedEditorDocument {
-	blocks: EditorBlock[];
-}
+import { editorBlocksToProgram } from "./editor-blocks-to-tree";
 
 export const createEditorDocumentFromEditorBlocks = (
 	blocks: EditorBlock[],
@@ -17,7 +12,7 @@ export const createEditorDocumentFromEditorBlocks = (
 ): EditorDocument => {
 	const programId =
 		typeof source === "string" ? source : source ? getActiveProgram(source).id : "program-root";
-	const nextProgram = migrateEditorBlocksToProgram(blocks, programId);
+	const nextProgram = editorBlocksToProgram(blocks, programId);
 	if (source && typeof source !== "string") {
 		return replaceActiveProgram(source, nextProgram);
 	}
@@ -31,16 +26,11 @@ export const serializeEditorDocument = (document: EditorDocument): SerializedEdi
 });
 
 export const deserializeEditorDocument = (
-	payload: SerializedEditorDocument | SerializedEditorDocumentV2 | LegacySerializedEditorDocument
+	payload: SerializedEditorDocument
 ): EditorDocument => {
-	if ("routines" in payload) {
-		return createEditorDocument(payload);
+	if (payload.version !== 3) {
+		throw new Error(`Unsupported editor document version: ${String((payload as { version?: unknown }).version)}`);
 	}
-
-	if ("program" in payload) {
-		return createEditorDocument(payload.program);
-	}
-
-	return createEditorDocumentFromEditorBlocks(payload.blocks);
+	return createEditorDocument(payload);
 };
 

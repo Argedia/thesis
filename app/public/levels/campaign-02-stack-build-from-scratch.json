@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-02-stack-build-from-scratch",
   "title": "W2-L2 · Construir pila objetivo",
   "initialState": [
@@ -65,7 +66,6 @@
       "GET_TAIL": "forbidden",
       "SIZE": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

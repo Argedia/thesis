@@ -13,7 +13,7 @@ import type {
   LevelEditorDraftSnapshot
 } from "./types";
 
-const STORAGE_KEY = "visual-data-structures-editor-drafts-v1";
+const STORAGE_KEY = "visual-data-structures-editor-drafts-v2";
 const INITIAL_EXAMPLES_SEEDED_KEY = "visual-data-structures-editor-drafts-initial-examples-seeded-v2";
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -217,19 +217,6 @@ export const seedInitialExampleDraftRecords = (): {
 } => {
   const existing = safeParseRecords(window.localStorage.getItem(STORAGE_KEY));
   const hasSeededInitialExamples = window.localStorage.getItem(INITIAL_EXAMPLES_SEEDED_KEY) === "1";
-  const existingIds = new Set(existing.map((record) => record.id));
-  const hasOnlyLegacyExamples =
-    existing.length === 2 &&
-    existingIds.has("example-empty-stack") &&
-    existingIds.has("example-enqueue-value");
-
-  if (hasOnlyLegacyExamples) {
-    const example = createInitialExampleDraftRecord();
-    writeRecords([example]);
-    window.localStorage.setItem(INITIAL_EXAMPLES_SEEDED_KEY, "1");
-    return { createdCount: 1, createdIds: [example.id] };
-  }
-
   if (existing.length > 0) {
     if (!hasSeededInitialExamples) {
       window.localStorage.setItem(INITIAL_EXAMPLES_SEEDED_KEY, "1");

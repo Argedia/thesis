@@ -1,4 +1,5 @@
 import {
+  LEVEL_FORMAT_VERSION,
   LEVEL_OPERATIONS,
   createOperationPolicy,
   type LevelDifficulty,
@@ -68,7 +69,11 @@ export interface CampaignEdge {
   type: "normal" | "branch";
 }
 
+export const CAMPAIGN_WORLD_FORMAT_VERSION = 1 as const;
+export type CampaignWorldFormatVersion = typeof CAMPAIGN_WORLD_FORMAT_VERSION;
+
 export interface CampaignWorldDefinition {
+  schemaVersion: CampaignWorldFormatVersion;
   id: string;
   name: string;
   theme: string;
@@ -195,7 +200,6 @@ const structureSnapshotSchema = z.object({
 
 const levelConstraintsSchema = z.object({
   operationPolicy: operationPolicySchema,
-  forbiddenBlocks: z.array(z.string()),
   requiredBlockKinds: z.array(z.string().min(1)).optional(),
   blockLimits: z.record(z.string(), z.number().int().nonnegative()).optional(),
   maxSteps: z.number().int().nonnegative(),
@@ -258,6 +262,7 @@ const levelCatalogMetadataSchema = z.object({
 });
 
 const levelDefinitionSchema = z.object({
+  schemaVersion: z.literal(LEVEL_FORMAT_VERSION),
   id: z.string().min(1),
   title: z.string().min(1),
   initialState: z.array(structureSnapshotSchema),
@@ -277,7 +282,6 @@ const importedLevelConstraintsSchema = z
     allowedOperations: z.array(z.string()).optional(),
     requiredOperations: z.array(z.string()).optional(),
     forbiddenOperations: z.array(z.string()).optional(),
-    forbiddenBlocks: z.array(z.string()).optional(),
     requiredBlockKinds: z.array(z.string().min(1)).optional(),
     blockLimits: z.record(z.string(), z.number().int().nonnegative()).optional(),
     maxSteps: z.number().int().nonnegative().optional(),
@@ -298,6 +302,7 @@ const importedLevelConstraintsSchema = z
   .passthrough();
 
 const importedLevelCandidateSchema = z.object({
+  schemaVersion: z.literal(LEVEL_FORMAT_VERSION).optional(),
   id: z.string().min(1),
   title: z.string().min(1),
   initialState: z.array(structureSnapshotSchema),
@@ -382,6 +387,7 @@ const campaignBranchUnlockRuleSchema = z.object({
 });
 
 const campaignWorldDefinitionSchema = z.object({
+  schemaVersion: z.literal(CAMPAIGN_WORLD_FORMAT_VERSION),
   id: z.string().min(1),
   name: z.string().min(1),
   theme: z.string().min(1),
@@ -416,7 +422,7 @@ const uiPreferencesDataSchema = z.object({
 
 type ImportedLevelCandidate = z.infer<typeof importedLevelCandidateSchema>;
 
-const LEGACY_DIFFICULTY_MAP = {
+const IMPORTED_DIFFICULTY_LABEL_MAP = {
   easy: 1.5,
   medium: 3.0,
   hard: 4.5
@@ -426,7 +432,7 @@ const normalizeDifficultyValue = (
   difficulty: z.infer<typeof importedDifficultySchema> | undefined
 ): LevelDifficulty => {
   if (typeof difficulty === "string") {
-    return LEGACY_DIFFICULTY_MAP[difficulty];
+    return IMPORTED_DIFFICULTY_LABEL_MAP[difficulty];
   }
   if (typeof difficulty === "number" && Number.isFinite(difficulty)) {
     return Math.max(0, Math.min(5, Number(difficulty.toFixed(1)))) as LevelDifficulty;
@@ -495,10 +501,10 @@ const inferStructures = (level: Pick<LevelDefinition, "initialState">): Array<"s
 };
 
 const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition => {
-  const legacyNoLargerStructureIds = level.constraints.noLargerOnSmaller?.structureIds ?? [];
+  const scopedNoLargerStructureIds = level.constraints.noLargerOnSmaller?.structureIds ?? [];
   const baseStructureConstraints = { ...(level.constraints.structureConstraints ?? {}) };
-  if (legacyNoLargerStructureIds.length > 0) {
-    legacyNoLargerStructureIds.forEach((structureId) => {
+  if (scopedNoLargerStructureIds.length > 0) {
+    scopedNoLargerStructureIds.forEach((structureId) => {
       const previous = baseStructureConstraints[structureId] ?? {};
       baseStructureConstraints[structureId] = {
         ...previous,
@@ -508,7 +514,7 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
   }
 
   const normalizedNoLargerOnSmaller =
-    level.constraints.noLargerOnSmaller?.enabled === true && legacyNoLargerStructureIds.length === 0
+    level.constraints.noLargerOnSmaller?.enabled === true && scopedNoLargerStructureIds.length === 0
       ? { enabled: true }
       : level.constraints.noLargerOnSmaller?.enabled === false
         ? { enabled: false }
@@ -516,7 +522,6 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
 
   const normalizedConstraints: LevelDefinition["constraints"] = {
     operationPolicy: normalizeOperationPolicy(level.constraints),
-    forbiddenBlocks: level.constraints.forbiddenBlocks ?? [],
     requiredBlockKinds: level.constraints.requiredBlockKinds,
     blockLimits: level.constraints.blockLimits,
     maxSteps: level.constraints.maxSteps ?? 99,
@@ -533,6 +538,7 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
   };
 
   const normalizedBase: LevelDefinition = {
+    schemaVersion: LEVEL_FORMAT_VERSION,
     id: level.id,
     title: level.title,
     initialState: level.initialState,

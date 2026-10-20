@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-065-synthesis-challenge",
   "title": "Campaign 065 · The Synthesis Challenge",
   "initialState": [
@@ -82,7 +83,6 @@
       "REVERSE": "permitted",
       "CLEAR": "permitted"
     },
-    "forbiddenBlocks": [],
     "maxSteps": 60,
     "maxBlocksGlobal": 10,
     "minRoutineCount": 2,

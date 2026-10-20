@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "id": "campaign-04-list-trim-edges",
   "title": "W4-L2 · Recorte de bordes",
   "initialState": [
@@ -47,7 +48,6 @@
       "GET_TAIL": "permitted",
       "SIZE": "forbidden"
     },
-    "forbiddenBlocks": [],
     "blockLimits": {
       "value": 0,
       "var_binary_operation:arithmetic": 0,

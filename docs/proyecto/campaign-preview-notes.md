@@ -12,13 +12,6 @@ La campaña ya no está en modo de vista previa mínima. El mapa activo quedó c
 ## Archivo activo
 - `app/public/levels/campaign-worlds.json`
 
-## Nota histórica
-El archivo legado puede mantenerse como referencia de iteraciones previas:
-
-- `app/public/levels/campaign-worlds.legacy.json`
-
-Pero ya no debe interpretarse como la definición vigente de tesis.
-
 ## Estructura activa
 
 1. `W1 · Familiarización con el editor`

@@ -40,7 +40,7 @@ export const BLOCK_LIMIT_KEYS: BlockLimitKey[] = [
   "var_operation"
 ];
 
-const LEGACY_KIND_TO_LIMIT_KEYS: Partial<Record<EditorBlockKind, BlockLimitKey[]>> = {
+const EDITOR_KIND_TO_LIMIT_KEYS: Partial<Record<EditorBlockKind, BlockLimitKey[]>> = {
   value: ["value"],
   var_binary_operation: [
     "var_binary_operation:arithmetic",
@@ -93,7 +93,7 @@ const resolveLimitKeyFromKind = (options: {
     return `var_binary_operation:${family}`;
   }
 
-  const keys = LEGACY_KIND_TO_LIMIT_KEYS[options.kind];
+  const keys = EDITOR_KIND_TO_LIMIT_KEYS[options.kind];
   if (!keys || keys.length === 0) {
     return null;
   }
@@ -132,7 +132,6 @@ export const createDefaultBlockLimits = (value: number): Record<BlockLimitKey, n
 
 export const normalizeBlockLimits = (options: {
   blockLimits?: Record<string, number> | null;
-  forbiddenBlocks?: string[] | null;
   defaultLimit: number;
 }): Record<BlockLimitKey, number> => {
   const normalized = createDefaultBlockLimits(options.defaultLimit);
@@ -147,31 +146,7 @@ export const normalizeBlockLimits = (options: {
     });
   }
 
-  if (options.forbiddenBlocks) {
-    options.forbiddenBlocks.forEach((forbiddenKind) => {
-      const keys = LEGACY_KIND_TO_LIMIT_KEYS[forbiddenKind as EditorBlockKind] ?? [];
-      keys.forEach((key) => {
-        normalized[key] = 0;
-      });
-    });
-  }
-
   return normalized;
-};
-
-export const toLegacyForbiddenBlocks = (blockLimits: Record<BlockLimitKey, number>): string[] => {
-  const legacyKinds = new Set<string>();
-  (Object.keys(LEGACY_KIND_TO_LIMIT_KEYS) as EditorBlockKind[]).forEach((kind) => {
-    const keys = LEGACY_KIND_TO_LIMIT_KEYS[kind] ?? [];
-    if (keys.length === 0) {
-      return;
-    }
-    const allDisabled = keys.every((key) => (blockLimits[key] ?? 0) <= 0);
-    if (allDisabled) {
-      legacyKinds.add(kind);
-    }
-  });
-  return [...legacyKinds];
 };
 
 const walkBlock = (block: EditorBlock, visitor: (block: EditorBlock) => void): void => {
