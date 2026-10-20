@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test workspace
+        run: npm run test:run
+
       - name: Build workspace
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
