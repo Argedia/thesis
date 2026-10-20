@@ -9,8 +9,8 @@ import {
   VisualExecutionEngine
 } from "@thesis/core-engine";
 import type { LevelDefinition, PlayerPanelId } from "@thesis/game-system";
-import { LocalProgressRepository, type ProgressData } from "@thesis/storage";
-import { catalogLevelRepository } from "../backend";
+import type { ProgressData } from "@thesis/storage";
+import { catalogLevelRepository, progressRepository } from "../backend";
 import {
   CollapsiblePanel,
   LargeActionButton,
@@ -23,8 +23,6 @@ import {
 } from "@thesis/ui-editor";
 import { APP_ROUTES } from "../types/routes";
 import { useUiLayoutStore } from "../store/useUiLayoutStore";
-
-const progressRepository = new LocalProgressRepository();
 
 const transferProgram: ProgramDefinition = {
   operations: [{ type: "TRANSFER", sourceId: "A", targetId: "B" }]

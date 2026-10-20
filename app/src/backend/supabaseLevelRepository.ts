@@ -16,7 +16,6 @@ interface PublishedLevelRow {
 export class SupabasePublishedLevelRepository implements LevelRepository {
   public constructor(
     private readonly client: SupabaseClient,
-    private readonly ensureAuth: () => Promise<void>,
     private readonly bundledRepository: LevelRepository = new JsonLevelRepository(
       "levels",
       "__supabase_backend_ignore_local_imports__"
@@ -27,7 +26,6 @@ export class SupabasePublishedLevelRepository implements LevelRepository {
     try {
       return await this.bundledRepository.getLevel(id);
     } catch {
-      await this.ensureAuth();
       const { data, error } = await this.client
         .from("levels")
         .select("id, title, definition")
@@ -47,7 +45,6 @@ export class SupabasePublishedLevelRepository implements LevelRepository {
     const bundledLevels = await this.bundledRepository.listLevels();
 
     try {
-      await this.ensureAuth();
       const { data, error } = await this.client
         .from("levels")
         .select("id, title, definition")
@@ -69,7 +66,12 @@ export class SupabasePublishedLevelRepository implements LevelRepository {
   }
 
   public async importLevel(level: LevelDefinition): Promise<void> {
-    await this.ensureAuth();
+    const { data: sessionData, error: sessionError } = await this.client.auth.getSession();
+    if (sessionError) throw sessionError;
+    const user = sessionData.session?.user;
+    if (!user || user.is_anonymous === true || !user.email) {
+      throw new Error(t("settings.accountSignInRequiredToPublish"));
+    }
 
     const normalizedLevel = parseLevelDefinition({
       ...level,

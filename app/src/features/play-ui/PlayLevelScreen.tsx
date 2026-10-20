@@ -3,13 +3,13 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "react-aria-components";
 import { ArrowLeft } from "lucide-react";
-import { JsonCampaignWorldRepository, LocalProgressRepository } from "@thesis/storage";
+import { JsonCampaignWorldRepository } from "@thesis/storage";
 import { Screen } from "@thesis/ui-editor";
 import {
   getPermittedOperationsFromPolicy,
   type LevelTeachingMessage
 } from "@thesis/game-system";
-import { analyticsRepository, catalogLevelRepository } from "../../backend";
+import { analyticsRepository, catalogLevelRepository, progressRepository } from "../../backend";
 import {
   compileEditorDocument,
   createEditorDocument,
@@ -44,7 +44,6 @@ import {
 import { tutorialAnchorProps } from "../tutorial/anchors";
 import { savePendingCampaignCompletion } from "../campaign/completion-flow";
 
-const progressRepository = new LocalProgressRepository();
 const campaignWorldRepository = new JsonCampaignWorldRepository();
 const GUIDED_W1_L1_LEVEL_ID = "campaign-w0-l1-first-contact";
 const GUIDED_W1_L1_TUTORIAL_ID = "campaign-w1-l1-guided";
@@ -863,7 +862,6 @@ export function PlayLevelScreen() {
   const { level, compiledProgram } = sessionState;
   const effectiveBlockLimits = normalizeBlockLimits({
     blockLimits: level.constraints.blockLimits,
-    forbiddenBlocks: level.constraints.forbiddenBlocks,
     defaultLimit: Number.MAX_SAFE_INTEGER
   });
   const activeRoutineCompiled =

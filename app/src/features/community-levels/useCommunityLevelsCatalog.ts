@@ -4,11 +4,12 @@ import type {
   LevelSource,
   StructureTag
 } from "@thesis/game-system";
+import { parseImportedLevelDefinition } from "@thesis/storage";
 import {
-  JsonLevelRepository,
-  LocalProgressRepository,
-  parseImportedLevelDefinition
-} from "@thesis/storage";
+  catalogLevelRepository,
+  localLevelRepository,
+  progressRepository
+} from "../../backend";
 import {
   filterAndSortLevels,
   toggleFilterValue,
@@ -16,9 +17,6 @@ import {
   type CompletionFilter,
   type SortMode
 } from "./catalog";
-
-const levelRepository = new JsonLevelRepository();
-const progressRepository = new LocalProgressRepository();
 
 export interface CommunityLevelsCatalogState {
   completedLevelIds: string[];
@@ -56,7 +54,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
 
   const loadData = useCallback(async () => {
     const [loadedLevels, progress] = await Promise.all([
-      levelRepository.listLevels(),
+      catalogLevelRepository.listLevels(),
       progressRepository.loadProgress()
     ]);
     const communityLevels = loadedLevels.filter(
@@ -116,7 +114,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
     try {
       const raw = await file.text();
       const normalizedLevel = parseImportedLevelDefinition(JSON.parse(raw) as unknown);
-      await levelRepository.importLevel(normalizedLevel);
+      await localLevelRepository.importLevel(normalizedLevel);
       setErrorMessage("");
       await loadData();
       setSourceFilter("my-levels");

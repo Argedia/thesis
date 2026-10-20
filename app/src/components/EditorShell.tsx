@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button, Input, Label, TextField, Tooltip, TooltipTrigger } from "react-aria-components";
 import type { BuilderOperation } from "../features/program-editor-core/types";
 import {
+  LEVEL_FORMAT_VERSION,
   LEVEL_OPERATIONS,
   createOperationPolicy,
   getPermittedOperationsFromPolicy,
@@ -15,7 +16,11 @@ import {
   type LevelOperationState,
   type StructureTag
 } from "@thesis/game-system";
-import { JsonLevelRepository, LocalProgressRepository } from "@thesis/storage";
+import {
+  localLevelRepository,
+  progressRepository,
+  publishingLevelRepository
+} from "../backend";
 import {
   addRoutine,
   compileEditorDocument,
@@ -40,7 +45,6 @@ import { usePanelResize } from "../features/play-ui/usePanelResize";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   createDefaultBlockLimits,
-  toLegacyForbiddenBlocks,
   type BlockLimitKey
 } from "../play-editor/block-limits";
 import { countEditorBlocks } from "../play-editor/block-count";
@@ -52,9 +56,6 @@ import {
   getEditorDraftRecord,
   saveEditorDraftRecord
 } from "../features/level-editor-drafts/storage";
-
-const levelRepository = new JsonLevelRepository();
-const progressRepository = new LocalProgressRepository();
 
 const toDraftTestLevelId = (signature: string): string => {
   let hash = 0;
@@ -214,13 +215,13 @@ const buildLevelDefinition = (options: {
       : undefined;
 
   return {
+    schemaVersion: LEVEL_FORMAT_VERSION,
     id: options.id,
     title: options.title,
     initialState,
     goalState,
     constraints: {
       operationPolicy: options.operationPolicy,
-      forbiddenBlocks: toLegacyForbiddenBlocks(options.blockLimits),
       blockLimits: options.blockLimits,
       maxSteps: options.maxSteps,
       allowAdditionalRoutines: options.allowAdditionalRoutines,
@@ -774,7 +775,7 @@ export function EditorShell(_props: EditorShellProps) {
     if (!isDraftSolvedByCreator) {
       const draftLevelToTest = createLevelFromCurrentDraft(draftTestLevelId, t("editorShell.testDraftName"));
       try {
-        await levelRepository.importLevel(draftLevelToTest);
+        await localLevelRepository.importLevel(draftLevelToTest);
         setStatusMessage(t("editorShell.mustSolveToPublish"));
         navigate(`${APP_ROUTES.play}/${draftTestLevelId}`, { state: { returnTo: buildEditorDraftRoute(draftId ?? "") } });
       } catch (error) {
@@ -797,7 +798,7 @@ export function EditorShell(_props: EditorShellProps) {
 
     setIsSaving(true);
     try {
-      await levelRepository.importLevel(levelToSave);
+      await publishingLevelRepository.importLevel(levelToSave);
       setSavedLevelId(levelToSave.id);
       setSavedLevelTitle(levelToSave.title);
       persistDraft({
@@ -820,7 +821,7 @@ export function EditorShell(_props: EditorShellProps) {
     persistDraft();
     const draftLevelToTest = createLevelFromCurrentDraft(draftTestLevelId, t("editorShell.testDraftName"));
     try {
-      await levelRepository.importLevel(draftLevelToTest);
+      await localLevelRepository.importLevel(draftLevelToTest);
       setStatusMessage(t("editorShell.preparedToPublish"));
       navigate(`${APP_ROUTES.play}/${draftTestLevelId}`, { state: { returnTo: buildEditorDraftRoute(draftId ?? "") } });
     } catch (error) {

@@ -5,9 +5,9 @@ import type { LevelDefinition } from "@thesis/game-system";
 import {
   JsonCampaignWorldRepository,
   JsonLevelRepository,
-  LocalProgressRepository,
   type CampaignWorldDefinition
 } from "@thesis/storage";
+import { progressRepository } from "../backend";
 import { Screen } from "@thesis/ui-editor";
 import { APP_ROUTES } from "../types/routes";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
@@ -26,7 +26,6 @@ import {
 
 const levelRepository = new JsonLevelRepository();
 const worldRepository = new JsonCampaignWorldRepository();
-const progressRepository = new LocalProgressRepository();
 
 interface WorldProgress {
   world: CampaignWorldDefinition;

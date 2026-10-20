@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel, Screen } from "@thesis/ui-editor";
 import { getAppLanguage, setAppLanguage, type SupportedLanguage } from "../i18n";
@@ -13,6 +13,8 @@ import {
   PROGRESS_STORAGE_KEY,
   UI_PREFERENCES_STORAGE_KEY
 } from "../features/settings/local-storage-keys";
+import { accountService, isSupabaseConfigured, progressRepository } from "../backend";
+import type { AccountState } from "../backend/account";
 
 interface LocalBackupPayload {
   version: 1;
@@ -27,7 +29,20 @@ export function SettingsScreen() {
   const currentLanguage = getAppLanguage();
   const [lineDelayMs, setLineDelayMsState] = useState<number>(() => getRunLineDelayMs());
   const [statusMessage, setStatusMessage] = useState("");
+  const [accountState, setAccountState] = useState<AccountState>(
+    isSupabaseConfigured ? { status: "guest" } : { status: "unavailable" }
+  );
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [accountBusy, setAccountBusy] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    void accountService.getState().then(setAccountState).catch(() => {
+      setAccountState(isSupabaseConfigured ? { status: "guest" } : { status: "unavailable" });
+    });
+  }, []);
 
   const localStorageStats = useMemo(
     () => ({
@@ -128,6 +143,48 @@ export function SettingsScreen() {
     setStatusMessage(t("settings.statusAllReset"));
   };
 
+  const requestOtp = async () => {
+    setAccountBusy(true);
+    try {
+      await accountService.requestEmailOtp(email);
+      setOtpRequested(true);
+      setStatusMessage(t("settings.accountOtpSent"));
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : t("settings.accountError"));
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const verifyOtp = async () => {
+    setAccountBusy(true);
+    try {
+      const nextAccount = await accountService.verifyEmailOtp(email, otp);
+      setAccountState(nextAccount);
+      setOtpRequested(false);
+      setOtp("");
+      await progressRepository.loadProgress();
+      setStatusMessage(t("settings.accountSignedIn"));
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : t("settings.accountError"));
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    setAccountBusy(true);
+    try {
+      await accountService.signOut();
+      setAccountState({ status: "guest" });
+      setStatusMessage(t("settings.accountSignedOut"));
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : t("settings.accountError"));
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
   return (
     <Screen mode="editor">
       <div className="settings-shell">
@@ -141,6 +198,45 @@ export function SettingsScreen() {
         />
 
         <section className="settings-grid">
+          <Panel title={t("settings.accountTitle")}>
+            <div className="settings-action-stack">
+              {accountState.status === "authenticated" ? (
+                <>
+                  <p className="settings-meta-line">
+                    {t("settings.accountSignedInAs", { email: accountState.email })}
+                  </p>
+                  <button type="button" className="menu-link" disabled={accountBusy} onClick={() => void signOut()}>
+                    {t("settings.accountSignOut")}
+                  </button>
+                </>
+              ) : accountState.status === "unavailable" ? (
+                <p className="settings-meta-line">{t("settings.accountUnavailable")}</p>
+              ) : (
+                <>
+                  <p className="settings-meta-line">{t("settings.accountOptional")}</p>
+                  <label className="settings-field">
+                    <span>{t("settings.accountEmail")}</span>
+                    <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                  </label>
+                  {otpRequested ? (
+                    <label className="settings-field">
+                      <span>{t("settings.accountOtp")}</span>
+                      <input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value)} />
+                    </label>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="menu-link"
+                    disabled={accountBusy || !email.trim() || (otpRequested && !otp.trim())}
+                    onClick={() => void (otpRequested ? verifyOtp() : requestOtp())}
+                  >
+                    {otpRequested ? t("settings.accountVerify") : t("settings.accountRequestOtp")}
+                  </button>
+                </>
+              )}
+            </div>
+          </Panel>
+
           <div {...tutorialAnchorProps("settings-preferences")}>
             <Panel title={t("settings.preferences")}>
               <div className="settings-language-group">
