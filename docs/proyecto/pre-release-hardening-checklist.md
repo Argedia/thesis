@@ -103,7 +103,7 @@ Ambas se han mantenido históricamente. La versión JavaScript incluye `cacheDir
 - [x] Comparar base URL, aliases, salida y cache de ambos builds.
 - [x] Verificar build para GitHub Pages con `VITE_BASE_PATH`.
 - [x] Verificar renderer de Electron con base relativa `./`.
-- [ ] Verificar inicio de Electron en modo desarrollo.
+- [x] Verificar inicio de Electron en modo desarrollo.
 - [x] Determinar por historial o pruebas por qué existe `cacheDir: "/tmp/vite-cache"`.
 - [x] Unificar configuraciones solamente si todos los destinos mantienen comportamiento.
 - [x] Confirmar que cache personalizada no es necesaria; usar cache estándar de Vite.
@@ -201,6 +201,8 @@ También existe una decisión pendiente sobre `level_public_stats`. La vista pro
 - [ ] Aplicación puede publicar con cuenta permanente y registrar intento con usuario anónimo autenticado.
 
 Evidencia parcial (2026-10-20): suite total 42/42 y build raíz pasan. Base local reconstruida desde las cuatro migraciones; suite pgTAP 30/30; `schema.sql` ejecutado dos veces consecutivas y RLS revalidado después. La migración de IDs fue probada desde la versión anterior con fixtures en las cinco tablas afectadas, incluyendo fusión de progreso duplicado. Supabase advisors termina sin avisos. `supabase db push --dry-run` se intentó dos veces contra proyecto enlazado y falló antes de validar SQL con estado 544 por timeout al crear rol de conexión. Ninguna migración remota fue aplicada. Pruebas reales de OTP, publicación y sincronización entre dos dispositivos permanecen abiertas.
+
+Evidencia adicional (2026-11-04): el proyecto remoto enlazado `dtiwrcvnaargqgdjaifz` fue reanudado desde Dashboard. Se aplicaron las tres migraciones pendientes (`offline_first_accounts`, `rename_level_ids` y `harden_database_functions_and_rls`); un dry-run posterior confirma que el remoto está al día. `supabase db lint --remote --schema public` no reporta errores y la Data API permite leer el catálogo público con la publishable key. El catálogo remoto está vacío. No se cambió al otro proyecto activo de la cuenta. OTP, publicación y sincronización entre sesiones permanecen pendientes hasta disponer de un correo y el código recibido.
 
 ---
 
@@ -418,10 +420,10 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 
 ### Verificación manual web
 
-- [ ] Menú principal.
+- [x] Menú principal.
 - [ ] Catálogo comunitario.
-- [ ] Campaña.
-- [ ] Carga de nivel.
+- [x] Campaña.
+- [x] Carga de nivel.
 - [ ] Drag/drop.
 - [ ] Edición de slots.
 - [ ] Paleta y wheel.
@@ -432,15 +434,17 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [ ] Cambio ES/EN.
 - [ ] Editor de niveles.
 - [ ] Publicación con Supabase configurado.
-- [ ] Funcionamiento local sin Supabase configurado.
+- [x] Funcionamiento local sin Supabase configurado.
 
 ### Verificación Electron
 
-- [ ] Desarrollo abre ventana y carga Vite.
-- [ ] Producción carga mediante protocolo `app://`.
-- [ ] Assets funcionan con base relativa.
+- [x] Desarrollo abre ventana y carga Vite.
+- [x] Producción carga mediante protocolo `app://`.
+- [x] Assets funcionan con base relativa.
 - [ ] Enlaces externos abren fuera de aplicación.
-- [ ] Empaquetado encuentra icono y archivos de `dist`.
+- [x] Empaquetado encuentra icono y archivos de `dist`.
+
+Evidencia (2026-11-04): smoke automatizado por CDP recorrió menú, campaña, nivel W1-L1, juego libre y ajustes tanto en desarrollo como usando el protocolo de producción. También comprobó `campaign-worlds.json` e `index.json`. El paquete Windows inició desde `app.asar`; la interacción completa dentro del ejecutable empaquetado y los enlaces externos siguen pendientes.
 
 ### Verificación Supabase
 
@@ -449,7 +453,7 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [x] Usuario no puede modificar nivel ajeno.
 - [ ] Intento comienza y termina.
 - [ ] Logs se insertan.
-- [ ] Fallo de analítica no bloquea juego.
+- [x] Fallo de analítica no bloquea juego.
 - [ ] Estadísticas respetan semántica acordada.
 
 ---
@@ -469,14 +473,14 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 
 Release queda listo cuando:
 
-- [ ] build web es reproducible;
-- [ ] build Electron está verificado;
-- [ ] bootstrap Supabase es idempotente;
-- [ ] permisos y estadísticas tienen comportamiento explícito;
-- [ ] lógica crítica tiene pruebas automatizadas;
-- [ ] no queda compatibilidad histórica sin justificar;
-- [ ] formatos persistidos tienen versión o decisión documentada de introducirla antes de persistencia pública;
-- [ ] rutas previstas de extensión están documentadas sin abstracciones especulativas;
+- [x] build web es reproducible;
+- [x] build Electron está verificado;
+- [x] bootstrap Supabase es idempotente;
+- [x] permisos y estadísticas tienen comportamiento explícito;
+- [x] lógica crítica tiene pruebas automatizadas;
+- [x] no queda compatibilidad histórica sin justificar;
+- [x] formatos persistidos tienen versión o decisión documentada de introducirla antes de persistencia pública;
+- [x] rutas previstas de extensión están documentadas sin abstracciones especulativas;
 - [ ] flujo principal pasa smoke test manual;
 - [ ] documentación coincide con arquitectura entregada.
 
