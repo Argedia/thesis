@@ -9,6 +9,7 @@ create extension if not exists pgcrypto;
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = timezone('utc', now());
@@ -165,22 +166,22 @@ create policy "attempts_select_own"
 on public.level_attempts
 for select
 to authenticated
-using (user_id = auth.uid());
+using (user_id = (select auth.uid()));
 
 drop policy if exists "attempts_insert_own" on public.level_attempts;
 create policy "attempts_insert_own"
 on public.level_attempts
 for insert
 to authenticated
-with check (user_id = auth.uid());
+with check (user_id = (select auth.uid()));
 
 drop policy if exists "attempts_update_own" on public.level_attempts;
 create policy "attempts_update_own"
 on public.level_attempts
 for update
 to authenticated
-using (user_id = auth.uid())
-with check (user_id = auth.uid());
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
 
 drop policy if exists "user_progress_own" on public.user_progress;
 drop policy if exists "user_progress_select_own" on public.user_progress;
@@ -261,11 +262,11 @@ create policy "logs_select_own"
 on public.interaction_logs
 for select
 to authenticated
-using (user_id = auth.uid());
+using (user_id = (select auth.uid()));
 
 drop policy if exists "logs_insert_own" on public.interaction_logs;
 create policy "logs_insert_own"
 on public.interaction_logs
 for insert
 to authenticated
-with check (user_id = auth.uid());
+with check (user_id = (select auth.uid()));

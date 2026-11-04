@@ -45,6 +45,8 @@ Después del primer release seguirán apareciendo nuevos bloques, expresiones, e
 - [x] Definir versión de formato para niveles.
 - [x] Definir versión de formato para campañas si evolucionan independientemente.
 - [x] Añadir estrategia de migración entre versiones consecutivas.
+- [x] Unificar IDs y nombres de archivo de niveles por función y posición pedagógica.
+- [x] Propagar renames de nivel a Supabase mediante migración acumulativa.
 - [ ] Documentar cómo añadir nuevo tipo de bloque.
 - [ ] Documentar cómo añadir nueva estructura de datos.
 - [ ] Documentar cómo añadir nueva operación al compilador y runtime.
@@ -198,7 +200,7 @@ También existe una decisión pendiente sobre `level_public_stats`. La vista pro
 - [x] Semántica de `level_public_stats` está decidida y documentada para este release: sin acceso cliente.
 - [ ] Aplicación puede publicar con cuenta permanente y registrar intento con usuario anónimo autenticado.
 
-Evidencia parcial (2026-10-20): contrato offline cubierto por 7 pruebas nuevas; suite total 37/37 y build raíz pasan. Base local reconstruida desde las dos migraciones; suite pgTAP 30/30; `schema.sql` ejecutado dos veces consecutivas y RLS revalidado después. `supabase db push --dry-run` se intentó dos veces contra proyecto enlazado y falló antes de validar SQL con estado 544 por timeout al crear rol de conexión. Ninguna migración remota fue aplicada. Pruebas reales de OTP, publicación y sincronización entre dos dispositivos permanecen abiertas.
+Evidencia parcial (2026-10-20): suite total 42/42 y build raíz pasan. Base local reconstruida desde las cuatro migraciones; suite pgTAP 30/30; `schema.sql` ejecutado dos veces consecutivas y RLS revalidado después. La migración de IDs fue probada desde la versión anterior con fixtures en las cinco tablas afectadas, incluyendo fusión de progreso duplicado. Supabase advisors termina sin avisos. `supabase db push --dry-run` se intentó dos veces contra proyecto enlazado y falló antes de validar SQL con estado 544 por timeout al crear rol de conexión. Ninguna migración remota fue aplicada. Pruebas reales de OTP, publicación y sincronización entre dos dispositivos permanecen abiertas.
 
 ---
 
@@ -487,6 +489,7 @@ Usar esta sección durante trabajo para decisiones que afecten arquitectura o co
 | 2026-10-14 | Configuración Vite | Conservar `vite.config.ts` como única fuente y eliminar `vite.config.js` | Ambas configuraciones produjeron artefactos idénticos; Vite priorizaba JS y la ruta de cache absoluta no era portable | Electron fija `VITE_BASE_PATH=./` desde su script; web y Pages conservan bases explícitas |
 | 2026-10-14 | Formatos persistidos | Nivel y campaña comienzan en `schemaVersion: 1`; documento del editor conserva versión 3 | Permitir evolución explícita antes de persistencia pública | Fixtures canónicos declaran versión; importador externo normaliza niveles sin versión; versiones desconocidas se rechazan |
 | 2026-10-14 | Compatibilidad pre-release | Retirar lectores de editor v2/sin versión, `forbiddenBlocks`, campaña histórica, CSS muerto y fallback de anon key | No hay usuarios reales ni fixtures vigentes que dependan de ellos | Borradores pasan a clave v2; editor acepta solo v3; niveles usan `blockLimits`; Supabase exige publishable key |
+| 2026-10-20 | Identidad de niveles | Usar `campaign-w{mundo}-l{nivel}-{slug}` y prefijos `demo`, `sandbox`, `challenge` o `prototype` fuera de campaña | Los IDs anteriores mezclaban numeración global, mundos técnicos y coordenadas incompletas | Archivos, manifiestos, tutoriales y referencias se renombran juntos; migración SQL actualiza datos remotos |
 | | | | | |
 
 ## Riesgos pendientes después del release

@@ -116,6 +116,8 @@ What is already in repo:
 - bootstrap file: [supabase/schema.sql](/c:/Users/aguerra/Documents/thesis/supabase/schema.sql)
 - initial migration snapshot: [supabase/migrations/20260609_initial_backend.sql](/c:/Users/aguerra/Documents/thesis/supabase/migrations/20260609_initial_backend.sql)
 - offline/account migration: `supabase/migrations/20261020160611_offline_first_accounts.sql`
+- level ID migration: `supabase/migrations/20261020192328_rename_level_ids.sql`
+- database hardening migration: `supabase/migrations/20261020194139_harden_database_functions_and_rls.sql`
 
 Recommended rule from now on:
 
