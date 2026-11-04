@@ -1,7 +1,6 @@
-const { app, BrowserWindow, net, protocol, shell } = require("electron");
+const { app, BrowserWindow, protocol, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
-const { pathToFileURL } = require("node:url");
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
 const isDebug = process.env.ELECTRON_DEBUG === "1";
@@ -13,6 +12,7 @@ protocol.registerSchemesAsPrivileged([
 		privileges: {
 			standard: true,
 			secure: true,
+			corsEnabled: true,
 			supportFetchAPI: true,
 			stream: true
 		}
@@ -27,10 +27,11 @@ function registerAppProtocol() {
 	protocol.handle("app", (request) => {
 		const url = new URL(request.url);
 		const relativePath = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
-		const filePath = path.normalize(path.join(__dirname, "..", "dist", relativePath));
-		const distRoot = path.normalize(path.join(__dirname, "..", "dist"));
+		const distRoot = path.resolve(__dirname, "..", "dist");
+		const filePath = path.resolve(distRoot, relativePath);
+		const pathFromDist = path.relative(distRoot, filePath);
 
-		if (!filePath.startsWith(distRoot)) {
+		if (pathFromDist.startsWith("..") || path.isAbsolute(pathFromDist)) {
 			return new Response("Not found", { status: 404 });
 		}
 
@@ -38,7 +39,21 @@ function registerAppProtocol() {
 			return new Response("Not found", { status: 404 });
 		}
 
-		return net.fetch(pathToFileURL(filePath).toString());
+		const contentTypes = {
+			".css": "text/css; charset=utf-8",
+			".html": "text/html; charset=utf-8",
+			".ico": "image/x-icon",
+			".js": "text/javascript; charset=utf-8",
+			".json": "application/json; charset=utf-8",
+			".png": "image/png",
+			".svg": "image/svg+xml"
+		};
+		const contentType = contentTypes[path.extname(filePath).toLowerCase()] ?? "application/octet-stream";
+
+		return new Response(fs.readFileSync(filePath), {
+			status: 200,
+			headers: { "Content-Type": contentType }
+		});
 	});
 }
 

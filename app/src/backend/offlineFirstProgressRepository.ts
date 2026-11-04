@@ -38,7 +38,7 @@ export class OfflineFirstProgressRepository implements ProgressRepository {
     if (!this.cloud) return localProgress;
 
     try {
-      const account = await this.getAccountState();
+      const account = await withTimeout(this.getAccountState(), this.cloudTimeoutMs);
       if (account.status !== "authenticated") return localProgress;
       const remoteProgress = await withTimeout(
         this.cloud.load(account.userId),
@@ -63,7 +63,7 @@ export class OfflineFirstProgressRepository implements ProgressRepository {
 
     void (async () => {
       try {
-        const account = await this.getAccountState();
+        const account = await withTimeout(this.getAccountState(), this.cloudTimeoutMs);
         if (account.status === "authenticated") {
           await withTimeout(this.cloud!.save(account.userId, progress), this.cloudTimeoutMs);
         }

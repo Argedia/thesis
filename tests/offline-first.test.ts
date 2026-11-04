@@ -85,6 +85,23 @@ describe("offline-first accounts and progress", () => {
     await expect(repository.saveProgress({ completedLevelIds: ["safe", "new"] })).resolves.toBeUndefined();
     expect(local.value.completedLevelIds).toEqual(["safe", "new"]);
   });
+
+  it("returns local progress when account session lookup stalls", async () => {
+    const local = new MemoryProgressRepository({ completedLevelIds: ["safe"] });
+    const cloud: CloudProgressGateway = {
+      load: vi.fn(async () => ({ completedLevelIds: ["remote"] })),
+      save: vi.fn(async () => undefined)
+    };
+    const repository = new OfflineFirstProgressRepository(
+      local,
+      cloud,
+      () => new Promise(() => undefined),
+      10
+    );
+
+    await expect(repository.loadProgress()).resolves.toEqual({ completedLevelIds: ["safe"] });
+    expect(cloud.load).not.toHaveBeenCalled();
+  });
 });
 describe("Supabase offline-first contract", () => {
   const migration = readFileSync(
