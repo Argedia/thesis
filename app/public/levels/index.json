@@ -1,7 +1,7 @@
 [
   {
     "schemaVersion": 1,
-    "id": "mixed-playground",
+    "id": "sandbox-mixed-structures",
     "title": "Mixed Playground",
     "initialState": [
       {
@@ -142,7 +142,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "hanoi",
+    "id": "challenge-tower-of-hanoi",
     "title": "Hanoi",
     "initialState": [
       {
@@ -267,7 +267,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w0-l1-first-contact",
+    "id": "campaign-w1-l1-first-contact",
     "title": "W1-L1 · Primer contacto",
     "initialState": [
       {
@@ -454,7 +454,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w0-l2-step-and-reset",
+    "id": "campaign-w1-l2-step-and-reset",
     "title": "W1-L2 · Step y reset",
     "initialState": [
       {
@@ -642,7 +642,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w0-l3-read-before-run",
+    "id": "campaign-w1-l3-read-before-run",
     "title": "W1-L3 · Descripción, bloques y salida",
     "initialState": [
       {
@@ -839,7 +839,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-01-stack-top-transfer",
+    "id": "campaign-w2-l1-stack-top-transfer",
     "title": "W2-L1 · Transferencia de tope",
     "initialState": [
       {
@@ -1041,7 +1041,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-02-stack-build-from-scratch",
+    "id": "campaign-w2-l2-stack-build-from-scratch",
     "title": "W2-L2 · Construir pila objetivo",
     "initialState": [
       {
@@ -1238,7 +1238,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w2-1",
+    "id": "campaign-w2-l3-uncover-and-restore",
     "title": "W2-L3 · Destapar y restaurar",
     "initialState": [
       {
@@ -1472,7 +1472,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w2-2",
+    "id": "campaign-w2-l4-check-before-move",
     "title": "W2-L4 · Verificar antes de mover",
     "initialState": [
       {
@@ -1685,7 +1685,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w3-1",
+    "id": "campaign-w3-l1-front-and-rear",
     "title": "W3-L1 · Frente y final",
     "initialState": [
       {
@@ -1902,7 +1902,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w3-2",
+    "id": "campaign-w3-l2-rotate-without-reversing",
     "title": "W3-L2 · Rotar sin invertir",
     "initialState": [
       {
@@ -2099,7 +2099,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w3-3",
+    "id": "campaign-w3-l3-while-elements-remain",
     "title": "W3-L3 · Mientras queden elementos",
     "initialState": [
       {
@@ -2313,7 +2313,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-03-queue-stack-reverse",
+    "id": "campaign-w3-l4-reverse-queue-with-stack",
     "title": "W3-L4 · Invertir cola con pila auxiliar",
     "initialState": [
       {
@@ -2514,7 +2514,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w4-1",
+    "id": "campaign-w4-l1-build-from-ends",
     "title": "W4-L1 · Construir desde extremos",
     "initialState": [
       {
@@ -2705,7 +2705,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-04-list-trim-edges",
+    "id": "campaign-w4-l2-trim-edges",
     "title": "W4-L2 · Recorte de bordes",
     "initialState": [
       {
@@ -2885,7 +2885,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w4-2",
+    "id": "campaign-w4-l3-list-helper",
     "title": "W4-L3 · Primer helper sobre lista",
     "initialState": [
       {
@@ -3096,7 +3096,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w4-3",
+    "id": "campaign-w4-l4-reuse-list-helper",
     "title": "W4-L4 · Reusar helper para cerrar",
     "initialState": [
       {
@@ -3308,7 +3308,7 @@
   },
   {
     "schemaVersion": 1,
-    "id": "campaign-w5-1",
+    "id": "campaign-w5-l1-linear-final-challenge",
     "title": "W5-L1 · Final boss lineal",
     "initialState": [
       {

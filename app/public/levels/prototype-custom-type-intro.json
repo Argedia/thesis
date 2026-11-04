@@ -1,15 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-05-custom-function-helper",
-  "title": "Campaign 05 · Use A Custom Function",
+  "id": "prototype-custom-type-intro",
+  "title": "Prototype · Create A Custom Type",
   "initialState": [
     {
       "id": "A",
       "kind": "stack",
       "values": [
-        1,
-        2,
-        3
+        2
       ],
       "properties": {
         "color": "#f6b457",
@@ -40,9 +38,7 @@
       "id": "B",
       "kind": "stack",
       "values": [
-        3,
-        2,
-        1
+        2
       ],
       "properties": {
         "color": "#8ec5ff",
@@ -64,7 +60,7 @@
       "GET_TAIL": "forbidden",
       "SIZE": "forbidden"
     },
-    "maxSteps": 10
+    "maxSteps": 8
   },
   "playLayout": {
     "panelOrder": [
@@ -92,9 +88,10 @@
     "structuresUsed": [
       "stack"
     ],
-    "difficulty": 3,
+    "difficulty": 4.5,
     "author": "Core Team",
-    "description": "Create a helper function (for example moveOne) and reuse it to transfer A into B.",
+    "description": "Create a custom type (example: Box), then solve the stack transfer using your own model objects if you want.",
+    "hidden": true,
     "catalog": "campaign"
   },
   "tooling": {
@@ -102,5 +99,28 @@
       "stack"
     ],
     "advancedToolsEnabled": true
+  },
+  "teaching": {
+    "introduces": ["custom types", "user-defined models", "separating data model from structure operation"],
+    "messages": [
+      {
+        "trigger": "level_start",
+        "title": "This level introduces custom types",
+        "body": "A custom type lets you model your own kind of value. The key lesson is that structure operations still move values the same way, even when those values represent richer objects you defined yourself.",
+        "concepts": ["custom type", "model objects", "same transfer semantics"]
+      },
+      {
+        "trigger": "first_failure",
+        "title": "Do not confuse the type with the structure",
+        "body": "The type describes what a value is. The stack still decides how values move. If the transfer fails, separate the data model concept from the stack behavior concept.",
+        "concepts": ["type vs structure", "stack behavior"]
+      },
+      {
+        "trigger": "repeated_failure",
+        "title": "Start from the simpler layer",
+        "body": "If the custom type is distracting you, first solve the movement idea: how the value leaves A and reaches B. Then bring the custom model back into the solution.",
+        "concepts": ["layered thinking", "movement first"]
+      }
+    ]
   }
 }

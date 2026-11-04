@@ -369,9 +369,9 @@ W6 -  C - W3
 ---
 
 ## Mapeo inicial con niveles ya existentes
-Los niveles actuales `campaign-01` a `campaign-08` pueden mapearse temporalmente en:
-- Mundo 1 (parte de default DS), Mundo 3 (composición básica), Mundo 4/5 (funciones y tipos).
-- Luego se completa cobertura con niveles nuevos en Mundo 0, 2 y 6.
+Esta sección describía el mapeo provisional anterior a la campaña canónica. Los IDs
+numéricos `campaign-01` a `campaign-08` fueron retirados; la campaña activa usa
+`campaign-w{mundo}-l{nivel}-{slug}` y los experimentos no enlazados usan `prototype-*`.
 
 ## Criterios mínimos de calidad por mundo
 - Debe introducir una sola idea principal al inicio.

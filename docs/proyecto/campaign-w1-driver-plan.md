@@ -6,21 +6,21 @@ Dejar implementado el primer mundo de campaña como onboarding real del software
 ## Niveles implementados en W1
 
 ### `W1-L1 · First Contact`
-- Archivo: `campaign-w0-l1-first-contact`
+- Archivo: `campaign-w1-l1-first-contact`
 - Meta pedagógica:
   primer contacto con arrastrar una estructura al programa, elegir una operación y ejecutar una transformación mínima.
 - `introduces`:
   `placing one structure block, selecting an operation, and executing it`
 
 ### `W1-L2 · Step and Reset`
-- Archivo: `campaign-w0-l2-step-and-reset`
+- Archivo: `campaign-w1-l2-step-and-reset`
 - Meta pedagógica:
   aprender a usar `step` y `reset` para inspeccionar una solución corta sobre una sola pila.
 - `introduces`:
   `step-by-step execution and reset while repeating one stack action`
 
 ### `W1-L3 · Description, Blocks and Output`
-- Archivo: `campaign-w0-l3-read-before-run`
+- Archivo: `campaign-w1-l3-read-before-run`
 - Meta pedagógica:
   terminar la inducción enseñando cómo usar la descripción del nivel, la paleta de bloques izquierda y la salida para resolver un nivel.
 - `introduces`:

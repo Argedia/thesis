@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-08-custom-type-integration",
-  "title": "Campaign 08 · Integrate Custom Type + Default DS",
+  "id": "prototype-custom-type-integration",
+  "title": "Prototype · Integrate Custom Type + Default DS",
   "initialState": [
     {
       "id": "A",

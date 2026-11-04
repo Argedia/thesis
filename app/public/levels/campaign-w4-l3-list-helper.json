@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-w4-3",
-  "title": "W4-L4 · Reusar helper para cerrar",
+  "id": "campaign-w4-l3-list-helper",
+  "title": "W4-L3 · Primer helper sobre lista",
   "initialState": [
     {
       "id": "A",
       "kind": "list",
       "values": [
         1,
-        2,
-        3
+        2
       ],
       "properties": {
         "color": "#c6a8ff",
@@ -30,7 +29,9 @@
     {
       "id": "A",
       "kind": "list",
-      "values": [],
+      "values": [
+        2
+      ],
       "properties": {
         "color": "#c6a8ff",
         "nodeAutoTaint": false
@@ -40,9 +41,7 @@
       "id": "B",
       "kind": "list",
       "values": [
-        1,
-        2,
-        3
+        1
       ],
       "properties": {
         "color": "#8ec5ff",
@@ -90,8 +89,8 @@
       "var_reference": 0,
       "var_operation": 0
     },
-    "maxSteps": 12,
-    "maxBlocksGlobal": 7,
+    "maxSteps": 8,
+    "maxBlocksGlobal": 5,
     "allowAdditionalRoutines": true,
     "maxRoutineCount": 2,
     "minRoutineCount": 2,
@@ -123,9 +122,9 @@
     "structuresUsed": [
       "list"
     ],
-    "difficulty": 4.1,
+    "difficulty": 3.4,
     "author": "Core Team",
-    "description": "Cierra el mundo reusando una función helper varias veces para transferir una lista completa sin duplicar la lógica principal.",
+    "description": "Crea una rutina helper corta para mover el primer elemento de A hacia B. La acción debe vivir en la helper y principal debe llamarla.",
     "catalog": "campaign"
   },
   "tooling": {
@@ -136,78 +135,78 @@
   },
   "teachingPlan": {
     "introduces": [
-      "Reuso deliberado de una función helper para reducir bloques en la rutina principal"
+      "Definición de una función sencilla y llamada desde otro script"
     ],
     "reinforces": [
-      "llamadas repetidas",
-      "abstracción",
-      "transferencia por extremos"
+      "REMOVE_FIRST",
+      "APPEND",
+      "separar una acción reusable"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "Ahora el helper debe ahorrar trabajo",
-        "body": "Ya no basta con crear una función. Debe valer la pena usarla varias veces para que la rutina principal quede más simple.",
+        "title": "Convierte la acción en helper",
+        "body": "Pon la acción reusable dentro de la rutina helper. Luego vuelve a principal, coloca la llamada a esa rutina y ejecuta principal.",
         "concepts": [
-          "reuso",
-          "rutina principal"
+          "función helper",
+          "llamada de rutina"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "No repitas bloques donde puedes repetir llamadas",
-        "body": "Si la rutina principal está creciendo demasiado, la abstracción no está cumpliendo su objetivo. Mueve la lógica repetible al helper.",
+        "title": "La campaña ya exige otro script",
+        "body": "No basta con correr la rutina helper por separado. Para pasar, principal debe contener la llamada a esa rutina y la ejecución debe comenzar en principal.",
         "concepts": [
-          "menos bloques",
-          "repetición de llamadas"
+          "minRoutineCount",
+          "requiresRoutineCall"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "El mismo movimiento, varias veces",
-        "body": "Cada llamada debe hacer exactamente una transferencia desde el primer elemento de A hacia el final de B. Repite la llamada, no el diseño.",
+        "title": "El helper debe contener la acción reusable",
+        "body": "La unidad mínima reusable aquí es: quitar el primero de A y añadirlo al final de B. Esa lógica va en la helper; principal solo la invoca.",
         "concepts": [
-          "helper estable",
-          "repetición controlada"
+          "abstracción",
+          "reuso"
         ]
       }
     ]
   },
   "teaching": {
     "introduces": [
-      "Reuso deliberado de una función helper para reducir bloques en la rutina principal"
+      "Definición de una función sencilla y llamada desde otro script"
     ],
     "reinforces": [
-      "llamadas repetidas",
-      "abstracción",
-      "transferencia por extremos"
+      "REMOVE_FIRST",
+      "APPEND",
+      "separar una acción reusable"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "Ahora el helper debe ahorrar trabajo",
-        "body": "Ya no basta con crear una función. Debe valer la pena usarla varias veces para que la rutina principal quede más simple.",
+        "title": "Convierte la acción en helper",
+        "body": "Pon la acción reusable dentro de la rutina helper. Luego vuelve a principal, coloca la llamada a esa rutina y ejecuta principal.",
         "concepts": [
-          "reuso",
-          "rutina principal"
+          "función helper",
+          "llamada de rutina"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "No repitas bloques donde puedes repetir llamadas",
-        "body": "Si la rutina principal está creciendo demasiado, la abstracción no está cumpliendo su objetivo. Mueve la lógica repetible al helper.",
+        "title": "La campaña ya exige otro script",
+        "body": "No basta con correr la rutina helper por separado. Para pasar, principal debe contener la llamada a esa rutina y la ejecución debe comenzar en principal.",
         "concepts": [
-          "menos bloques",
-          "repetición de llamadas"
+          "minRoutineCount",
+          "requiresRoutineCall"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "El mismo movimiento, varias veces",
-        "body": "Cada llamada debe hacer exactamente una transferencia desde el primer elemento de A hacia el final de B. Repite la llamada, no el diseño.",
+        "title": "El helper debe contener la acción reusable",
+        "body": "La unidad mínima reusable aquí es: quitar el primero de A y añadirlo al final de B. Esa lógica va en la helper; principal solo la invoca.",
         "concepts": [
-          "helper estable",
-          "repetición controlada"
+          "abstracción",
+          "reuso"
         ]
       }
     ]

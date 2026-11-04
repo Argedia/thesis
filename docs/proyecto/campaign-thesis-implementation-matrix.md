@@ -7,22 +7,22 @@ La campaña activa ya no está parcialmente planificada: quedó implementada com
 
 | Nivel tesis | Objetivo principal | Archivo actual | Estado |
 |---|---|---|---|
-| `W1-L1` | arrastrar, elegir operación y ejecutar | `campaign-w0-l1-first-contact` | `listo` |
-| `W1-L2` | usar `step` y `reset` para depurar | `campaign-w0-l2-step-and-reset` | `listo` |
-| `W1-L3` | usar descripción, paleta izquierda y salida | `campaign-w0-l3-read-before-run` | `listo` |
-| `W2-L1` | LIFO básico con transferencia de tope | `campaign-01-stack-top-transfer` | `listo` |
-| `W2-L2` | construir pila objetivo respetando orden | `campaign-02-stack-build-from-scratch` | `listo` |
-| `W2-L3` | usar pila auxiliar para destapar y restaurar | `campaign-w2-1` | `listo` |
-| `W2-L4` | introducir `if` como verificación previa sobre pila | `campaign-w2-2` | `listo` |
-| `W3-L1` | FIFO básico en cola pura | `campaign-w3-1` | `listo` |
-| `W3-L2` | rotación de cola sin inversión | `campaign-w3-2` | `listo` |
-| `W3-L3` | introducir `while` sobre cola | `campaign-w3-3` | `listo` |
-| `W3-L4` | invertir cola usando pila auxiliar | `campaign-03-queue-stack-reverse` | `listo` |
-| `W4-L1` | construir desde extremos con `append/prepend` | `campaign-w4-1` | `listo` |
-| `W4-L2` | recorte de bordes | `campaign-04-list-trim-edges` | `listo` |
-| `W4-L3` | definir una función helper simple | `campaign-w4-2` | `listo` |
-| `W4-L4` | reusar helper en una solución de lista | `campaign-w4-3` | `listo` |
-| `W5-L1` | integrar stack, queue y list | `campaign-w5-1` | `listo` |
+| `W1-L1` | arrastrar, elegir operación y ejecutar | `campaign-w1-l1-first-contact` | `listo` |
+| `W1-L2` | usar `step` y `reset` para depurar | `campaign-w1-l2-step-and-reset` | `listo` |
+| `W1-L3` | usar descripción, paleta izquierda y salida | `campaign-w1-l3-read-before-run` | `listo` |
+| `W2-L1` | LIFO básico con transferencia de tope | `campaign-w2-l1-stack-top-transfer` | `listo` |
+| `W2-L2` | construir pila objetivo respetando orden | `campaign-w2-l2-stack-build-from-scratch` | `listo` |
+| `W2-L3` | usar pila auxiliar para destapar y restaurar | `campaign-w2-l3-uncover-and-restore` | `listo` |
+| `W2-L4` | introducir `if` como verificación previa sobre pila | `campaign-w2-l4-check-before-move` | `listo` |
+| `W3-L1` | FIFO básico en cola pura | `campaign-w3-l1-front-and-rear` | `listo` |
+| `W3-L2` | rotación de cola sin inversión | `campaign-w3-l2-rotate-without-reversing` | `listo` |
+| `W3-L3` | introducir `while` sobre cola | `campaign-w3-l3-while-elements-remain` | `listo` |
+| `W3-L4` | invertir cola usando pila auxiliar | `campaign-w3-l4-reverse-queue-with-stack` | `listo` |
+| `W4-L1` | construir desde extremos con `append/prepend` | `campaign-w4-l1-build-from-ends` | `listo` |
+| `W4-L2` | recorte de bordes | `campaign-w4-l2-trim-edges` | `listo` |
+| `W4-L3` | definir una función helper simple | `campaign-w4-l3-list-helper` | `listo` |
+| `W4-L4` | reusar helper en una solución de lista | `campaign-w4-l4-reuse-list-helper` | `listo` |
+| `W5-L1` | integrar stack, queue y list | `campaign-w5-l1-linear-final-challenge` | `listo` |
 
 ## Decisiones importantes ya materializadas
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-01-stack-top-transfer",
-  "title": "W2-L1 · Transferencia de tope",
+  "id": "campaign-w2-l2-stack-build-from-scratch",
+  "title": "W2-L2 · Construir pila objetivo",
   "initialState": [
     {
       "id": "A",
@@ -9,7 +9,8 @@
       "values": [
         1,
         2,
-        3
+        3,
+        4
       ],
       "properties": {
         "color": "#f6b457",
@@ -30,10 +31,7 @@
     {
       "id": "A",
       "kind": "stack",
-      "values": [
-        1,
-        2
-      ],
+      "values": [],
       "properties": {
         "color": "#f6b457",
         "nodeAutoTaint": false
@@ -43,7 +41,10 @@
       "id": "B",
       "kind": "stack",
       "values": [
-        3
+        4,
+        3,
+        2,
+        1
       ],
       "properties": {
         "color": "#8ec5ff",
@@ -82,8 +83,8 @@
       "var_reference": 0,
       "var_operation": 0
     },
-    "maxSteps": 6,
-    "maxBlocksGlobal": 4,
+    "maxSteps": 12,
+    "maxBlocksGlobal": 10,
     "allowAdditionalRoutines": false
   },
   "playLayout": {
@@ -114,7 +115,7 @@
     ],
     "difficulty": 1.5,
     "author": "Core Team",
-    "description": "Introduce la semántica LIFO moviendo solo el tope de una pila hacia otra.",
+    "description": "Practica cómo construir una pila final respetando el orden LIFO.",
     "catalog": "campaign"
   },
   "tooling": {
@@ -125,76 +126,70 @@
   },
   "teaching": {
     "introduces": [
-      "goal-state reading",
-      "stack top behavior",
-      "pop then push transfer"
+      "repeating a stack pattern",
+      "building a target state step by step"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces stack transfers",
-        "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+        "title": "This level introduces repetition",
+        "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
         "concepts": [
-          "stack top",
-          "POP",
-          "PUSH",
-          "goal state"
+          "repeatable pattern",
+          "stack sequence"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Focus on the top value only",
-        "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+        "title": "Build the result one layer at a time",
+        "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
         "concepts": [
-          "single transfer",
-          "top element"
+          "incremental build",
+          "visible layers"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Transfer has an order",
-        "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+        "title": "Keep the same transfer rule",
+        "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
         "concepts": [
-          "source then target",
-          "ordered actions"
+          "consistency",
+          "repeat until empty"
         ]
       }
     ]
   },
   "teachingPlan": {
     "introduces": [
-      "goal-state reading",
-      "stack top behavior",
-      "pop then push transfer"
+      "repeating a stack pattern",
+      "building a target state step by step"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces stack transfers",
-        "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+        "title": "This level introduces repetition",
+        "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
         "concepts": [
-          "stack top",
-          "POP",
-          "PUSH",
-          "goal state"
+          "repeatable pattern",
+          "stack sequence"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Focus on the top value only",
-        "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+        "title": "Build the result one layer at a time",
+        "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
         "concepts": [
-          "single transfer",
-          "top element"
+          "incremental build",
+          "visible layers"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Transfer has an order",
-        "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+        "title": "Keep the same transfer rule",
+        "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
         "concepts": [
-          "source then target",
-          "ordered actions"
+          "consistency",
+          "repeat until empty"
         ]
       }
     ]

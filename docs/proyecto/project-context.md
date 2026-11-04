@@ -827,7 +827,7 @@ Después de cambios relevantes validar:
 7. run/step/pause/reset
 8. cambio de idioma
 9. board derecho
-10. niveles `mixed-playground` y `hanoi`
+10. niveles `sandbox-mixed-structures` y `challenge-tower-of-hanoi`
 
 ## 23. Mapa corto de archivos críticos
 

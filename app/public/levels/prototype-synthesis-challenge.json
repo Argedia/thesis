@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-065-synthesis-challenge",
-  "title": "Campaign 065 · The Synthesis Challenge",
+  "id": "prototype-synthesis-challenge",
+  "title": "Prototype · The Synthesis Challenge",
   "initialState": [
     {
       "id": "S",

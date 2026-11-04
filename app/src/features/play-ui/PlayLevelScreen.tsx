@@ -45,17 +45,17 @@ import { tutorialAnchorProps } from "../tutorial/anchors";
 import { savePendingCampaignCompletion } from "../campaign/completion-flow";
 
 const campaignWorldRepository = new JsonCampaignWorldRepository();
-const GUIDED_W1_L1_LEVEL_ID = "campaign-w0-l1-first-contact";
+const GUIDED_W1_L1_LEVEL_ID = "campaign-w1-l1-first-contact";
 const GUIDED_W1_L1_TUTORIAL_ID = "campaign-w1-l1-guided";
-const GUIDED_W1_L2_LEVEL_ID = "campaign-w0-l2-step-and-reset";
+const GUIDED_W1_L2_LEVEL_ID = "campaign-w1-l2-step-and-reset";
 const GUIDED_W1_L2_TUTORIAL_ID = "campaign-w1-l2-guided";
-const GUIDED_W1_L3_LEVEL_ID = "campaign-w0-l3-read-before-run";
+const GUIDED_W1_L3_LEVEL_ID = "campaign-w1-l3-read-before-run";
 const GUIDED_W1_L3_TUTORIAL_ID = "campaign-w1-l3-guided";
-const GUIDED_W2_L4_LEVEL_ID = "campaign-w2-2";
+const GUIDED_W2_L4_LEVEL_ID = "campaign-w2-l4-check-before-move";
 const GUIDED_W2_L4_TUTORIAL_ID = "campaign-w2-l4-guided";
-const GUIDED_W3_L3_LEVEL_ID = "campaign-w3-3";
+const GUIDED_W3_L3_LEVEL_ID = "campaign-w3-l3-while-elements-remain";
 const GUIDED_W3_L3_TUTORIAL_ID = "campaign-w3-l3-guided";
-const GUIDED_W4_L3_LEVEL_ID = "campaign-w4-2";
+const GUIDED_W4_L3_LEVEL_ID = "campaign-w4-l3-list-helper";
 const GUIDED_W4_L3_TUTORIAL_ID = "campaign-w4-l3-guided";
 const W1_L1_TUTORIAL_EVENTS = {
   structurePlaced: "campaign:w1-l1:structure-placed",

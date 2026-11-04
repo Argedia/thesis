@@ -57,7 +57,7 @@ export function PlayerShell(_props: PlayerShellProps) {
     let unsubscribe: (() => void) | null = null;
 
     const load = async () => {
-      const loadedLevel = await catalogLevelRepository.getLevel("intro-transfer");
+      const loadedLevel = await catalogLevelRepository.getLevel("demo-intro-transfer");
       if (!active) {
         return;
       }

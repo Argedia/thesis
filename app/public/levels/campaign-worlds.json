@@ -36,7 +36,7 @@
       },
       {
         "id": "n1",
-        "levelId": "campaign-w0-l1-first-contact",
+        "levelId": "campaign-w1-l1-first-contact",
         "gridCol": 1,
         "gridRow": 0,
         "titleOverride": "W1-L1 · Primer contacto",
@@ -44,7 +44,7 @@
       },
       {
         "id": "n2",
-        "levelId": "campaign-w0-l2-step-and-reset",
+        "levelId": "campaign-w1-l2-step-and-reset",
         "gridCol": 2,
         "gridRow": 0,
         "titleOverride": "W1-L2 · Step y reset",
@@ -52,7 +52,7 @@
       },
       {
         "id": "n3",
-        "levelId": "campaign-w0-l3-read-before-run",
+        "levelId": "campaign-w1-l3-read-before-run",
         "gridCol": 3,
         "gridRow": 0,
         "titleOverride": "W1-L3 · Descripción, bloques y salida",
@@ -119,7 +119,7 @@
       },
       {
         "id": "n1",
-        "levelId": "campaign-01-stack-top-transfer",
+        "levelId": "campaign-w2-l1-stack-top-transfer",
         "gridCol": 1,
         "gridRow": 0,
         "titleOverride": "W2-L1 · Transferencia de tope",
@@ -127,7 +127,7 @@
       },
       {
         "id": "n2",
-        "levelId": "campaign-02-stack-build-from-scratch",
+        "levelId": "campaign-w2-l2-stack-build-from-scratch",
         "gridCol": 2,
         "gridRow": 0,
         "titleOverride": "W2-L2 · Construir pila objetivo",
@@ -135,7 +135,7 @@
       },
       {
         "id": "n3",
-        "levelId": "campaign-w2-1",
+        "levelId": "campaign-w2-l3-uncover-and-restore",
         "gridCol": 3,
         "gridRow": 0,
         "titleOverride": "W2-L3 · Destapar y restaurar",
@@ -143,7 +143,7 @@
       },
       {
         "id": "n4",
-        "levelId": "campaign-w2-2",
+        "levelId": "campaign-w2-l4-check-before-move",
         "gridCol": 4,
         "gridRow": 0,
         "titleOverride": "W2-L4 · Verificar antes de mover",
@@ -215,7 +215,7 @@
       },
       {
         "id": "n1",
-        "levelId": "campaign-w3-1",
+        "levelId": "campaign-w3-l1-front-and-rear",
         "gridCol": 1,
         "gridRow": 0,
         "titleOverride": "W3-L1 · Frente y final",
@@ -223,7 +223,7 @@
       },
       {
         "id": "n2",
-        "levelId": "campaign-w3-2",
+        "levelId": "campaign-w3-l2-rotate-without-reversing",
         "gridCol": 2,
         "gridRow": 0,
         "titleOverride": "W3-L2 · Rotar sin invertir",
@@ -231,7 +231,7 @@
       },
       {
         "id": "n3",
-        "levelId": "campaign-w3-3",
+        "levelId": "campaign-w3-l3-while-elements-remain",
         "gridCol": 3,
         "gridRow": 0,
         "titleOverride": "W3-L3 · Mientras queden elementos",
@@ -239,7 +239,7 @@
       },
       {
         "id": "n4",
-        "levelId": "campaign-03-queue-stack-reverse",
+        "levelId": "campaign-w3-l4-reverse-queue-with-stack",
         "gridCol": 4,
         "gridRow": 0,
         "titleOverride": "W3-L4 · Invertir cola con pila auxiliar",
@@ -311,7 +311,7 @@
       },
       {
         "id": "n1",
-        "levelId": "campaign-w4-1",
+        "levelId": "campaign-w4-l1-build-from-ends",
         "gridCol": 1,
         "gridRow": 0,
         "titleOverride": "W4-L1 · Construir desde extremos",
@@ -319,7 +319,7 @@
       },
       {
         "id": "n2",
-        "levelId": "campaign-04-list-trim-edges",
+        "levelId": "campaign-w4-l2-trim-edges",
         "gridCol": 2,
         "gridRow": 0,
         "titleOverride": "W4-L2 · Recorte de bordes",
@@ -327,7 +327,7 @@
       },
       {
         "id": "n3",
-        "levelId": "campaign-w4-2",
+        "levelId": "campaign-w4-l3-list-helper",
         "gridCol": 3,
         "gridRow": 0,
         "titleOverride": "W4-L3 · Primer helper sobre lista",
@@ -335,7 +335,7 @@
       },
       {
         "id": "n4",
-        "levelId": "campaign-w4-3",
+        "levelId": "campaign-w4-l4-reuse-list-helper",
         "gridCol": 4,
         "gridRow": 0,
         "titleOverride": "W4-L4 · Reusar helper para cerrar",
@@ -401,7 +401,7 @@
       },
       {
         "id": "n1",
-        "levelId": "campaign-w5-1",
+        "levelId": "campaign-w5-l1-linear-final-challenge",
         "gridCol": 1,
         "gridRow": 0,
         "titleOverride": "W5-L1 · Final boss lineal",

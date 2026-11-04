@@ -22,11 +22,7 @@ La referencia activa es:
 5. `W5` Final boss de integración: `1` nivel.
 
 ## Convención de IDs
-Los archivos técnicos del onboarding siguen usando prefijo `campaign-w0-*`, pero pedagógicamente corresponden a `W1`.
-
-- `campaign-w0-l1-first-contact` = `W1-L1`
-- `campaign-w0-l2-step-and-reset` = `W1-L2`
-- `campaign-w0-l3-read-before-run` = `W1-L3`
+Los niveles activos usan `campaign-w{mundo}-l{nivel}-{slug}`. Mundo y nivel coinciden con su posición pedagógica; el slug describe la mecánica sin sustituir esa identidad estable.
 
 ## Criterio pedagógico
 Cada nivel debe declarar en `LevelTeachingPlan.introduces` el concepto principal que incorpora.
@@ -38,19 +34,19 @@ La campaña no cubre implementación en `C++`; cubre semántica de uso y resoluc
 ### W1 · Familiarización con el editor
 
 #### `W1-L1` Primer contacto
-- Archivo: `campaign-w0-l1-first-contact`
+- Archivo: `campaign-w1-l1-first-contact`
 - `introduces`: `Flujo básico del editor: arrastrar estructura, elegir operación y ejecutar`
 - Foco:
   una sola pila, una sola acción, primer contacto con tablero actual y meta.
 
 #### `W1-L2` Step y reset
-- Archivo: `campaign-w0-l2-step-and-reset`
+- Archivo: `campaign-w1-l2-step-and-reset`
 - `introduces`: `Depuración básica con ejecución paso a paso y reinicio`
 - Foco:
   observar una solución corta en dos acciones usando `step` y `reset`.
 
 #### `W1-L3` Descripción, bloques y salida
-- Archivo: `campaign-w0-l3-read-before-run`
+- Archivo: `campaign-w1-l3-read-before-run`
 - `introduces`: `Uso de la descripción del nivel, la paleta izquierda y la salida para completar un nivel`
 - Foco:
   leer consigna, abrir la paleta izquierda, usar literal y entender el feedback de salida.
@@ -58,25 +54,25 @@ La campaña no cubre implementación en `C++`; cubre semántica de uso y resoluc
 ### W2 · Pila
 
 #### `W2-L1` Transferencia de tope
-- Archivo: `campaign-01-stack-top-transfer`
+- Archivo: `campaign-w2-l1-stack-top-transfer`
 - `introduces`: `Semántica LIFO en pila mediante POP y PUSH`
 - Foco:
   mover el tope de una pila a otra.
 
 #### `W2-L2` Construir pila objetivo
-- Archivo: `campaign-02-stack-build-from-scratch`
+- Archivo: `campaign-w2-l2-stack-build-from-scratch`
 - `introduces`: `Construcción de una pila respetando orden LIFO`
 - Foco:
   anticipar orden final y no solo ejecutar movimientos sueltos.
 
 #### `W2-L3` Destapar y restaurar
-- Archivo: `campaign-w2-1`
+- Archivo: `campaign-w2-l3-uncover-and-restore`
 - `introduces`: `Uso de pila auxiliar para acceder a elementos que no están en el tope`
 - Foco:
   apartar temporalmente, rescatar el valor útil y restaurar el estado restante.
 
 #### `W2-L4` Verificar antes de mover
-- Archivo: `campaign-w2-2`
+- Archivo: `campaign-w2-l4-check-before-move`
 - `introduces`: `Uso de un condicional simple para verificar una condición antes de mover desde una pila`
 - Foco:
   primera aparición de `if` como verificación previa antes de transferir un valor.
@@ -84,25 +80,25 @@ La campaña no cubre implementación en `C++`; cubre semántica de uso y resoluc
 ### W3 · Cola + un poco de pila
 
 #### `W3-L1` Frente y final
-- Archivo: `campaign-w3-1`
+- Archivo: `campaign-w3-l1-front-and-rear`
 - `introduces`: `Comportamiento FIFO en cola mediante DEQUEUE y ENQUEUE`
 - Foco:
   fijar cola pura antes de mezclar con otras estructuras.
 
 #### `W3-L2` Rotar sin invertir
-- Archivo: `campaign-w3-2`
+- Archivo: `campaign-w3-l2-rotate-without-reversing`
 - `introduces`: `Rotación controlada de una cola preservando FIFO`
 - Foco:
   mover el frente al final sin convertir la cola en una pila.
 
 #### `W3-L3` Mientras queden elementos
-- Archivo: `campaign-w3-3`
+- Archivo: `campaign-w3-l3-while-elements-remain`
 - `introduces`: `Repetición con while usando el tamaño de una cola como condición`
 - Foco:
   primera aparición de `while` para repetir una misma transferencia hasta vaciar la cola.
 
 #### `W3-L4` Invertir cola con pila auxiliar
-- Archivo: `campaign-03-queue-stack-reverse`
+- Archivo: `campaign-w3-l4-reverse-queue-with-stack`
 - `introduces`: `Uso de pila auxiliar para invertir una cola`
 - Foco:
   combinar FIFO y LIFO en una misma solución.
@@ -110,25 +106,25 @@ La campaña no cubre implementación en `C++`; cubre semántica de uso y resoluc
 ### W4 · Lista + funciones sencillas
 
 #### `W4-L1` Construir desde extremos
-- Archivo: `campaign-w4-1`
+- Archivo: `campaign-w4-l1-build-from-ends`
 - `introduces`: `Flexibilidad de lista en sus extremos con APPEND y PREPEND`
 - Foco:
   ventaja elemental de la lista frente a pila y cola.
 
 #### `W4-L2` Recorte de bordes
-- Archivo: `campaign-04-list-trim-edges`
+- Archivo: `campaign-w4-l2-trim-edges`
 - `introduces`: `Eliminación de primer y último elemento como operación de bordes`
 - Foco:
   conservar el interior de la secuencia mientras se actúa en extremos.
 
 #### `W4-L3` Primer helper sobre lista
-- Archivo: `campaign-w4-2`
+- Archivo: `campaign-w4-l3-list-helper`
 - `introduces`: `Definición de una función sencilla y llamada desde otro script`
 - Foco:
   introducir función helper como recurso transversal del editor dentro de un problema de lista.
 
 #### `W4-L4` Reusar helper para cerrar
-- Archivo: `campaign-w4-3`
+- Archivo: `campaign-w4-l4-reuse-list-helper`
 - `introduces`: `Reuso deliberado de una función helper para reducir bloques en la rutina principal`
 - Foco:
   usar la misma abstracción varias veces sin cambiar el tema central de estructuras lineales.
@@ -136,7 +132,7 @@ La campaña no cubre implementación en `C++`; cubre semántica de uso y resoluc
 ### W5 · Final boss
 
 #### `W5-L1` Final boss lineal
-- Archivo: `campaign-w5-1`
+- Archivo: `campaign-w5-l1-linear-final-challenge`
 - `introduces`: `Integración final de stack, queue y list con una estrategia compuesta`
 - Foco:
   vaciar pila y cola en una lista preservando la semántica correcta de cada estructura.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "campaign-03-queue-stack-reverse",
+  "id": "campaign-w3-l4-reverse-queue-with-stack",
   "title": "W3-L4 · Invertir cola con pila auxiliar",
   "initialState": [
     {
