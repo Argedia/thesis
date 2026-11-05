@@ -83,6 +83,7 @@
       "SIZE": "forbidden"
     },
     "maxSteps": 14,
+    "maxBlocksGlobal": 14,
     "valueDomain": {
       "numericOnly": true
     }

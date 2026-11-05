@@ -48,6 +48,13 @@ describe("persisted format versions", () => {
     expect(() => parseLevelDefinition(unversioned)).toThrow(/schemaVersion/);
   });
 
+  it("requires an explicit editor-block budget in canonical levels", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const { maxBlocksGlobal: _maxBlocksGlobal, ...constraints } = level!.constraints;
+
+    expect(() => parseLevelDefinition({ ...level!, constraints })).toThrow(/maxBlocksGlobal/);
+  });
+
   it("serializes editor documents as v3 and rejects obsolete versions", () => {
     const document: EditorDocument = {
       activeRoutineId: "routine-main",
@@ -90,11 +97,12 @@ describe("persisted format versions", () => {
       title: "Minimal",
       initialState: [{ id: "S", kind: "stack", values: [] }],
       goalState: [{ id: "S", kind: "stack", values: [1] }],
-      constraints: { allowedOperations: ["push"] }
+      constraints: { allowedOperations: ["push"], maxSteps: 2 }
     });
 
     expect(level.schemaVersion).toBe(LEVEL_FORMAT_VERSION);
-    expect(level.constraints.maxSteps).toBe(99);
+    expect(level.constraints.maxSteps).toBe(2);
+    expect(level.constraints.maxBlocksGlobal).toBe(99);
     expect(level.constraints.operationPolicy.PUSH).toBe("permitted");
     expect(level.constraints.operationPolicy.POP).toBe("forbidden");
     expect(level.playLayout.initialPanel).toBe("board");

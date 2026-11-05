@@ -953,7 +953,6 @@ export function EditorShell(_props: EditorShellProps) {
               const normalized = Math.max(0, Math.floor(nextValue));
               setBlockLimits((previous) => ({ ...previous, [limitKey as BlockLimitKey]: normalized }));
             }}
-            maxSteps={maxSteps}
             maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
             maxBlocksForDisplay={effectiveDisplayBlockLimit}
             outputMode={outputMode}

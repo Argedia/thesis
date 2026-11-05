@@ -868,10 +868,7 @@ export function PlayLevelScreen() {
     compiledProgram.routines[sessionState.document.activeRoutineId] ?? compiledProgram;
   const allowAdditionalRoutines = level.constraints.allowAdditionalRoutines ?? true;
   const maxRoutineCount = Math.max(1, Math.floor(level.constraints.maxRoutineCount ?? 8));
-  const maxBlocksGlobal = Math.max(
-    0,
-    Math.floor(level.constraints.maxBlocksGlobal ?? level.constraints.maxSteps)
-  );
+  const maxBlocksGlobal = Math.max(0, Math.floor(level.constraints.maxBlocksGlobal));
   const maxBlocksByRoutine = level.constraints.maxBlocksByRoutine ?? {};
   const activeRoutineLimit = Math.max(
     0,
@@ -1108,7 +1105,6 @@ export function PlayLevelScreen() {
             lockedBlockIds={sessionState.lockedBlockIds}
             allowedOperations={permittedOperations}
             blockLimits={effectiveBlockLimits}
-            maxSteps={level.constraints.maxSteps}
             maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
             maxBlocksForDisplay={effectiveDisplayBlockLimit}
             hideOutputBlocksCounter={effectiveDisplayBlockLimit >= 99}

@@ -736,13 +736,13 @@ Eso introduce riesgo en:
 
 ### 19.2 Coupling entre restricción de nivel y presupuesto de edición
 
-`maxSteps` ha sido usado en algunos puntos como límite de bloques editoriales.  
-Eso es semánticamente peligroso.
-
-Debería separarse en futuro:
+`maxSteps` y el presupuesto editorial ya están separados.
 
 - límite de pasos de ejecución;
 - límite de complejidad o bloques de edición.
+
+`maxBlocksGlobal` es obligatorio para contenido canónico. Importaciones que no lo
+declaran reciben el valor editorial seguro de `99`, nunca el valor de `maxSteps`.
 
 ### 19.3 Depuración parcial de llamadas
 

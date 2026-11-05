@@ -64,7 +64,8 @@
       "GET_TAIL": "forbidden",
       "SIZE": "forbidden"
     },
-    "maxSteps": 10
+    "maxSteps": 10,
+    "maxBlocksGlobal": 10
   },
   "playLayout": {
     "panelOrder": [

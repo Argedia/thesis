@@ -95,7 +95,8 @@
         "GET_TAIL": "permitted",
         "SIZE": "permitted"
       },
-      "maxSteps": 99
+      "maxSteps": 99,
+      "maxBlocksGlobal": 99
     },
     "playLayout": {
       "panelOrder": [
@@ -224,7 +225,8 @@
         "GET_TAIL": "forbidden",
         "SIZE": "forbidden"
       },
-      "maxSteps": 7
+      "maxSteps": 7,
+      "maxBlocksGlobal": 7
     },
     "playLayout": {
       "panelOrder": [

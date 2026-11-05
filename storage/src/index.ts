@@ -207,7 +207,7 @@ const levelConstraintsSchema = z.object({
   maxRoutineCount: z.number().int().nonnegative().optional(),
   minRoutineCount: z.number().int().nonnegative().optional(),
   requiresRoutineCall: z.boolean().optional(),
-  maxBlocksGlobal: z.number().int().nonnegative().optional(),
+  maxBlocksGlobal: z.number().int().nonnegative(),
   maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
   structureCapacities: z.record(z.string(), z.number().int().nonnegative()).optional(),
   noLargerOnSmaller: levelNoLargerOnSmallerSchema.optional(),
@@ -527,7 +527,9 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
     maxSteps: level.constraints.maxSteps ?? 99,
     allowAdditionalRoutines: level.constraints.allowAdditionalRoutines ?? true,
     maxRoutineCount: level.constraints.maxRoutineCount ?? 8,
-    maxBlocksGlobal: level.constraints.maxBlocksGlobal ?? (level.constraints.maxSteps ?? 99),
+    // Imported levels without an editorial budget remain usable, but never derive
+    // that budget from maxSteps: runtime cost and program complexity differ.
+    maxBlocksGlobal: level.constraints.maxBlocksGlobal ?? 99,
     maxBlocksByRoutine: level.constraints.maxBlocksByRoutine,
     structureCapacities: level.constraints.structureCapacities,
     ...(normalizedNoLargerOnSmaller ? { noLargerOnSmaller: normalizedNoLargerOnSmaller } : {}),

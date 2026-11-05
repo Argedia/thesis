@@ -20,9 +20,8 @@ interface IdePanelProps {
   allowedOperations: string[];
   blockLimits?: Record<string, number>;
   onSetBlockLimit?: (limitKey: string, nextValue: number) => void;
-  maxSteps: number;
-  maxBlocksForActiveRoutine?: number;
-  maxBlocksForDisplay?: number;
+  maxBlocksForActiveRoutine: number;
+  maxBlocksForDisplay: number;
   outputMode: "hidden" | "runtime" | "diagnostics";
   visibleRoutineOperations: number;
   forceSidePaletteExpanded?: boolean;
@@ -112,7 +111,6 @@ export function IdePanel({
   allowedOperations,
   blockLimits,
   onSetBlockLimit,
-  maxSteps,
   maxBlocksForActiveRoutine,
   maxBlocksForDisplay,
   outputMode,
@@ -153,8 +151,8 @@ export function IdePanel({
   }, [events, isOutputCollapsed]);
   const addScriptLabel = t("actions.addScript");
   const outputToggleLabel = isOutputCollapsed ? t("board.expandOutput") : t("board.collapseOutput");
-  const maxBlocksForSurface = Math.max(0, Math.floor(maxBlocksForActiveRoutine ?? maxSteps));
-  const maxBlocksForCounter = Math.max(0, Math.floor(maxBlocksForDisplay ?? maxSteps));
+  const maxBlocksForSurface = Math.max(0, Math.floor(maxBlocksForActiveRoutine));
+  const maxBlocksForCounter = Math.max(0, Math.floor(maxBlocksForDisplay));
   const blocksCounterTone =
     maxBlocksForCounter <= 0
       ? "green"

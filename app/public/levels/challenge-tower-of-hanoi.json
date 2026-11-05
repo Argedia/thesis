@@ -83,6 +83,7 @@
       "SIZE": "forbidden"
     },
     "maxSteps": 99,
+    "maxBlocksGlobal": 99,
     "noLargerOnSmaller": {
       "enabled": true
     },

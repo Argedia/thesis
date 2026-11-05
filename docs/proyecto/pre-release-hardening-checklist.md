@@ -458,6 +458,8 @@ Evidencia (2026-11-05): el paquete reconstruido inició mediante `app://` y repi
 
 Evidencia de cierre (2026-11-05): `npm run test:electron-e2e` reemplaza esos intentos CDP por cuatro casos Playwright sobre Electron real, con sesiones limpias y eventos de puntero. Verifica movimiento de un bloque existente, inserción y edición de un literal dentro de un slot, apertura/uso del wheel contextual y al menos tres frames de canvas distintos durante una operación válida. La inserción conserva intencionalmente el valor inicial `item`; la edición se abre como una segunda interacción. Los cuatro recorridos pasan y la documentación de `play-editor` registra el comando y la arquitectura vigente.
 
+Evidencia adicional (2026-11-05): `maxBlocksGlobal` dejó de heredar `maxSteps`. El presupuesto de complejidad editorial y el límite de ejecución ahora son contratos independientes; todos los niveles canónicos declaran ambos valores y las importaciones sin presupuesto reciben `99`.
+
 ### Verificación Supabase
 
 - [x] Sesión anónima autenticada se crea correctamente en integración local.

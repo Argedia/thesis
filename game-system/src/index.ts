@@ -70,7 +70,8 @@ export interface LevelConstraints {
   maxRoutineCount?: number;
   minRoutineCount?: number;
   requiresRoutineCall?: boolean;
-  maxBlocksGlobal?: number;
+  /** Editor-complexity budget. Independent from the runtime execution-step budget. */
+  maxBlocksGlobal: number;
   maxBlocksByRoutine?: Record<string, number>;
   structureCapacities?: Record<string, number>;
   noLargerOnSmaller?: LevelNoLargerOnSmallerConstraint;
