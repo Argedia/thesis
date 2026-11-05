@@ -1,6 +1,7 @@
 const { app, BrowserWindow, protocol, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
+const { isAllowedExternalUrl } = require("./external-navigation.cjs");
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
 const isDebug = process.env.ELECTRON_DEBUG === "1";
@@ -21,6 +22,17 @@ protocol.registerSchemesAsPrivileged([
 
 function log(...args) {
 	console.log("[electron]", ...args);
+}
+
+function openExternalUrl(url) {
+	if (!isAllowedExternalUrl(url)) {
+		log("blocked external URL", url);
+		return;
+	}
+
+	void shell.openExternal(url).catch((error) => {
+		log("failed to open external URL", { url, error: String(error) });
+	});
 }
 
 function registerAppProtocol() {
@@ -74,8 +86,13 @@ function createWindow() {
 	});
 
 	win.webContents.setWindowOpenHandler(({ url }) => {
-		shell.openExternal(url);
+		openExternalUrl(url);
 		return { action: "deny" };
+	});
+
+	win.webContents.on("will-navigate", (event, url) => {
+		event.preventDefault();
+		openExternalUrl(url);
 	});
 
 	win.webContents.on("did-fail-load", (_event, errorCode, errorDescription, validatedURL) => {
