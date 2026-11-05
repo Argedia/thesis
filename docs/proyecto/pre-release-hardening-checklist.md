@@ -423,7 +423,7 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 ### Verificación manual web
 
 - [x] Menú principal.
-- [ ] Catálogo comunitario.
+- [x] Catálogo comunitario.
 - [x] Campaña.
 - [x] Carga de nivel.
 - [x] Drag/drop top-level.
@@ -445,12 +445,15 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [x] Desarrollo abre ventana y carga Vite.
 - [x] Producción carga mediante protocolo `app://`.
 - [x] Assets funcionan con base relativa.
-- [ ] Enlaces externos abren fuera de aplicación.
+- [x] Navegación del renderer se bloquea y sólo HTTP/HTTPS puede delegarse al navegador externo.
+- [ ] Un enlace externo real abre fuera de la aplicación (sin consumidor actual en la UI).
 - [x] Empaquetado encuentra icono y archivos de `dist`.
 
 Evidencia (2026-11-04): smoke automatizado por CDP recorrió menú, campaña, nivel W1-L1, juego libre y ajustes tanto en desarrollo como usando el protocolo de producción. También comprobó `campaign-worlds.json` e `index.json`. El paquete Windows inició desde `app.asar`; la interacción completa dentro del ejecutable empaquetado y los enlaces externos siguen pendientes.
 
 Evidencia (2026-11-05): `smoke-electron-interactions.mjs` usa eventos reales de puntero y controles visibles en Electron. Valida ES/EN, catálogo, apertura de nivel, inserción top-level por drag/drop, breakpoint, run/step/stop/clear/reset, preview del tablero, diálogo de entrada y apertura del editor. Restaura `localStorage` al finalizar. Drop dentro de slots, movimiento de un bloque existente, wheel, animaciones y enlace externo permanecen pendientes; no se infieren desde pruebas unitarias.
+
+Evidencia (2026-11-05): el paquete reconstruido inició mediante `app://` y repitió el smoke de assets y rutas. Electron ahora deniega toda navegación dentro del renderer y sólo entrega URLs `http:`/`https:` a `shell.openExternal`; 8 casos unitarios cubren protocolos permitidos y rechazados. No existe todavía un enlace externo en la UI, por lo que la apertura del navegador queda pendiente hasta incorporar un consumidor real. Los intentos CDP de drop en slot y reordenamiento no fueron deterministas y no se contabilizan como aprobados.
 
 ### Verificación Supabase
 
