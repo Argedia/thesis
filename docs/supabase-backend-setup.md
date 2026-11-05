@@ -31,6 +31,23 @@ VITE_SUPABASE_URL=...
 VITE_SUPABASE_PUBLISHABLE_KEY=...
 ```
 
+Do not use a personal mailbox as the production SMTP identity. Production email OTP remains disabled until the project has a dedicated transactional email provider and sender domain.
+
+## Local Auth verification with Mailpit
+
+The local Supabase stack captures Auth emails in Mailpit instead of sending them to the Internet. The versioned `magic_link` template contains `{{ .Token }}` and therefore exercises the numeric OTP flow expected by the application.
+
+With Docker running:
+
+```bash
+npx supabase start
+npm run test:supabase-local
+```
+
+The integration test requests an OTP for a generated fictitious address, reads it from Mailpit, verifies two permanent-account sessions, and covers publication, public catalog reads, progress synchronization, anonymous analytics, RLS rejections, and revoked statistics. It removes its test rows and Auth users when complete.
+
+`supabase status` prints the project-specific Mailpit URL. No personal email address or external SMTP credentials are required for this test.
+
 ## Dev and prod projects
 
 Recommended:
@@ -54,6 +71,14 @@ The Pages workflow already injects them during build from:
 - [.github/workflows/deploy-pages.yml](/c:/Users/aguerra/Documents/thesis/.github/workflows/deploy-pages.yml)
 
 Do **not** use a service-role or secret key in the frontend or in GitHub Pages build secrets.
+
+Before enabling remote email login for real users:
+
+- configure a transactional email provider such as Resend, Postmark, SES, or Brevo;
+- use a dedicated sender domain and configure SPF, DKIM, and DMARC;
+- copy the versioned OTP template to the hosted Auth template;
+- configure production and development redirect URLs;
+- repeat OTP, publication, and cross-device synchronization against the hosted project.
 
 ## What goes remote
 

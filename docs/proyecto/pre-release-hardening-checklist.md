@@ -179,6 +179,7 @@ También existe una decisión pendiente sobre `level_public_stats`. La vista pro
 - [x] Permitir lectura pública de niveles publicados sin sesión.
 - [x] Impedir mediante RLS que usuario anónimo autenticado publique o sincronice progreso.
 - [x] Documentar matriz de capacidades offline, visitante y cuenta permanente.
+- [x] Probar localmente OTP, publicación, dos sesiones, analítica anónima y rechazos RLS mediante Mailpit.
 - [ ] Probar OTP real con plantilla `{{ .Token }}` configurada.
 - [ ] Probar sincronización real entre dos dispositivos.
 - [ ] Probar publicación real con cuenta permanente y rechazo de cuenta anónima.
@@ -202,7 +203,7 @@ También existe una decisión pendiente sobre `level_public_stats`. La vista pro
 
 Evidencia parcial (2026-10-20): suite total 42/42 y build raíz pasan. Base local reconstruida desde las cuatro migraciones; suite pgTAP 30/30; `schema.sql` ejecutado dos veces consecutivas y RLS revalidado después. La migración de IDs fue probada desde la versión anterior con fixtures en las cinco tablas afectadas, incluyendo fusión de progreso duplicado. Supabase advisors termina sin avisos. `supabase db push --dry-run` se intentó dos veces contra proyecto enlazado y falló antes de validar SQL con estado 544 por timeout al crear rol de conexión. Ninguna migración remota fue aplicada. Pruebas reales de OTP, publicación y sincronización entre dos dispositivos permanecen abiertas.
 
-Evidencia adicional (2026-11-04): el proyecto remoto enlazado `dtiwrcvnaargqgdjaifz` fue reanudado desde Dashboard. Se aplicaron las tres migraciones pendientes (`offline_first_accounts`, `rename_level_ids` y `harden_database_functions_and_rls`); un dry-run posterior confirma que el remoto está al día. `supabase db lint --remote --schema public` no reporta errores y la Data API permite leer el catálogo público con la publishable key. El catálogo remoto está vacío. No se cambió al otro proyecto activo de la cuenta. OTP, publicación y sincronización entre sesiones permanecen pendientes hasta disponer de un correo y el código recibido.
+Evidencia adicional (2026-11-04): el proyecto remoto enlazado `dtiwrcvnaargqgdjaifz` fue reanudado desde Dashboard. Se aplicaron las tres migraciones pendientes (`offline_first_accounts`, `rename_level_ids` y `harden_database_functions_and_rls`); un dry-run posterior confirma que el remoto está al día. `supabase db lint --remote --schema public` no reporta errores y la Data API permite leer el catálogo público con la publishable key. El catálogo remoto está vacío. No se cambió al otro proyecto activo de la cuenta. El flujo local completo pasa mediante Mailpit y dos sesiones independientes. OTP remoto se pospone hasta contar con proveedor transaccional y dominio remitente; no se utilizará una cuenta personal como SMTP de producción.
 
 ---
 
@@ -448,13 +449,15 @@ Evidencia (2026-11-04): smoke automatizado por CDP recorrió menú, campaña, ni
 
 ### Verificación Supabase
 
-- [ ] Sesión anónima autenticada se crea correctamente.
-- [ ] Usuario puede publicar nivel propio.
+- [x] Sesión anónima autenticada se crea correctamente en integración local.
+- [x] Usuario puede publicar nivel propio en integración local.
 - [x] Usuario no puede modificar nivel ajeno.
-- [ ] Intento comienza y termina.
-- [ ] Logs se insertan.
+- [x] Intento comienza y termina en integración local.
+- [x] Logs se insertan en integración local.
 - [x] Fallo de analítica no bloquea juego.
-- [ ] Estadísticas respetan semántica acordada.
+- [x] Estadísticas respetan semántica acordada: acceso cliente revocado.
+
+Evidencia (2026-11-04): `npm run test:supabase-local` valida OTP numérico desde Mailpit, publicación permanente, lectura pública, sincronización entre dos sesiones, intento y log de usuario anónimo, rechazo de publicación/progreso anónimo y revocación de la vista de estadísticas. La prueba limpia sus filas y usuarios al terminar.
 
 ---
 
@@ -494,6 +497,7 @@ Usar esta sección durante trabajo para decisiones que afecten arquitectura o co
 | 2026-10-14 | Formatos persistidos | Nivel y campaña comienzan en `schemaVersion: 1`; documento del editor conserva versión 3 | Permitir evolución explícita antes de persistencia pública | Fixtures canónicos declaran versión; importador externo normaliza niveles sin versión; versiones desconocidas se rechazan |
 | 2026-10-14 | Compatibilidad pre-release | Retirar lectores de editor v2/sin versión, `forbiddenBlocks`, campaña histórica, CSS muerto y fallback de anon key | No hay usuarios reales ni fixtures vigentes que dependan de ellos | Borradores pasan a clave v2; editor acepta solo v3; niveles usan `blockLimits`; Supabase exige publishable key |
 | 2026-10-20 | Identidad de niveles | Usar `campaign-w{mundo}-l{nivel}-{slug}` y prefijos `demo`, `sandbox`, `challenge` o `prototype` fuera de campaña | Los IDs anteriores mezclaban numeración global, mundos técnicos y coordenadas incompletas | Archivos, manifiestos, tutoriales y referencias se renombran juntos; migración SQL actualiza datos remotos |
+| 2026-11-04 | Correo de autenticación | Validar OTP con Mailpit y posponer correo remoto hasta tener SMTP transaccional y dominio dedicado | El SMTP compartido no sirve para usuarios reales y una cuenta personal no debe actuar como infraestructura de producción | Auth/RLS quedan probados localmente; la entrega remota sigue siendo requisito previo al release público |
 | | | | | |
 
 ## Riesgos pendientes después del release
