@@ -16,7 +16,8 @@
     "desktop:dev": "npm run desktop:dev -w app",
     "dev": "npm run dev -w app",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "test:supabase-local": "node scripts/test-local-supabase-auth.mjs"
   },
   "dependencies": {
     "i18next": "^26.0.4",
