@@ -427,13 +427,14 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [x] Campaña.
 - [x] Carga de nivel.
 - [x] Drag/drop top-level.
-- [ ] Edición de slots.
+- [x] Movimiento/reordenamiento de bloque existente.
+- [x] Inserción y edición de slots.
 - [x] Paleta.
-- [ ] Wheel contextual.
+- [x] Wheel contextual.
 - [x] Run, step, pause y reset.
 - [x] Breakpoints.
 - [x] Tablero y preview de objetivo.
-- [ ] Animaciones del tablero.
+- [x] Animaciones del tablero.
 - [x] Diálogos de entrada.
 - [x] Cambio ES/EN.
 - [x] Editor de niveles.
@@ -454,6 +455,8 @@ Evidencia (2026-11-04): smoke automatizado por CDP recorrió menú, campaña, ni
 Evidencia (2026-11-05): `smoke-electron-interactions.mjs` usa eventos reales de puntero y controles visibles en Electron. Valida ES/EN, catálogo, apertura de nivel, inserción top-level por drag/drop, breakpoint, run/step/stop/clear/reset, preview del tablero, diálogo de entrada y apertura del editor. Restaura `localStorage` al finalizar. Drop dentro de slots, movimiento de un bloque existente, wheel, animaciones y enlace externo permanecen pendientes; no se infieren desde pruebas unitarias.
 
 Evidencia (2026-11-05): el paquete reconstruido inició mediante `app://` y repitió el smoke de assets y rutas. Electron ahora deniega toda navegación dentro del renderer y sólo entrega URLs `http:`/`https:` a `shell.openExternal`; 8 casos unitarios cubren protocolos permitidos y rechazados. No existe todavía un enlace externo en la UI, por lo que la apertura del navegador queda pendiente hasta incorporar un consumidor real. Los intentos CDP de drop en slot y reordenamiento no fueron deterministas y no se contabilizan como aprobados.
+
+Evidencia de cierre (2026-11-05): `npm run test:electron-e2e` reemplaza esos intentos CDP por cuatro casos Playwright sobre Electron real, con sesiones limpias y eventos de puntero. Verifica movimiento de un bloque existente, inserción y edición de un literal dentro de un slot, apertura/uso del wheel contextual y al menos tres frames de canvas distintos durante una operación válida. La inserción conserva intencionalmente el valor inicial `item`; la edición se abre como una segunda interacción. Los cuatro recorridos pasan y la documentación de `play-editor` registra el comando y la arquitectura vigente.
 
 ### Verificación Supabase
 
@@ -492,8 +495,8 @@ Release queda listo cuando:
 - [x] no queda compatibilidad histórica sin justificar;
 - [x] formatos persistidos tienen versión o decisión documentada de introducirla antes de persistencia pública;
 - [x] rutas previstas de extensión están documentadas sin abstracciones especulativas;
-- [ ] flujo principal pasa smoke test manual;
-- [ ] documentación coincide con arquitectura entregada.
+- [x] flujo principal pasa smoke de interacción real en Electron;
+- [x] documentación coincide con arquitectura entregada.
 
 ## Registro de decisiones
 

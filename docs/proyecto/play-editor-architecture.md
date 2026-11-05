@@ -20,21 +20,21 @@ El engine **no** define reglas de negocio de editor en detalle: orquesta servici
 
 ### `render/`
 - `PaletteRenderer.ts`: paleta y grupos.
-- `CanvasRenderer.ts` / `EditorCanvasRenderer.ts`: lienzo, líneas, breakpoints, preview inline.
+- `EditorCanvasRenderer.ts` (canónico en la raíz) y reexport `render/CanvasRenderer.ts`: lienzo, líneas, breakpoints y preview inline.
 - `BlockInstanceRenderer.ts`: instancia visual de bloque (normal, nested, ghost, cavity/slots).
-- `PreviewRenderer.ts`: descriptor y render de preview de bloque.
 - `GhostRenderer.ts`: render del ghost durante drag.
 - `WheelOverlayRenderer.ts`: solo UI del wheel.
+- `ContextMenuRenderer.ts` y `PaletteOverlayRenderer.ts`: menús y overlays auxiliares.
 
 ### `interaction/`
-- `DragInteractionController.ts`: ciclo completo de drag.
+- `DragInteractionController.ts` (canónico en la raíz; reexport en `interaction/`): ciclo completo de drag.
 - `WheelInteractionController.ts`: opciones y ejecución de acciones del wheel.
 - `HostInteractionController.ts`: reglas de host (click fuera, context policies).
 - `BlockActionController.ts`: mutaciones de bloque disparadas por UI (operación, modo, edición de nombre/valor, slots).
 
 ### `services/`
-- `BlockTreeService.ts`: lectura del árbol (`findBlockById`, `blockContainsId`, etc.).
-- `BlockMutationService.ts`: mutaciones estructurales (immer).
+- `BlockTreeService.ts` y `BlockMutationService.ts` viven en la raíz; sus helpers especializados están en `services/`.
+- `BlockSelectionService.ts`: selección simple y múltiple.
 - `DropPlacementService.ts`: resolución y aplicación de destinos de drop.
 - `PaletteDerivationService.ts`: deriva bloques de paleta desde estructuras + documento.
 - `PaletteDescriptorService.ts`: etiqueta/chip visible de cada bloque de paleta.
@@ -73,7 +73,7 @@ Para debug de drop fallido, revisar en este orden:
 
 1. `DragInteractionController`
 - `startPaletteDrag`, `handlePointerMove`, `handlePointerUp`
-- confirma `isOverEditor`, `slotTargetKey`, `visualLineIndex`, `chosenIndent`
+- confirma `isOverEditor`, `slotTargetKey`, `rowIndex`, `chosenIndent`
 
 2. `DragDropGeometryService`
 - cálculo de geometría (`currentDropWithPoint`, `currentIndentChoice`, `currentSlotTarget`)
@@ -119,7 +119,7 @@ Regla: cualquier nueva acción de wheel debe terminar en `BlockActionController`
 - Servicios no deben depender de renderers.
 - Evitar reintroducir wrappers legacy (`BlockRenderer`, `WheelRenderer`, `types` en raíz de `play-editor`).
 
-## 8. Checklist de validación (manual)
+## 8. Checklist de validación
 
 Tras cualquier cambio en `play-editor`, validar:
 
@@ -132,3 +132,5 @@ Tras cualquier cambio en `play-editor`, validar:
 7. Breakpoints en gutter.
 8. `npx tsc -p app/tsconfig.json --noEmit`
 9. `npm run build -w app`
+
+El smoke reproducible de release se ejecuta con `npm run test:electron-e2e`. Abre Electron real con sesiones aisladas y cubre reordenamiento, inserción/edición de slots, wheel contextual y frames intermedios de animación del tablero. Sus artefactos de fallo quedan en `test-results/` y no se versionan.

@@ -829,6 +829,8 @@ Después de cambios relevantes validar:
 9. board derecho
 10. niveles `sandbox-mixed-structures` y `challenge-tower-of-hanoi`
 
+Para el recorrido crítico de Electron usar `npm run test:electron-e2e`. La suite Playwright abre la aplicación real y valida movimiento de bloques, composición/edición de slots, wheel y animación del tablero; complementa, no reemplaza, `npm run test:run`.
+
 ## 23. Mapa corto de archivos críticos
 
 ### Aplicación
@@ -859,6 +861,11 @@ Después de cambios relevantes validar:
 - [app/src/play-editor/DragInteractionController.ts](C:\Users\aguerra\Documents\thesis\app\src\play-editor\DragInteractionController.ts)
 - [app/src/play-editor/render/BlockInstanceRenderer.ts](C:\Users\aguerra\Documents\thesis\app\src\play-editor\render\BlockInstanceRenderer.ts)
 - [app/src/play-editor/services/PaletteDerivationService.ts](C:\Users\aguerra\Documents\thesis\app\src\play-editor\services\PaletteDerivationService.ts)
+
+### Smoke Electron
+
+- [e2e/electron-release-smoke.spec.ts](C:\Users\aguerra\Documents\thesis\e2e\electron-release-smoke.spec.ts)
+- [playwright.config.ts](C:\Users\aguerra\Documents\thesis\playwright.config.ts)
 
 ### Dominio externo
 
