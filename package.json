@@ -16,6 +16,7 @@
     "desktop:dev": "npm run desktop:dev -w app",
     "dev": "npm run dev -w app",
     "test": "vitest",
+    "test:electron-e2e": "npm run build:desktop-renderer -w app && playwright test",
     "test:run": "vitest run",
     "test:supabase-local": "node scripts/test-local-supabase-auth.mjs"
   },
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^8.0.0",
+    "@playwright/test": "^1.56.1",
     "vitest": "3.2.4"
   }
 }
