@@ -1,6 +1,8 @@
 import process from "node:process";
 
 const endpoint = process.argv[2] ?? "http://127.0.0.1:9222";
+const includeControls = process.argv.includes("--controls");
+const controlsRoute = process.argv.find((argument) => argument.startsWith("--controls-route="))?.split("=")[1];
 const targets = await fetch(`${endpoint}/json/list`).then((response) => {
   if (!response.ok) throw new Error(`Could not list Electron targets: ${response.status}`);
   return response.json();
@@ -83,7 +85,9 @@ const routes = [
   { hash: "#/", expectedTexts: [] },
   { hash: "#/campaign", expectedTexts: ["Mundo 1", "World 1"] },
   { hash: "#/play/campaign-w1-l1-first-contact", expectedTexts: ["W1-L1"] },
-  { hash: "#/play", expectedTexts: [] },
+  { hash: "#/play", expectedTexts: ["Mixed Playground"] },
+  { hash: "#/play/sandbox-mixed-structures", expectedTexts: ["Mixed Playground"] },
+  { hash: "#/editor", expectedTexts: [] },
   { hash: "#/settings", expectedTexts: [] }
 ];
 const snapshots = [];
@@ -120,7 +124,22 @@ for (const route of routes) {
         + `\nAsset probes: ${JSON.stringify(assetProbes)}`
     );
   }
-  snapshots.push({ hash: snapshot.hash, title: snapshot.title, textLength: snapshot.text.length });
+  const routeSnapshot = { hash: snapshot.hash, title: snapshot.title, textLength: snapshot.text.length };
+  if (includeControls && (!controlsRoute || controlsRoute === route.hash)) {
+    routeSnapshot.controls = await evaluate(`
+      [...document.querySelectorAll("button, input, select, textarea, [role='button']")].map((element, index) => ({
+        index,
+        tag: element.tagName.toLowerCase(),
+        text: (element.innerText || element.value || "").trim().slice(0, 120),
+        ariaLabel: element.getAttribute("aria-label"),
+        title: element.getAttribute("title"),
+        type: element.getAttribute("type"),
+        disabled: element.disabled === true,
+        className: typeof element.className === "string" ? element.className.slice(0, 160) : ""
+      }))
+    `);
+  }
+  snapshots.push(routeSnapshot);
   console.log(`smoke route ok: ${snapshot.hash}`);
 }
 
