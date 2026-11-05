@@ -48,6 +48,7 @@ import {
   type BlockLimitKey
 } from "../play-editor/block-limits";
 import { countEditorBlocks } from "../play-editor/block-count";
+import { parseLevelScript } from "../features/level-validation";
 import type {
   LevelEditorDraftSnapshot,
   StructureDraft
@@ -145,6 +146,7 @@ const buildLevelDefinition = (options: {
   valueDomainMinRaw: string;
   valueDomainMaxRaw: string;
   lockStarterBlocks: boolean;
+  validatorSource: string;
   document: ReturnType<typeof createEditorDocument>;
 }): LevelDefinition => {
   const initialState = buildSnapshots(options.drafts, "initial");
@@ -258,6 +260,15 @@ const buildLevelDefinition = (options: {
       author: options.author || "You",
       description: options.description || "Nuevo nivel"
     },
+    ...(options.validatorSource.trim().length > 0
+      ? {
+          validatorProgram: {
+            language: "levelscript" as const,
+            languageVersion: 1 as const,
+            source: options.validatorSource.trim()
+          }
+        }
+      : {}),
     tooling: {
       availableStructures: [...new Set(options.drafts.map((draft) => draft.kind))],
       advancedToolsEnabled: false,
@@ -324,6 +335,7 @@ export function EditorShell(_props: EditorShellProps) {
   const [valueDomainMinRaw, setValueDomainMinRaw] = useState("");
   const [valueDomainMaxRaw, setValueDomainMaxRaw] = useState("");
   const [lockStarterBlocks, setLockStarterBlocks] = useState(false);
+  const [validatorSource, setValidatorSource] = useState("");
   const [statusMessage, setStatusMessage] = useState(t("editorShell.readyStatus"));
   const [isSaving, setIsSaving] = useState(false);
   const [isGoalPreview, setIsGoalPreview] = useState(false);
@@ -371,6 +383,7 @@ export function EditorShell(_props: EditorShellProps) {
     setValueDomainMinRaw(snapshot.valueDomainMinRaw ?? "");
     setValueDomainMaxRaw(snapshot.valueDomainMaxRaw ?? "");
     setLockStarterBlocks(snapshot.lockStarterBlocks ?? false);
+    setValidatorSource(snapshot.validatorSource ?? "");
     setBreakpointNodeIds([]);
     try {
       const parsedDocument = JSON.parse(snapshot.documentJson);
@@ -493,6 +506,7 @@ export function EditorShell(_props: EditorShellProps) {
       valueDomainMinRaw,
       valueDomainMaxRaw,
       lockStarterBlocks,
+      validatorSource,
       document
     });
 
@@ -513,6 +527,7 @@ export function EditorShell(_props: EditorShellProps) {
     valueDomainMinRaw,
     valueDomainMaxRaw,
     lockStarterBlocks,
+    validatorSource,
     documentJson: JSON.stringify(serializeProgramDocument(document))
   });
 
@@ -693,6 +708,7 @@ export function EditorShell(_props: EditorShellProps) {
       valueDomainMinRaw,
       valueDomainNumericOnly,
       lockStarterBlocks,
+      validatorSource,
       document
     ]
   );
@@ -702,16 +718,27 @@ export function EditorShell(_props: EditorShellProps) {
         initialState: draftLevel.initialState,
         goalState: draftLevel.goalState,
         constraints: draftLevel.constraints,
-        tooling: draftLevel.tooling
+        tooling: draftLevel.tooling,
+        validatorProgram: draftLevel.validatorProgram
       }),
     [draftLevel]
   );
   const draftTestLevelId = useMemo(() => toDraftTestLevelId(draftTestSignature), [draftTestSignature]);
   const isDraftSolvedByCreator = completedLevelIds.includes(draftTestLevelId);
 
+  const validatorDiagnostic = useMemo(() => {
+    if (!validatorSource.trim()) return null;
+    try {
+      parseLevelScript(validatorSource);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : t("editorShell.validatorSyntaxError");
+    }
+  }, [validatorSource, t]);
   const canSave = !isSaving && isBootstrapped;
+  const canPublish = canSave && !validatorDiagnostic;
   const disabledRunButtons = true;
-  const canPlay = !isSaving && isBootstrapped;
+  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic;
   const compiledProgram = useMemo(() => compileEditorDocument(document), [document]);
   const activeRoutineCompiled =
     compiledProgram.routines[document.activeRoutineId] ?? compiledProgram;
@@ -770,7 +797,7 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const handlePublish = async () => {
-    if (!canSave || isSaving || !draftId) return;
+    if (!canPublish || isSaving || !draftId) return;
     persistDraft();
     if (!isDraftSolvedByCreator) {
       const draftLevelToTest = createLevelFromCurrentDraft(draftTestLevelId, t("editorShell.testDraftName"));
@@ -815,7 +842,7 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const handlePlayDraft = async () => {
-    if (isSaving || !isBootstrapped) {
+    if (!canPlay) {
       return;
     }
     persistDraft();
@@ -869,6 +896,10 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const handleExportJson = () => {
+    if (validatorDiagnostic) {
+      setStatusMessage(t("editorShell.validatorMustBeValid"));
+      return;
+    }
     const filenameBase = slugifyLevelId(draftName || "level") || "level";
     const payload = JSON.stringify(draftLevel, null, 2);
     const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
@@ -912,7 +943,7 @@ export function EditorShell(_props: EditorShellProps) {
             <span className={`mini-tag ${savedLevelId ? "is-published" : "is-draft"}`}>
               {savedLevelId ? t("drafts.publishedBadge") : t("drafts.draftBadge")}
             </span>
-            <button type="button" disabled={!isBootstrapped} onClick={handleExportJson}>
+            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic)} onClick={handleExportJson}>
               Exportar JSON
             </button>
             <button
@@ -928,7 +959,7 @@ export function EditorShell(_props: EditorShellProps) {
             <button type="button" disabled={!canSave || isSaving} onClick={() => void handleSaveDraft()}>
               {t("editorShell.save")}
             </button>
-            <button type="button" disabled={!canSave || isSaving} onClick={() => void handlePublish()}>
+            <button type="button" disabled={!canPublish || isSaving} onClick={() => void handlePublish()}>
               {isSaving ? t("editorShell.publishing") : t("editorShell.publish")}
             </button>
           </div>
@@ -1313,6 +1344,26 @@ export function EditorShell(_props: EditorShellProps) {
                           placeholder={t("editorShell.noMax")}
                         />
                       </label>
+                    </div>
+                  </details>
+
+                  <details className="level-editor-details">
+                    <summary>{t("editorShell.validatorProgram")}</summary>
+                    <div className="details-grid">
+                      <label>
+                        {t("editorShell.validatorSource")}
+                        <textarea
+                          value={validatorSource}
+                          onChange={(event) => setValidatorSource(event.target.value)}
+                          placeholder={t("editorShell.validatorPlaceholder")}
+                          spellCheck={false}
+                        />
+                      </label>
+                      {validatorDiagnostic ? (
+                        <p role="alert">{validatorDiagnostic}</p>
+                      ) : (
+                        <p>{t("editorShell.validatorReady")}</p>
+                      )}
                     </div>
                   </details>
 

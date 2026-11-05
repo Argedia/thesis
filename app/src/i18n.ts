@@ -312,6 +312,8 @@ const resources = {
 				missingRequiredOperations: "Missing required operations: {{operations}}.",
 				successSolved: "Success! You solved the level.",
 				goalMismatch: "Your program finished, but it does not match the goal yet.",
+				validatorUnavailable: "This level has an invalid validation rule.",
+				validatorRuleFailed: "Rule failed: {{message}}",
 				couldNotLoadCampaign: "Could not load campaign.",
 				stepLimitReached: "Step limit reached ({{max}}).",
 				requiresMoreRoutines: "This level requires at least {{count}} scripts (create a helper function).",
@@ -479,7 +481,13 @@ const resources = {
 				initial: "Initial",
 				goal: "Goal",
 				overrideRules: "Override rules",
-				backToDrafts: "My levels"
+				backToDrafts: "My levels",
+				validatorProgram: "Programmable validation",
+				validatorSource: "LevelScript (author only)",
+				validatorPlaceholder: "validator MyRule {\n  afterStep {\n    assert(true);\n  }\n}",
+				validatorReady: "Validator syntax is valid. Players only see rule feedback.",
+				validatorSyntaxError: "Invalid validator syntax.",
+				validatorMustBeValid: "Fix the validator syntax before testing, exporting, or publishing."
 			},
 			structures: {
 				stack: "Stack",
@@ -936,6 +944,8 @@ const resources = {
 				missingRequiredOperations: "Faltan operaciones requeridas: {{operations}}.",
 				successSolved: "¡Éxito! Resolviste el nivel.",
 				goalMismatch: "Tu programa terminó, pero todavía no coincide con la meta.",
+				validatorUnavailable: "Este nivel tiene una regla de validación no válida.",
+				validatorRuleFailed: "Regla incumplida: {{message}}",
 				couldNotLoadCampaign: "No se pudo cargar la campaña.",
 				stepLimitReached: "Límite de pasos alcanzado ({{max}}).",
 				requiresMoreRoutines: "Este nivel requiere al menos {{count}} scripts (crea una función auxiliar).",
@@ -1103,7 +1113,13 @@ const resources = {
 				initial: "Inicial",
 				goal: "Objetivo",
 				overrideRules: "Override rules",
-				backToDrafts: "Mis niveles"
+				backToDrafts: "Mis niveles",
+				validatorProgram: "Validación programable",
+				validatorSource: "LevelScript (solo autor)",
+				validatorPlaceholder: "validator MiRegla {\n  afterStep {\n    assert(true);\n  }\n}",
+				validatorReady: "La sintaxis del validador es válida. El jugador solo verá feedback de reglas.",
+				validatorSyntaxError: "La sintaxis del validador no es válida.",
+				validatorMustBeValid: "Corrige la sintaxis del validador antes de probar, exportar o publicar."
 			},
 			structures: {
 				stack: "Pila",

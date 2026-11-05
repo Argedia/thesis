@@ -236,6 +236,12 @@ const editorToolingSchema = z.object({
   lockedBlockIds: z.array(z.string()).optional()
 });
 
+const levelValidatorProgramSchema = z.object({
+  language: z.literal("levelscript"),
+  languageVersion: z.literal(1),
+  source: z.string().min(1).max(65_536)
+});
+
 const levelTeachingTriggerSchema = z.enum(["level_start", "first_failure", "repeated_failure"]);
 
 const levelTeachingMessageSchema = z.object({
@@ -273,7 +279,8 @@ const levelDefinitionSchema = z.object({
   metadata: levelCatalogMetadataSchema,
   teachingPlan: levelTeachingPlanSchema.optional(),
   teaching: levelTeachingPlanSchema.optional(),
-  tooling: editorToolingSchema.optional()
+  tooling: editorToolingSchema.optional(),
+  validatorProgram: levelValidatorProgramSchema.optional()
 });
 
 const importedLevelConstraintsSchema = z
@@ -321,6 +328,7 @@ const importedLevelCandidateSchema = z.object({
     })
     .optional(),
   teachingPlan: levelTeachingPlanSchema.optional(),
+  validatorProgram: levelValidatorProgramSchema.optional(),
   tooling: z
     .object({
       availableStructures: z.array(z.string()).optional(),
@@ -566,6 +574,7 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
       description: level.metadata?.description ?? "Imported level"
     },
     ...(level.teachingPlan ? { teachingPlan: level.teachingPlan } : {}),
+    ...(level.validatorProgram ? { validatorProgram: level.validatorProgram } : {}),
     tooling: {
       availableStructures: level.tooling?.availableStructures ?? ["stack", "queue", "list"],
       advancedToolsEnabled: level.tooling?.advancedToolsEnabled ?? true,

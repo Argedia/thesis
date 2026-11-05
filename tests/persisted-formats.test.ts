@@ -55,6 +55,23 @@ describe("persisted format versions", () => {
     expect(() => parseLevelDefinition({ ...level!, constraints })).toThrow(/maxBlocksGlobal/);
   });
 
+  it("preserves an optional versioned LevelScript validator program", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const validatorProgram = {
+      language: "levelscript" as const,
+      languageVersion: 1 as const,
+      source: 'validator Sample { onComplete { pass; } }'
+    };
+
+    expect(parseLevelDefinition({ ...level!, validatorProgram }).validatorProgram).toEqual(
+      validatorProgram
+    );
+    expect(() => parseLevelDefinition({
+      ...level!,
+      validatorProgram: { ...validatorProgram, languageVersion: 2 }
+    })).toThrow(/languageVersion/);
+  });
+
   it("serializes editor documents as v3 and rejects obsolete versions", () => {
     const document: EditorDocument = {
       activeRoutineId: "routine-main",

@@ -36,6 +36,7 @@ export interface LevelEditorDraftSnapshot {
   valueDomainMinRaw: string;
   valueDomainMaxRaw: string;
   lockStarterBlocks: boolean;
+  validatorSource: string;
   documentJson: string;
 }
 

@@ -46,6 +46,7 @@ const createDefaultSnapshot = (): LevelEditorDraftSnapshot => ({
   valueDomainMinRaw: "",
   valueDomainMaxRaw: "",
   lockStarterBlocks: false,
+  validatorSource: "",
   documentJson: JSON.stringify(serializeProgramDocument(createEditorDocument()))
 });
 

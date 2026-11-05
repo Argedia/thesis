@@ -40,9 +40,21 @@ import {
   getMissingRequiredBlockKinds
 } from "./runtime/constraints";
 import { getRunLineDelayMs } from "../settings/execution-speed";
+import {
+  executeValidatorHook,
+  parseLevelScript,
+  type ValidatorProgramAst
+} from "../level-validation";
 
 class StepLimitError extends Error {
   readonly kind = "step_limit" as const;
+}
+
+class ValidatorFailedError extends Error {
+  public constructor(message: string, readonly phase: "afterStep" | "onComplete") {
+    super(message);
+    this.name = "ValidatorFailedError";
+  }
 }
 
 const createInitialState = (): PlaySessionState => {
@@ -101,6 +113,8 @@ export class DefaultPlaySessionController implements PlaySessionController {
   private runtimeVisibleStepCount = 0;
   private runtimeOperationUsage = new Map<string, number>();
   private runtimeRoutineCallCount = 0;
+  private validatorProgram: ValidatorProgramAst | null = null;
+  private validatorConfigurationError: string | null = null;
   private analyticsSessionId = crypto.randomUUID();
   private analyticsAttemptId: string | null = null;
   private analyticsAttemptStartedAt = 0;
@@ -131,6 +145,16 @@ export class DefaultPlaySessionController implements PlaySessionController {
       this.deps.levelRepository.getLevel(levelId),
       this.deps.progressRepository.loadProgress()
     ]);
+
+    this.validatorProgram = null;
+    this.validatorConfigurationError = null;
+    if (loadedLevel.validatorProgram) {
+      try {
+        this.validatorProgram = parseLevelScript(loadedLevel.validatorProgram.source);
+      } catch {
+        this.validatorConfigurationError = t("playSession.validatorUnavailable");
+      }
+    }
 
     this.disposeEngine();
     const engine = new VisualExecutionEngine({ structures: loadedLevel.initialState });
@@ -171,7 +195,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
       highlightedNodeId: null,
       runState: "idle",
       lastEvaluationOutcome: null,
-      status: t("playSession.dragBlocksHint")
+      status: this.validatorConfigurationError ?? t("playSession.dragBlocksHint")
     });
     await this.ensureAnalyticsAttempt(loadedLevel.id, loadedLevel.title);
     await this.logAnalyticsEvent("level_loaded", {
@@ -259,9 +283,12 @@ export class DefaultPlaySessionController implements PlaySessionController {
           return;
         }
 
+        const previousStructures = this.currentStructuresSnapshot();
+        const previousEventCount = this.state.events.length;
         const executedInstruction = executeVisibleInstruction(this.buildCtx(prepared), prepared);
         if (!executedInstruction) break;
         this.runtimeVisibleStepCount += 1;
+        this.runAfterStepValidator(previousStructures, previousEventCount);
 
         await new Promise((resolve) => window.setTimeout(resolve, getRunLineDelayMs()));
       }
@@ -282,7 +309,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
         errorMessage: message
       });
       this.patchState({ lastEvaluationOutcome: outcome });
-      this.finishExecution(error instanceof Error ? error.message : t("playSession.programRunError"));
+      this.finishExecution(this.toPlayerFailureMessage(error));
     }
   }
 
@@ -299,6 +326,8 @@ export class DefaultPlaySessionController implements PlaySessionController {
         priorVisibleSteps: this.runtimeVisibleStepCount
       });
       this.assertRuntimeStepBudget();
+      const previousStructures = this.currentStructuresSnapshot();
+      const previousEventCount = this.state.events.length;
       const executedInstruction = executeVisibleInstruction(this.buildCtx(prepared), prepared);
       if (!executedInstruction) {
         const operationUsageSnapshot = new Map(this.runtimeOperationUsage);
@@ -308,6 +337,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
         return;
       }
       this.runtimeVisibleStepCount += 1;
+      this.runAfterStepValidator(previousStructures, previousEventCount);
       this.updateExecutionFocus(prepared);
       this.patchState({
         status:
@@ -324,7 +354,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
         errorMessage: message
       });
       this.patchState({ lastEvaluationOutcome: outcome });
-      this.finishExecution(error instanceof Error ? error.message : t("playSession.programRunError"));
+      this.finishExecution(this.toPlayerFailureMessage(error));
     }
   }
 
@@ -454,6 +484,11 @@ export class DefaultPlaySessionController implements PlaySessionController {
   private prepareExecution(): CompileResult | null {
     if (!this.engine) return null;
 
+    if (this.validatorConfigurationError) {
+      this.patchState({ status: this.validatorConfigurationError });
+      return null;
+    }
+
     const activeRoutine = getActiveRoutine(this.state.document);
     const activeCompiled =
       this.state.compiledProgram.routines[activeRoutine.id] ?? this.state.compiledProgram;
@@ -560,6 +595,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
 
     const nextStructures = Object.values(this.engine.getState().structures);
     if (goalMatches(nextStructures, this.state.level.goalState)) {
+      this.runCompletionValidator(nextStructures);
       await this.finishAnalyticsAttempt("success");
       await this.persistCompletion();
       this.patchState({ lastEvaluationOutcome: "success", status: t("playSession.successSolved") });
@@ -638,6 +674,63 @@ export class DefaultPlaySessionController implements PlaySessionController {
     this.runtimeVisibleStepCount = 0;
     this.runtimeOperationUsage.clear();
     this.runtimeRoutineCallCount = 0;
+  }
+
+  private currentStructuresSnapshot(): import("@thesis/core-engine").StructureSnapshot[] {
+    return this.engine ? Object.values(this.engine.getState().structures) : [];
+  }
+
+  private runAfterStepValidator(
+    previousStructures: import("@thesis/core-engine").StructureSnapshot[],
+    previousEventCount: number
+  ): void {
+    if (this.validatorProgram) {
+      this.runValidator(
+        "afterStep",
+        previousStructures,
+        this.state.events.length > previousEventCount ? this.state.events.at(-1) ?? null : null
+      );
+    }
+  }
+
+  private runCompletionValidator(previousStructures: import("@thesis/core-engine").StructureSnapshot[]): void {
+    if (this.validatorProgram) this.runValidator("onComplete", previousStructures, this.state.events.at(-1) ?? null);
+  }
+
+  private runValidator(
+    phase: "afterStep" | "onComplete",
+    previousStructures: import("@thesis/core-engine").StructureSnapshot[],
+    event: import("@thesis/core-engine").EngineEvent | null
+  ): void {
+    if (!this.validatorProgram) return;
+    try {
+      const result = executeValidatorHook(this.validatorProgram, phase, {
+        currentState: this.currentStructuresSnapshot(),
+        previousState: previousStructures,
+        event: event
+          ? { type: event.type, structureId: event.structureId, ...(event.value !== undefined ? { value: event.value } : {}) }
+          : null,
+        metrics: {
+          stepCount: this.runtimeVisibleStepCount,
+          operationUsage: Object.fromEntries(this.runtimeOperationUsage),
+          routineCallCount: this.runtimeRoutineCallCount
+        }
+      });
+      if (result.status === "fail") throw new ValidatorFailedError(result.message, phase);
+    } catch (error) {
+      if (error instanceof ValidatorFailedError) throw error;
+      throw new ValidatorFailedError(t("playSession.validatorUnavailable"), phase);
+    }
+  }
+
+  private toPlayerFailureMessage(error: unknown): string {
+    if (error instanceof ValidatorFailedError) {
+      const message = error.message === t("playSession.validatorUnavailable")
+        ? error.message
+        : t(error.message as never);
+      return t("playSession.validatorRuleFailed", { message });
+    }
+    return error instanceof Error ? error.message : t("playSession.programRunError");
   }
 
   private assertRuntimeStepBudget(): void {

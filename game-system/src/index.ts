@@ -113,6 +113,16 @@ export interface EditorTooling {
   lockedBlockIds?: string[];
 }
 
+/**
+ * Author-only source for a restricted level validator. The player never
+ * receives an executable host-language payload from this field.
+ */
+export interface LevelValidatorProgram {
+  language: "levelscript";
+  languageVersion: 1;
+  source: string;
+}
+
 export type LevelTeachingTrigger = "level_start" | "first_failure" | "repeated_failure";
 
 export interface LevelTeachingMessage {
@@ -155,6 +165,7 @@ export interface LevelDefinition {
   teachingPlan?: LevelTeachingPlan;
   tooling?: EditorTooling;
   teaching?: LevelTeachingPlan;
+  validatorProgram?: LevelValidatorProgram;
 }
 
 export interface ValidationResult {

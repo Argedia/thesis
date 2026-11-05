@@ -32,12 +32,12 @@ const solution: EditorDocument = {
   }]
 };
 
-const createController = () => {
+const createController = (testLevel = level) => {
   let saved: ProgressData | null = null;
   const controller = new DefaultPlaySessionController({
     levelRepository: {
-      getLevel: async () => level,
-      listLevels: async () => [level],
+      getLevel: async () => testLevel,
+      listLevels: async () => [testLevel],
       importLevel: async () => undefined
     },
     progressRepository: {
@@ -82,5 +82,26 @@ describe("play session controller", () => {
     expect(controller.getState().runState).toBe("idle");
     expect(controller.getState().highlightedNodeId).toBeNull();
     expect(controller.getState().structures).toEqual(level.initialState);
+  });
+
+  it("stops a visual run when an author validator rejects a step", async () => {
+    const validatorLevel = parseImportedLevelDefinition({
+      ...level,
+      id: "validated-controller-level",
+      validatorProgram: {
+        language: "levelscript",
+        languageVersion: 1,
+        source: `validator StopAfterOne { afterStep { assert(false, "validation.invariant"); } }`
+      }
+    });
+    const { controller } = createController(validatorLevel);
+    await controller.loadLevel(validatorLevel.id);
+    controller.setDocument(solution);
+
+    await controller.step();
+
+    expect(controller.getState().lastEvaluationOutcome).toBe("runtime_error");
+    expect(controller.getState().status).toContain("validation.invariant");
+    expect(controller.getState().runState).toBe("idle");
   });
 });
