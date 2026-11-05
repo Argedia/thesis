@@ -265,13 +265,14 @@ Las primeras pruebas deben proteger lógica determinista y contratos públicos. 
 
 ### Smoke tests posteriores
 
-- [ ] Abrir catálogo.
-- [ ] Abrir un nivel.
-- [ ] Insertar y mover bloque.
-- [ ] Ejecutar nivel.
-- [ ] Reiniciar sesión.
-- [ ] Cambiar idioma.
-- [ ] Abrir editor de niveles.
+- [x] Abrir catálogo.
+- [x] Abrir un nivel.
+- [x] Insertar bloque mediante drag/drop.
+- [ ] Mover bloque existente.
+- [x] Ejecutar nivel.
+- [x] Reiniciar sesión.
+- [x] Cambiar idioma.
+- [x] Abrir editor de niveles.
 
 ### Criterios de cierre
 
@@ -425,15 +426,17 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [ ] Catálogo comunitario.
 - [x] Campaña.
 - [x] Carga de nivel.
-- [ ] Drag/drop.
+- [x] Drag/drop top-level.
 - [ ] Edición de slots.
-- [ ] Paleta y wheel.
-- [ ] Run, step, pause y reset.
-- [ ] Breakpoints.
-- [ ] Tablero y animaciones.
-- [ ] Diálogos de entrada.
-- [ ] Cambio ES/EN.
-- [ ] Editor de niveles.
+- [x] Paleta.
+- [ ] Wheel contextual.
+- [x] Run, step, pause y reset.
+- [x] Breakpoints.
+- [x] Tablero y preview de objetivo.
+- [ ] Animaciones del tablero.
+- [x] Diálogos de entrada.
+- [x] Cambio ES/EN.
+- [x] Editor de niveles.
 - [ ] Publicación con Supabase configurado.
 - [x] Funcionamiento local sin Supabase configurado.
 
@@ -446,6 +449,8 @@ Reducir líneas no es objetivo por sí mismo. Objetivo: aislar reglas puras, dis
 - [x] Empaquetado encuentra icono y archivos de `dist`.
 
 Evidencia (2026-11-04): smoke automatizado por CDP recorrió menú, campaña, nivel W1-L1, juego libre y ajustes tanto en desarrollo como usando el protocolo de producción. También comprobó `campaign-worlds.json` e `index.json`. El paquete Windows inició desde `app.asar`; la interacción completa dentro del ejecutable empaquetado y los enlaces externos siguen pendientes.
+
+Evidencia (2026-11-05): `smoke-electron-interactions.mjs` usa eventos reales de puntero y controles visibles en Electron. Valida ES/EN, catálogo, apertura de nivel, inserción top-level por drag/drop, breakpoint, run/step/stop/clear/reset, preview del tablero, diálogo de entrada y apertura del editor. Restaura `localStorage` al finalizar. Drop dentro de slots, movimiento de un bloque existente, wheel, animaciones y enlace externo permanecen pendientes; no se infieren desde pruebas unitarias.
 
 ### Verificación Supabase
 
