@@ -31,23 +31,10 @@ export const LEVEL_OPERATIONS = [
 export type LevelOperation = (typeof LEVEL_OPERATIONS)[number];
 export type LevelOperationState = "forbidden" | "permitted" | "required";
 export type LevelOperationPolicy = Record<LevelOperation, LevelOperationState>;
-export interface LevelNoLargerOnSmallerConstraint {
-  enabled: boolean;
-}
-export interface LevelValueDomainConstraint {
-  numericOnly?: boolean;
-  min?: number;
-  max?: number;
-}
-/** A hard cardinality invariant with a visual player projection. */
-export interface LevelStructureSizeBound {
-  min?: number;
-  max?: number;
-}
-export interface LevelStructureConstraintOverride {
-  noLargerOnSmaller?: LevelNoLargerOnSmallerConstraint;
-  valueDomain?: LevelValueDomainConstraint;
-}
+export type LevelVisualRule =
+  | { kind: "size-bound"; structureId: string; min?: number; max?: number }
+  | { kind: "value-range"; structureId: string; numericOnly?: boolean; min?: number; max?: number }
+  | { kind: "descending-stack"; structureId: string };
 
 export const createOperationPolicy = (
   defaultState: LevelOperationState = "forbidden"
@@ -78,10 +65,7 @@ export interface LevelConstraints {
   /** Editor-complexity budget. Independent from the runtime execution-step budget. */
   maxBlocksGlobal: number;
   maxBlocksByRoutine?: Record<string, number>;
-  structureSizeBounds?: Record<string, LevelStructureSizeBound>;
-  noLargerOnSmaller?: LevelNoLargerOnSmallerConstraint;
-  valueDomain?: LevelValueDomainConstraint;
-  structureConstraints?: Record<string, LevelStructureConstraintOverride>;
+  rules?: LevelVisualRule[];
 }
 
 export type LevelSource = "community" | "my-levels";

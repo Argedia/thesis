@@ -58,6 +58,8 @@ export interface PlaySessionState {
   highlightedNodeId: string | null;
   status: string;
   lastEvaluationOutcome: AttemptOutcome | null;
+  operationUsage: Record<string, number>;
+  hasAttemptedExecution: boolean;
   completedLevelIds: string[];
   compiledProgram: CompileResult;
   document: EditorDocument;

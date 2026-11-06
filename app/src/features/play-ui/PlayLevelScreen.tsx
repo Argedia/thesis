@@ -9,6 +9,7 @@ import {
   getPermittedOperationsFromPolicy,
   type LevelTeachingMessage
 } from "@thesis/game-system";
+import { getMissingRequiredOperations } from "../play-session/runtime/constraints";
 import { analyticsRepository, catalogLevelRepository, progressRepository } from "../../backend";
 import {
   compileEditorDocument,
@@ -171,6 +172,8 @@ const initialSessionState = (): PlaySessionState => ({
   status: translate("common.loadingLevel"),
   lastEvaluationOutcome: null,
   completedLevelIds: [],
+  operationUsage: {},
+  hasAttemptedExecution: false,
   compiledProgram: compileEditorDocument(createEditorDocument())
 });
 
@@ -1138,7 +1141,8 @@ export function PlayLevelScreen() {
 
           <BoardPanel
             levelId={level.id}
-            structureSizeBounds={level.constraints.structureSizeBounds}
+            constraints={level.constraints}
+            missingRequiredOperations={sessionState.hasAttemptedExecution ? getMissingRequiredOperations({ constraints: level.constraints, operationUsage: new Map(Object.entries(sessionState.operationUsage)) }) : []}
             isCompleted={sessionState.completedLevelIds.includes(level.id)}
             isShowingGoalPreview={isShowingGoalPreview}
             onTogglePreview={() => {

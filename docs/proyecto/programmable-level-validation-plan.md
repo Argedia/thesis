@@ -85,10 +85,12 @@ vivo con el tamaño actual y ambos límites, también durante la vista previa de
 meta. El límite superior se serializa como `max`; el antiguo campo de capacidad
 no forma parte del contrato pre-release.
 
-Siguientes proyecciones, en orden: dominio numérico/rango como escala o zona
-válida, orden de pila como marcadores entre nodos, y reglas de pertenencia como
-resaltado de nodos. Una regla sin representación honesta seguirá siendo una
-tarjeta de código avanzada, no una frase que pretenda ser visual.
+También se proyectan sólo cuando están activos: dominio numérico como una guía
+de rango y `noLargerOnSmaller` de pilas como marcador de orden descendente. No
+se reserva espacio ni se muestran propiedades sin regla asociada. Siguiente:
+reglas de pertenencia como resaltado de nodos. Una regla sin representación
+honesta seguirá siendo una tarjeta de código avanzada, no una frase que
+pretenda ser visual.
 
 ## Plan de ejecución
 

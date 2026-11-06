@@ -122,29 +122,14 @@
     "requiresRoutineCall": true,
     "_requiresRoutineCall": "OPTIONAL. If true, the main routine must call at least one other routine to pass.",
 
-    "structureSizeBounds": {
-      "_comment": "OPTIONAL. Visible minimum/maximum values each structure must hold. Key = structure id.",
-      "A": { "min": 0, "max": 5 },
-      "B": { "max": 10 }
-    },
-
-    "noLargerOnSmaller": { "enabled": true },
-    "_noLargerOnSmaller": "OPTIONAL. If enabled, forbids pushing/enqueueing a value larger than the current top/front of the target structure.",
-
-    "valueDomain": {
-      "numericOnly": true,
-      "min": 0,
-      "max": 100
-    },
-    "_valueDomain": "OPTIONAL. Restricts what literal values are valid globally.",
-
-    "structureConstraints": {
-      "_comment": "OPTIONAL. Per-structure overrides for noLargerOnSmaller and valueDomain.",
-      "A": {
-        "noLargerOnSmaller": { "enabled": true },
-        "valueDomain": { "numericOnly": true, "min": 1, "max": 9 }
-      }
-    }
+    "rules": [
+      { "kind": "size-bound", "structureId": "A", "min": 0, "max": 5 },
+      { "kind": "size-bound", "structureId": "B", "max": 10 },
+      { "kind": "descending-stack", "structureId": "A" },
+      { "kind": "value-range", "structureId": "A", "numericOnly": true, "min": 1, "max": 9 },
+      { "kind": "value-range", "structureId": "B", "numericOnly": true, "min": 0, "max": 100 }
+    ],
+    "_rules": "OPTIONAL. Visible rules. Each rule targets one existing structure: size-bound, value-range, or descending-stack (stacks only)."
   },
 
   "playLayout": {

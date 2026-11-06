@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { PuzzleBoard } from "@thesis/ui-editor";
 import { getRunLineDelayMs } from "../settings/execution-speed";
 import { Button, Tooltip, TooltipTrigger } from "react-aria-components";
-import { RotateCcw, Settings2, Eye, EyeOff } from "lucide-react";
+import { RotateCcw, Settings2, Eye, EyeOff, ArrowDownNarrowWide, Hash, ListChecks } from "lucide-react";
 import type { EngineEvent, StructureSnapshot } from "@thesis/core-engine";
 import type { HeapObjectSnapshot, RuntimeVariableSnapshot } from "../play-session/types";
 import type { StructureConfigClickPayload } from "@thesis/ui-editor";
-import type { LevelStructureSizeBound } from "@thesis/game-system";
+import type { LevelConstraints, LevelVisualRule } from "@thesis/game-system";
 import { tutorialAnchorProps } from "../tutorial/anchors";
 
 interface BoardPanelProps {
@@ -31,7 +31,8 @@ interface BoardPanelProps {
   onAddStructure?: () => void;
   isConfigOpen?: boolean;
   onToggleConfig?: () => void;
-  structureSizeBounds?: Record<string, LevelStructureSizeBound>;
+  constraints?: LevelConstraints;
+  missingRequiredOperations?: string[];
 }
 
 export function BoardPanel({
@@ -55,7 +56,8 @@ export function BoardPanel({
   onAddStructure,
   isConfigOpen = false,
   onToggleConfig,
-  structureSizeBounds
+  constraints,
+  missingRequiredOperations = []
 }: BoardPanelProps) {
   const { t } = useTranslation();
   const [isConsoleExpanded, setIsConsoleExpanded] = useState(true);
@@ -63,13 +65,23 @@ export function BoardPanel({
   const addStructureLabel = t("board.addStructure");
   const configureBoardLabel = t("board.configureBoard");
   const displayedStructures = isShowingGoalPreview ? goalState : structures;
-  const sizeRules = Object.entries(structureSizeBounds ?? {})
-    .filter(([, bound]) => bound.min !== undefined || bound.max !== undefined)
-    .map(([id, bound]) => ({
-      id,
+  const sizeRules = (constraints?.rules?.filter((rule) => rule.kind === "size-bound") ?? [])
+    .filter((bound) => bound.min !== undefined || bound.max !== undefined)
+    .map((bound) => ({
+      id: bound.structureId,
       bound,
-      size: displayedStructures.find((structure) => structure.id === id)?.values.length ?? 0
+      size: displayedStructures.find((structure) => structure.id === bound.structureId)?.values.length ?? 0
     }));
+  const getValueDomain = (id: string): Extract<LevelVisualRule, { kind: "value-range" }> | undefined =>
+    constraints?.rules?.find((rule): rule is Extract<LevelVisualRule, { kind: "value-range" }> => rule.kind === "value-range" && rule.structureId === id);
+  const hasNoLargerRule = (id: string): boolean =>
+    constraints?.rules?.some((rule) => rule.kind === "descending-stack" && rule.structureId === id) ?? false;
+  const valueDomainRules = displayedStructures
+    .map((structure) => ({ id: structure.id, domain: getValueDomain(structure.id) }))
+    .filter(({ domain }) => domain?.numericOnly || domain?.min !== undefined || domain?.max !== undefined);
+  const orderedStackRules = displayedStructures.filter(
+    (structure) => structure.kind === "stack" && hasNoLargerRule(structure.id)
+  );
 
   useEffect(() => {
     if (isConsoleExpanded && consoleBodyRef.current) {
@@ -144,6 +156,35 @@ export function BoardPanel({
                   </div>
                 );
               })}
+            </div>
+          ) : null}
+          {valueDomainRules.length > 0 || orderedStackRules.length > 0 ? (
+            <div className="board-rule-cues" aria-label={t("board.activeRules")}>
+              {valueDomainRules.map(({ id, domain }) => (
+                <div className="board-domain-cue" key={`domain-${id}`} title={t("board.valueDomainRule", { id })}>
+                  <span className="board-rule-cue-id">{id}</span>
+                  <Hash size={14} aria-hidden="true" />
+                  {domain?.min !== undefined || domain?.max !== undefined ? (
+                    <>
+                      <div className="board-domain-rail" aria-hidden="true"><span /></div>
+                      <span className="board-domain-limit">{domain.min ?? "−∞"}</span>
+                      <span className="board-domain-limit">{domain.max ?? "∞"}</span>
+                    </>
+                  ) : null}
+                </div>
+              ))}
+              {orderedStackRules.map((structure) => (
+                <div className="board-order-cue" key={`order-${structure.id}`} title={t("board.descendingStackRule", { id: structure.id })}>
+                  <span className="board-rule-cue-id">{structure.id}</span>
+                  <ArrowDownNarrowWide size={16} aria-hidden="true" />
+                  <span className="board-order-bars" aria-hidden="true"><i /><i /><i /></span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {missingRequiredOperations.length > 0 ? (
+            <div className="board-required-operations" aria-label={t("board.requiredOperations")}>
+              {missingRequiredOperations.map((operation) => <span key={operation}><ListChecks size={14} aria-hidden="true" />{operation}</span>)}
             </div>
           ) : null}
           {onAddStructure ? (

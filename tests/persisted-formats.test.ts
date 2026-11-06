@@ -72,28 +72,62 @@ describe("persisted format versions", () => {
     })).toThrow(/languageVersion/);
   });
 
-  it("accepts visible minimum and maximum structure-size bounds", () => {
+  it("accepts visible rules and rejects invalid rule ranges", () => {
     const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
-    const structureSizeBounds = { S: { min: 1, max: 3 } };
+    const structureId = level!.initialState[0]!.id;
+    const rules = [{ kind: "size-bound" as const, structureId, min: 0, max: 3 }];
 
     expect(parseLevelDefinition({
       ...level!,
-      constraints: { ...level!.constraints, structureSizeBounds }
-    }).constraints.structureSizeBounds).toEqual(structureSizeBounds);
+      constraints: { ...level!.constraints, rules }
+    }).constraints.rules).toEqual(rules);
     expect(() => parseLevelDefinition({
       ...level!,
-      constraints: { ...level!.constraints, structureSizeBounds: { S: { min: 4, max: 3 } } }
+      constraints: { ...level!.constraints, rules: [{ kind: "value-range", structureId, min: 4, max: 3 }] }
     })).toThrow();
   });
 
-  it("rejects the removed capacity-only constraint", () => {
+  it("rejects levels whose initial or goal state violates a size bound", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const constraints = { ...level!.constraints, rules: [{ kind: "size-bound" as const, structureId: "S", min: 1, max: 1 }] };
+
+    expect(() => parseLevelDefinition({
+      ...level!,
+      initialState: [{ id: "S", kind: "stack", values: [] }],
+      goalState: [{ id: "S", kind: "stack", values: [1] }],
+      constraints
+    })).toThrow(/minimum size/);
+    expect(() => parseLevelDefinition({
+      ...level!,
+      initialState: [{ id: "S", kind: "stack", values: [1] }],
+      goalState: [{ id: "S", kind: "stack", values: [1, 2] }],
+      constraints
+    })).toThrow(/maximum size/);
+  });
+
+  it("rejects removed visual-constraint fields", () => {
     expect(() => parseImportedLevelDefinition({
       id: "removed-capacity-constraint",
       title: "Removed capacity constraint",
       initialState: [{ id: "S", kind: "stack", values: [] }],
       goalState: [{ id: "S", kind: "stack", values: [] }],
       constraints: { structureCapacities: { S: 3 } }
-    })).toThrow(/structureCapacities/);
+    })).toThrow(/Removed visual constraint/);
+    for (const field of ["structureSizeBounds", "noLargerOnSmaller", "valueDomain", "structureConstraints"]) {
+      expect(() => parseImportedLevelDefinition({
+        id: `removed-${field}`,
+        title: "Removed visual constraint",
+        initialState: [{ id: "S", kind: "stack", values: [] }],
+        goalState: [{ id: "S", kind: "stack", values: [] }],
+        constraints: { [field]: {} }
+      })).toThrow(/Removed visual constraint/);
+    }
+  });
+
+  it("rejects rules for absent structures and non-stack descending rules", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    expect(() => parseLevelDefinition({ ...level!, constraints: { ...level!.constraints, rules: [{ kind: "size-bound", structureId: "missing", max: 2 }] } })).toThrow(/must exist/);
+    expect(() => parseLevelDefinition({ ...level!, initialState: [{ id: "Q", kind: "queue", values: [] }], goalState: [{ id: "Q", kind: "queue", values: [] }], constraints: { ...level!.constraints, rules: [{ kind: "descending-stack", structureId: "Q" }] } })).toThrow(/requires stack/);
   });
 
   it("serializes editor documents as v3 and rejects obsolete versions", () => {

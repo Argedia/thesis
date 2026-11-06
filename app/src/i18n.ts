@@ -214,7 +214,11 @@ const resources = {
 				collapseOutput: "Collapse output",
 				addStructure: "Add structure",
 				configureBoard: "Configure board",
-				sizeRules: "Structure size rules"
+				sizeRules: "Structure size rules",
+				activeRules: "Active board rules",
+				requiredOperations: "Required operations remaining",
+				valueDomainRule: "{{id}} accepts values in the shown numeric range",
+				descendingStackRule: "{{id}} must keep smaller values above larger values"
 			},
 			preview: {
 				findFunToPlay: "Find something fun to play.",
@@ -852,7 +856,11 @@ const resources = {
 				collapseOutput: "Contraer salida",
 				addStructure: "Añadir estructura",
 				configureBoard: "Configurar tablero",
-				sizeRules: "Reglas de tamaño de estructuras"
+				sizeRules: "Reglas de tamaño de estructuras",
+				activeRules: "Reglas activas del tablero",
+				requiredOperations: "Operaciones requeridas pendientes",
+				valueDomainRule: "{{id}} acepta valores en el rango numérico mostrado",
+				descendingStackRule: "{{id}} debe mantener valores pequeños sobre valores grandes"
 			},
 			preview: {
 				findFunToPlay: "Encuentra algo divertido para jugar.",

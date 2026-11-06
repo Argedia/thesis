@@ -72,6 +72,8 @@ const createInitialState = (): PlaySessionState => {
     highlightedNodeId: null,
     status: t("playSession.loadingLevel"),
     lastEvaluationOutcome: null,
+    operationUsage: {},
+    hasAttemptedExecution: false,
     completedLevelIds: [],
     compiledProgram: compileEditorDocument(document),
     document
@@ -195,6 +197,8 @@ export class DefaultPlaySessionController implements PlaySessionController {
       highlightedNodeId: null,
       runState: "idle",
       lastEvaluationOutcome: null,
+      operationUsage: {},
+      hasAttemptedExecution: false,
       status: this.validatorConfigurationError ?? t("playSession.dragBlocksHint")
     });
     await this.ensureAnalyticsAttempt(loadedLevel.id, loadedLevel.title);
@@ -265,6 +269,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
       activeRoutineId: this.state.document.activeRoutineId,
       priorVisibleSteps: this.runtimeVisibleStepCount
     });
+    this.patchState({ hasAttemptedExecution: true });
     this.runAbort = false;
     this.patchState({ runState: "running" });
 
@@ -325,6 +330,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
         activeRoutineId: this.state.document.activeRoutineId,
         priorVisibleSteps: this.runtimeVisibleStepCount
       });
+      this.patchState({ hasAttemptedExecution: true });
       this.assertRuntimeStepBudget();
       const previousStructures = this.currentStructuresSnapshot();
       const previousEventCount = this.state.events.length;
@@ -746,6 +752,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
   private recordOperationUsage(operationType: string): void {
     const key = operationType.trim().toUpperCase();
     this.runtimeOperationUsage.set(key, (this.runtimeOperationUsage.get(key) ?? 0) + 1);
+    this.patchState({ operationUsage: Object.fromEntries(this.runtimeOperationUsage) });
   }
 
   private async ensureAnalyticsAttempt(levelId?: string, levelTitle?: string): Promise<void> {

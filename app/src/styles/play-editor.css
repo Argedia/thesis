@@ -2321,6 +2321,69 @@
 
 .board-size-rule-value { white-space: nowrap; }
 
+.board-rule-cues {
+	position: absolute;
+	left: 0.45rem;
+	bottom: 0.45rem;
+	z-index: 2;
+	display: flex;
+	gap: 0.4rem;
+	flex-wrap: wrap;
+	max-width: calc(100% - 0.9rem);
+	color: #eef7ff;
+	font-size: 0.72rem;
+	font-weight: 800;
+}
+
+.board-domain-cue,
+.board-order-cue {
+	display: flex;
+	align-items: center;
+	gap: 0.28rem;
+	min-height: 1.8rem;
+	padding: 0.25rem 0.45rem;
+	border: 1px solid rgba(170, 209, 255, 0.42);
+	border-radius: 99px;
+	background: rgba(13, 31, 63, 0.76);
+}
+
+.board-domain-rail {
+	width: 2.4rem;
+	height: 0.32rem;
+	overflow: hidden;
+	border-radius: 99px;
+	background: rgba(255, 255, 255, 0.28);
+}
+
+.board-domain-rail span {
+	display: block;
+	width: 70%;
+	height: 100%;
+	margin-inline: auto;
+	border-radius: inherit;
+	background: #6ee7c8;
+}
+
+.board-domain-limit { color: #ffd86e; }
+
+.board-order-bars {
+	display: flex;
+	align-items: end;
+	gap: 2px;
+	height: 0.82rem;
+}
+
+.board-order-bars i {
+	display: block;
+	width: 0.24rem;
+	border-radius: 2px;
+	background: #ffd86e;
+}
+
+.board-order-bars i:nth-child(1) { height: 0.82rem; }
+.board-order-bars i:nth-child(2) { height: 0.55rem; }
+.board-order-bars i:nth-child(3) { height: 0.3rem; }
+
 .board-lower-panels {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

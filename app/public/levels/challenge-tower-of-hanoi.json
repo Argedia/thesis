@@ -84,12 +84,14 @@
     },
     "maxSteps": 99,
     "maxBlocksGlobal": 99,
-    "noLargerOnSmaller": {
-      "enabled": true
-    },
-    "valueDomain": {
-      "numericOnly": true
-    }
+    "rules": [
+      { "kind": "descending-stack", "structureId": "A" },
+      { "kind": "descending-stack", "structureId": "B" },
+      { "kind": "descending-stack", "structureId": "C" },
+      { "kind": "value-range", "structureId": "A", "numericOnly": true },
+      { "kind": "value-range", "structureId": "B", "numericOnly": true },
+      { "kind": "value-range", "structureId": "C", "numericOnly": true }
+    ]
   },
   "playLayout": {
     "panelOrder": [

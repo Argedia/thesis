@@ -153,7 +153,7 @@ const buildLevelDefinition = (options: {
   const goalState = buildSnapshots(options.drafts, "goal");
   const structuresUsed = [...new Set(options.drafts.map((draft) => draft.kind))];
   const structureOrder = initialState.map((structure) => structure.id);
-  const structureSizeBoundEntries = options.drafts
+  const sizeRules = options.drafts
     .map((draft) => {
       const minRaw = draft.minSize ?? "";
       const maxRaw = draft.maxSize ?? "";
@@ -166,11 +166,7 @@ const buildLevelDefinition = (options: {
       };
     })
     .filter((entry) => entry.id.length > 0 && (entry.min !== undefined || entry.max !== undefined))
-    .map(({ id, min, max }) => [id, { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) }] as const);
-  const structureSizeBounds =
-    structureSizeBoundEntries.length > 0
-      ? Object.fromEntries(structureSizeBoundEntries)
-      : undefined;
+    .map(({ id, min, max }) => ({ kind: "size-bound" as const, structureId: id, ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) }));
 
   const minValue =
     options.valueDomainMinRaw.trim().length > 0
@@ -182,7 +178,7 @@ const buildLevelDefinition = (options: {
       : undefined;
   const resolvedMinValue = Number.isFinite(minValue) ? minValue : undefined;
   const resolvedMaxValue = Number.isFinite(maxValue) ? maxValue : undefined;
-  const valueDomain =
+  const globalValueRange =
     options.valueDomainNumericOnly ||
     resolvedMinValue !== undefined ||
     resolvedMaxValue !== undefined
@@ -192,39 +188,28 @@ const buildLevelDefinition = (options: {
           ...(resolvedMaxValue !== undefined ? { max: resolvedMaxValue } : {})
         }
       : undefined;
-  const structureConstraintsEntries = options.drafts
-    .map((draft) => {
-      const draftId = draft.id.trim();
-      if (!draftId) return null;
-      const constraint: {
-        noLargerOnSmaller?: { enabled: boolean };
-        valueDomain?: { numericOnly?: boolean; min?: number; max?: number };
-      } = {};
-      if (draft.overrideNoLargerOnSmaller) {
-        constraint.noLargerOnSmaller = { enabled: draft.noLargerOnSmallerEnabled };
+  const localRules = options.drafts.flatMap((draft) => {
+    const structureId = draft.id.trim();
+    if (!structureId) return [];
+    const rules: Array<
+      | { kind: "value-range"; structureId: string; numericOnly?: boolean; min?: number; max?: number }
+      | { kind: "descending-stack"; structureId: string }
+    > = [];
+    if (draft.overrideValueDomain) {
+      const min = Number(draft.valueDomainMinRaw);
+      const max = Number(draft.valueDomainMaxRaw);
+      if (draft.valueDomainNumericOnly || (draft.valueDomainMinRaw.trim() && Number.isFinite(min)) || (draft.valueDomainMaxRaw.trim() && Number.isFinite(max))) {
+        rules.push({ kind: "value-range", structureId, ...(draft.valueDomainNumericOnly ? { numericOnly: true } : {}), ...(draft.valueDomainMinRaw.trim() && Number.isFinite(min) ? { min } : {}), ...(draft.valueDomainMaxRaw.trim() && Number.isFinite(max) ? { max } : {}) });
       }
-      if (draft.overrideValueDomain) {
-        const localMinRaw = draft.valueDomainMinRaw.trim();
-        const localMaxRaw = draft.valueDomainMaxRaw.trim();
-        const localMin = localMinRaw.length > 0 ? Number(localMinRaw) : undefined;
-        const localMax = localMaxRaw.length > 0 ? Number(localMaxRaw) : undefined;
-        const localConstraint = {
-          ...(draft.valueDomainNumericOnly ? { numericOnly: true } : {}),
-          ...(Number.isFinite(localMin) ? { min: localMin } : {}),
-          ...(Number.isFinite(localMax) ? { max: localMax } : {})
-        };
-        constraint.valueDomain = localConstraint;
-      }
-      if (!constraint.noLargerOnSmaller && !constraint.valueDomain) {
-        return null;
-      }
-      return [draftId, constraint] as const;
-    })
-    .filter((entry): entry is readonly [string, { noLargerOnSmaller?: { enabled: boolean }; valueDomain?: { numericOnly?: boolean; min?: number; max?: number } }] => entry !== null);
-  const structureConstraints =
-    structureConstraintsEntries.length > 0
-      ? Object.fromEntries(structureConstraintsEntries)
-      : undefined;
+    } else if (globalValueRange) {
+      rules.push({ kind: "value-range", structureId, ...globalValueRange });
+    }
+    if (draft.kind === "stack" && (draft.overrideNoLargerOnSmaller ? draft.noLargerOnSmallerEnabled : options.noLargerOnSmallerEnabled)) {
+      rules.push({ kind: "descending-stack", structureId });
+    }
+    return rules;
+  });
+  const rules = [...sizeRules, ...localRules];
 
   return {
     schemaVersion: LEVEL_FORMAT_VERSION,
@@ -240,16 +225,7 @@ const buildLevelDefinition = (options: {
       maxRoutineCount: options.maxRoutineCount,
       maxBlocksGlobal: options.maxBlocksGlobal,
       maxBlocksByRoutine: options.maxBlocksByRoutine,
-      ...(structureSizeBounds ? { structureSizeBounds } : {}),
-      ...(options.noLargerOnSmallerEnabled
-        ? {
-            noLargerOnSmaller: {
-              enabled: true
-            }
-          }
-        : {}),
-      ...(valueDomain ? { valueDomain } : {}),
-      ...(structureConstraints ? { structureConstraints } : {})
+      ...(rules.length > 0 ? { rules } : {})
     },
     playLayout: {
       panelOrder: ["board", "steps", "timeline"],
@@ -1125,7 +1101,7 @@ export function EditorShell(_props: EditorShellProps) {
               onAddStructure={() => void addStructure()}
               isConfigOpen={isConfigOpen}
               onToggleConfig={() => setIsConfigOpen((previous) => !previous)}
-              structureSizeBounds={draftLevel.constraints.structureSizeBounds}
+              constraints={draftLevel.constraints}
             />
             {selectedStructureDraft ? (
               <aside

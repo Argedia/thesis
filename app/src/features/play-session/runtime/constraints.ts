@@ -8,7 +8,8 @@ import {
 import {
   LEVEL_OPERATIONS,
   type LevelConstraints,
-  type LevelOperation
+  type LevelOperation,
+  type LevelVisualRule
 } from "@thesis/game-system";
 import { projectDocumentToEditorBlocks, type EditorBlock, type EditorDocument } from "../../program-editor-core";
 import { t } from "../../../i18n-helpers";
@@ -102,18 +103,22 @@ const resolveInsertedValue = (
   return handValue.value;
 };
 
-const resolveEffectiveValueDomainConstraint = (
+export const getSizeBoundRule = (
   constraints: LevelConstraints,
   structureId: string
-) =>
-  constraints.structureConstraints?.[structureId]?.valueDomain ?? constraints.valueDomain;
+): Extract<LevelVisualRule, { kind: "size-bound" }> | undefined =>
+  constraints.rules?.find((rule): rule is Extract<LevelVisualRule, { kind: "size-bound" }> => rule.kind === "size-bound" && rule.structureId === structureId);
 
-const resolveEffectiveNoLargerOnSmallerConstraint = (
+export const getValueRangeRule = (
   constraints: LevelConstraints,
   structureId: string
-) =>
-  constraints.structureConstraints?.[structureId]?.noLargerOnSmaller ??
-  constraints.noLargerOnSmaller;
+): Extract<LevelVisualRule, { kind: "value-range" }> | undefined =>
+  constraints.rules?.find((rule): rule is Extract<LevelVisualRule, { kind: "value-range" }> => rule.kind === "value-range" && rule.structureId === structureId);
+
+export const getDescendingStackRule = (
+  constraints: LevelConstraints,
+  structureId: string
+) => constraints.rules?.find((rule) => rule.kind === "descending-stack" && rule.structureId === structureId);
 
 const validateOperationEnabled = (
   constraints: LevelConstraints,
@@ -140,7 +145,7 @@ const validateInsertConstraints = (
 
   const normalizedTarget = normalizeStructureSnapshot(targetSnapshot);
   const currentValues = normalizedTarget.values;
-  const maxSize = constraints.structureSizeBounds?.[operation.targetId]?.max;
+  const maxSize = getSizeBoundRule(constraints, operation.targetId)?.max;
   if (typeof maxSize === "number" && currentValues.length >= maxSize) {
     throw new Error(t("messages.structureMaximumReached", { id: operation.targetId, max: maxSize }));
   }
@@ -150,7 +155,7 @@ const validateInsertConstraints = (
     return;
   }
 
-  const domain = resolveEffectiveValueDomainConstraint(constraints, normalizedTarget.id);
+  const domain = getValueRangeRule(constraints, normalizedTarget.id);
   if (domain) {
     if (domain.numericOnly && typeof insertedValue !== "number") {
       throw new Error(t("messages.numericOnlyConstraint"));
@@ -168,12 +173,9 @@ const validateInsertConstraints = (
     }
   }
 
-  const noLargerOnSmaller = resolveEffectiveNoLargerOnSmallerConstraint(
-    constraints,
-    normalizedTarget.id
-  );
+  const noLargerOnSmaller = getDescendingStackRule(constraints, normalizedTarget.id);
   if (
-    noLargerOnSmaller?.enabled &&
+    noLargerOnSmaller &&
     normalizedTarget.kind === "stack"
   ) {
     const topNode = currentValues[currentValues.length - 1];
@@ -202,7 +204,7 @@ const validateMinimumSizeConstraint = (
   if (!("sourceId" in operation)) return;
 
   const sourceId = operation.sourceId;
-  const min = constraints.structureSizeBounds?.[sourceId]?.min;
+  const min = getSizeBoundRule(constraints, sourceId)?.min;
   if (min === undefined) return;
 
   const sourceSnapshot = engine.getState().structures[sourceId];

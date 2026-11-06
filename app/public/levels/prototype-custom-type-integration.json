@@ -84,9 +84,11 @@
     },
     "maxSteps": 14,
     "maxBlocksGlobal": 14,
-    "valueDomain": {
-      "numericOnly": true
-    }
+    "rules": [
+      { "kind": "value-range", "structureId": "A", "numericOnly": true },
+      { "kind": "value-range", "structureId": "B", "numericOnly": true },
+      { "kind": "value-range", "structureId": "Q", "numericOnly": true }
+    ]
   },
   "playLayout": {
     "panelOrder": [

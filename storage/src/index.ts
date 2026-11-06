@@ -165,18 +165,21 @@ const importedOperationPolicySchema = z.object({
   REVERSE: levelOperationStateSchema.optional(),
   CLEAR: levelOperationStateSchema.optional()
 });
-const levelValueDomainSchema = z.object({
-  numericOnly: z.boolean().optional(),
-  min: z.number().optional(),
-  max: z.number().optional()
-});
-const levelNoLargerOnSmallerSchema = z.object({
-  enabled: z.boolean()
-});
-const structureConstraintOverrideSchema = z.object({
-  noLargerOnSmaller: levelNoLargerOnSmallerSchema.optional(),
-  valueDomain: levelValueDomainSchema.optional()
-});
+const levelVisualRuleSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("size-bound"), structureId: z.string().min(1),
+    min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional()
+  }).refine((rule) => rule.min === undefined || rule.max === undefined || rule.min <= rule.max, {
+    message: "A size-bound minimum cannot exceed its maximum."
+  }),
+  z.object({
+    kind: z.literal("value-range"), structureId: z.string().min(1),
+    numericOnly: z.boolean().optional(), min: z.number().optional(), max: z.number().optional()
+  }).refine((rule) => rule.min === undefined || rule.max === undefined || rule.min <= rule.max, {
+    message: "A value-range minimum cannot exceed its maximum."
+  }),
+  z.object({ kind: z.literal("descending-stack"), structureId: z.string().min(1) })
+]);
 
 const dataNodeSchema = z.object({
   value: dataValueSchema,
@@ -209,14 +212,7 @@ const levelConstraintsSchema = z.object({
   requiresRoutineCall: z.boolean().optional(),
   maxBlocksGlobal: z.number().int().nonnegative(),
   maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
-  structureSizeBounds: z.record(
-    z.string(),
-    z.object({ min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() })
-      .refine((bound) => bound.min === undefined || bound.max === undefined || bound.min <= bound.max)
-  ).optional(),
-  noLargerOnSmaller: levelNoLargerOnSmallerSchema.optional(),
-  valueDomain: levelValueDomainSchema.optional(),
-  structureConstraints: z.record(z.string().min(1), structureConstraintOverrideSchema).optional()
+  rules: z.array(levelVisualRuleSchema).optional()
 }).strict();
 
 const playLayoutSchema = z.object({
@@ -285,6 +281,40 @@ const levelDefinitionSchema = z.object({
   teaching: levelTeachingPlanSchema.optional(),
   tooling: editorToolingSchema.optional(),
   validatorProgram: levelValidatorProgramSchema.optional()
+}).superRefine((level, context) => {
+  const initialIds = new Set(level.initialState.map((structure) => structure.id));
+  const goalIds = new Set(level.goalState.map((structure) => structure.id));
+  const structures = new Map(level.initialState.map((structure) => [structure.id, structure]));
+  level.constraints.rules?.forEach((rule, index) => {
+    if (!initialIds.has(rule.structureId) || !goalIds.has(rule.structureId)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["constraints", "rules", index, "structureId"], message: `Rule structure \"${rule.structureId}\" must exist in initialState and goalState.` });
+    }
+    if (rule.kind === "descending-stack" && structures.get(rule.structureId)?.kind !== "stack") {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["constraints", "rules", index, "structureId"], message: `Descending-stack rule requires stack structure \"${rule.structureId}\".` });
+    }
+  });
+  const bounds = new Map(level.constraints.rules?.filter((rule) => rule.kind === "size-bound").map((rule) => [rule.structureId, rule]) ?? []);
+
+  (["initialState", "goalState"] as const).forEach((stateKey) => {
+    level[stateKey].forEach((structure, index) => {
+      const bound = bounds.get(structure.id);
+      if (!bound) return;
+      if (bound.min !== undefined && structure.values.length < bound.min) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [stateKey, index, "values"],
+          message: `Structure "${structure.id}" has fewer values than its minimum size (${bound.min}).`
+        });
+      }
+      if (bound.max !== undefined && structure.values.length > bound.max) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [stateKey, index, "values"],
+          message: `Structure "${structure.id}" has more values than its maximum size (${bound.max}).`
+        });
+      }
+    });
+  });
 });
 
 const importedLevelConstraintsSchema = z
@@ -300,23 +330,11 @@ const importedLevelConstraintsSchema = z
     maxRoutineCount: z.number().int().nonnegative().optional(),
     maxBlocksGlobal: z.number().int().nonnegative().optional(),
     maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
-    structureSizeBounds: z.record(
-      z.string(),
-      z.object({ min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() })
-        .refine((bound) => bound.min === undefined || bound.max === undefined || bound.min <= bound.max)
-    ).optional(),
-    noLargerOnSmaller: z
-      .object({
-        enabled: z.boolean().optional(),
-        structureIds: z.array(z.string().min(1)).optional()
-      })
-      .optional(),
-    valueDomain: levelValueDomainSchema.optional(),
-    structureConstraints: z.record(z.string().min(1), structureConstraintOverrideSchema).optional()
+    rules: z.array(levelVisualRuleSchema).optional()
   })
   .passthrough()
-  .refine((constraints) => !("structureCapacities" in constraints), {
-    message: "structureCapacities has been replaced by structureSizeBounds."
+  .refine((constraints) => !["structureCapacities", "structureSizeBounds", "noLargerOnSmaller", "valueDomain", "structureConstraints"].some((key) => key in constraints), {
+    message: "Removed visual constraint fields are not supported; use rules."
   });
 
 const importedLevelCandidateSchema = z.object({
@@ -520,25 +538,6 @@ const inferStructures = (level: Pick<LevelDefinition, "initialState">): Array<"s
 };
 
 const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition => {
-  const scopedNoLargerStructureIds = level.constraints.noLargerOnSmaller?.structureIds ?? [];
-  const baseStructureConstraints = { ...(level.constraints.structureConstraints ?? {}) };
-  if (scopedNoLargerStructureIds.length > 0) {
-    scopedNoLargerStructureIds.forEach((structureId) => {
-      const previous = baseStructureConstraints[structureId] ?? {};
-      baseStructureConstraints[structureId] = {
-        ...previous,
-        noLargerOnSmaller: { enabled: true }
-      };
-    });
-  }
-
-  const normalizedNoLargerOnSmaller =
-    level.constraints.noLargerOnSmaller?.enabled === true && scopedNoLargerStructureIds.length === 0
-      ? { enabled: true }
-      : level.constraints.noLargerOnSmaller?.enabled === false
-        ? { enabled: false }
-        : undefined;
-
   const normalizedConstraints: LevelDefinition["constraints"] = {
     operationPolicy: normalizeOperationPolicy(level.constraints),
     requiredBlockKinds: level.constraints.requiredBlockKinds,
@@ -550,12 +549,7 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
     // that budget from maxSteps: runtime cost and program complexity differ.
     maxBlocksGlobal: level.constraints.maxBlocksGlobal ?? 99,
     maxBlocksByRoutine: level.constraints.maxBlocksByRoutine,
-    structureSizeBounds: level.constraints.structureSizeBounds,
-    ...(normalizedNoLargerOnSmaller ? { noLargerOnSmaller: normalizedNoLargerOnSmaller } : {}),
-    ...(level.constraints.valueDomain ? { valueDomain: level.constraints.valueDomain } : {}),
-    ...(Object.keys(baseStructureConstraints).length > 0
-      ? { structureConstraints: baseStructureConstraints }
-      : {})
+    rules: level.constraints.rules
   };
 
   const normalizedBase: LevelDefinition = {
