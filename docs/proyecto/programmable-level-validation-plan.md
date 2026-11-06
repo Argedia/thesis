@@ -72,6 +72,24 @@ visuales que afecten partes representables actualizan AST; el formatter vuelve
 a emitir texto. Nodos de validación sin bloque visual se muestran como tarjeta
 de código avanzada y se preservan sin alteración.
 
+## Proyección visual de reglas
+
+La semántica no debe quedar escondida en texto si ya existe una representación
+clara en el tablero. Las reglas declarativas se mantienen fuera de
+`validatorProgram` y el jugador ve su efecto, nunca el código del autor.
+
+La primera proyección es `constraints.structureSizeBounds`. Cada estructura
+puede declarar `min` y/o `max`; el runtime impide inserciones por encima del
+máximo y extracciones que dejen menos del mínimo. El tablero muestra un medidor
+vivo con el tamaño actual y ambos límites, también durante la vista previa de
+meta. El límite superior se serializa como `max`; el antiguo campo de capacidad
+no forma parte del contrato pre-release.
+
+Siguientes proyecciones, en orden: dominio numérico/rango como escala o zona
+válida, orden de pila como marcadores entre nodos, y reglas de pertenencia como
+resaltado de nodos. Una regla sin representación honesta seguirá siendo una
+tarjeta de código avanzada, no una frase que pretenda ser visual.
+
 ## Plan de ejecución
 
 - [x] 1. Definir arquitectura, límites de seguridad y contratos de ejecución.
@@ -84,8 +102,9 @@ de código avanzada y se preservan sin alteración.
       objetivo adicional no cumplido y error de validador.
 - [x] 6. Añadir editor de código exclusivo de autor y vista de errores; bloquear
       prueba, exportación y publicación mientras el código sea inválido.
-- [ ] 6b. Añadir resumen visual y localizado de reglas para el jugador, sin
-      revelar código fuente.
+- [~] 6b. Añadir resumen visual y localizado de reglas para el jugador, sin
+      revelar código fuente. Hecho para límites de tamaño; ampliar a reglas
+      declarativas restantes.
 - [ ] 7. Migrar la regla especial de Hanoi a un validador de referencia y
       retirar el camino especial sólo después de cobertura equivalente.
 - [ ] 8. Añadir proyección visual para nodos soportados; conservar nodos

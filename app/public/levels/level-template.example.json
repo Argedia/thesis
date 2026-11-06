@@ -122,10 +122,10 @@
     "requiresRoutineCall": true,
     "_requiresRoutineCall": "OPTIONAL. If true, the main routine must call at least one other routine to pass.",
 
-    "structureCapacities": {
-      "_comment": "OPTIONAL. Max number of values each structure can hold. Key = structure id.",
-      "A": 5,
-      "B": 10
+    "structureSizeBounds": {
+      "_comment": "OPTIONAL. Visible minimum/maximum values each structure must hold. Key = structure id.",
+      "A": { "min": 0, "max": 5 },
+      "B": { "max": 10 }
     },
 
     "noLargerOnSmaller": { "enabled": true },
