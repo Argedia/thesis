@@ -72,6 +72,30 @@ describe("persisted format versions", () => {
     })).toThrow(/languageVersion/);
   });
 
+  it("accepts visible minimum and maximum structure-size bounds", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const structureSizeBounds = { S: { min: 1, max: 3 } };
+
+    expect(parseLevelDefinition({
+      ...level!,
+      constraints: { ...level!.constraints, structureSizeBounds }
+    }).constraints.structureSizeBounds).toEqual(structureSizeBounds);
+    expect(() => parseLevelDefinition({
+      ...level!,
+      constraints: { ...level!.constraints, structureSizeBounds: { S: { min: 4, max: 3 } } }
+    })).toThrow();
+  });
+
+  it("rejects the removed capacity-only constraint", () => {
+    expect(() => parseImportedLevelDefinition({
+      id: "removed-capacity-constraint",
+      title: "Removed capacity constraint",
+      initialState: [{ id: "S", kind: "stack", values: [] }],
+      goalState: [{ id: "S", kind: "stack", values: [] }],
+      constraints: { structureCapacities: { S: 3 } }
+    })).toThrow(/structureCapacities/);
+  });
+
   it("serializes editor documents as v3 and rejects obsolete versions", () => {
     const document: EditorDocument = {
       activeRoutineId: "routine-main",

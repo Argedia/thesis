@@ -10,7 +10,8 @@ export interface StructureDraft {
   color: string;
   initialValues: string;
   goalValues: string;
-  capacityLimit: string;
+  minSize: string;
+  maxSize: string;
   overrideNoLargerOnSmaller: boolean;
   noLargerOnSmallerEnabled: boolean;
   overrideValueDomain: boolean;

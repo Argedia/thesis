@@ -17,7 +17,16 @@ const INSERT_OPERATION_TYPES = new Set<OperationDefinition["type"]>([
   "PUSH",
   "ENQUEUE",
   "APPEND",
-  "PREPEND"
+  "PREPEND",
+  "INSERT_AT"
+]);
+
+const EXTRACT_OPERATION_TYPES = new Set<OperationDefinition["type"]>([
+  "POP",
+  "DEQUEUE",
+  "REMOVE_FIRST",
+  "REMOVE_LAST",
+  "REMOVE_AT"
 ]);
 
 const normalizeOperationToken = (operation: string): string =>
@@ -68,7 +77,7 @@ const isInsertOperation = (
   operation: OperationDefinition
 ): operation is Extract<
   OperationDefinition,
-  { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" }
+  { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" | "INSERT_AT" }
 > => INSERT_OPERATION_TYPES.has(operation.type);
 
 const extractDataValue = (value: DataNodeInput): DataValue =>
@@ -80,7 +89,7 @@ const resolveInsertedValue = (
   engine: VisualExecutionEngine,
   operation: Extract<
     OperationDefinition,
-    { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" }
+    { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" | "INSERT_AT" }
   >
 ): DataValue | undefined => {
   if (operation.value !== undefined) {
@@ -121,7 +130,7 @@ const validateInsertConstraints = (
   constraints: LevelConstraints,
   operation: Extract<
     OperationDefinition,
-    { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" }
+    { type: "PUSH" | "ENQUEUE" | "APPEND" | "PREPEND" | "INSERT_AT" }
   >
 ): void => {
   const targetSnapshot = engine.getState().structures[operation.targetId];
@@ -131,9 +140,9 @@ const validateInsertConstraints = (
 
   const normalizedTarget = normalizeStructureSnapshot(targetSnapshot);
   const currentValues = normalizedTarget.values;
-  const capacity = constraints.structureCapacities?.[operation.targetId];
-  if (typeof capacity === "number" && currentValues.length >= capacity) {
-    throw new Error(t("messages.structureCapacityReached", { id: operation.targetId, capacity }));
+  const maxSize = constraints.structureSizeBounds?.[operation.targetId]?.max;
+  if (typeof maxSize === "number" && currentValues.length >= maxSize) {
+    throw new Error(t("messages.structureMaximumReached", { id: operation.targetId, max: maxSize }));
   }
 
   const insertedValue = resolveInsertedValue(engine, operation);
@@ -184,6 +193,29 @@ const validateInsertConstraints = (
   }
 };
 
+const validateMinimumSizeConstraint = (
+  engine: VisualExecutionEngine,
+  constraints: LevelConstraints,
+  operation: OperationDefinition
+): void => {
+  if (!EXTRACT_OPERATION_TYPES.has(operation.type) && operation.type !== "CLEAR") return;
+  if (!("sourceId" in operation)) return;
+
+  const sourceId = operation.sourceId;
+  const min = constraints.structureSizeBounds?.[sourceId]?.min;
+  if (min === undefined) return;
+
+  const sourceSnapshot = engine.getState().structures[sourceId];
+  if (!sourceSnapshot) {
+    throw new Error(t("messages.structureNotFound", { id: sourceId }));
+  }
+  const currentSize = normalizeStructureSnapshot(sourceSnapshot).values.length;
+  const nextSize = operation.type === "CLEAR" ? 0 : currentSize - 1;
+  if (nextSize < min) {
+    throw new Error(t("messages.structureMinimumReached", { id: sourceId, min }));
+  }
+};
+
 export const executeOperationWithLevelConstraints = (options: {
   engine: VisualExecutionEngine;
   constraints: LevelConstraints;
@@ -195,6 +227,7 @@ export const executeOperationWithLevelConstraints = (options: {
   if (isInsertOperation(options.operation)) {
     validateInsertConstraints(options.engine, options.constraints, options.operation);
   }
+  validateMinimumSizeConstraint(options.engine, options.constraints, options.operation);
 
   options.engine.executeOperation(options.operation);
   options.onOperationExecuted?.(options.operation.type);

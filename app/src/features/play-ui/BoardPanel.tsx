@@ -7,6 +7,7 @@ import { RotateCcw, Settings2, Eye, EyeOff } from "lucide-react";
 import type { EngineEvent, StructureSnapshot } from "@thesis/core-engine";
 import type { HeapObjectSnapshot, RuntimeVariableSnapshot } from "../play-session/types";
 import type { StructureConfigClickPayload } from "@thesis/ui-editor";
+import type { LevelStructureSizeBound } from "@thesis/game-system";
 import { tutorialAnchorProps } from "../tutorial/anchors";
 
 interface BoardPanelProps {
@@ -30,6 +31,7 @@ interface BoardPanelProps {
   onAddStructure?: () => void;
   isConfigOpen?: boolean;
   onToggleConfig?: () => void;
+  structureSizeBounds?: Record<string, LevelStructureSizeBound>;
 }
 
 export function BoardPanel({
@@ -52,13 +54,22 @@ export function BoardPanel({
   isRunning = false,
   onAddStructure,
   isConfigOpen = false,
-  onToggleConfig
+  onToggleConfig,
+  structureSizeBounds
 }: BoardPanelProps) {
   const { t } = useTranslation();
   const [isConsoleExpanded, setIsConsoleExpanded] = useState(true);
   const consoleBodyRef = useRef<HTMLDivElement | null>(null);
   const addStructureLabel = t("board.addStructure");
   const configureBoardLabel = t("board.configureBoard");
+  const displayedStructures = isShowingGoalPreview ? goalState : structures;
+  const sizeRules = Object.entries(structureSizeBounds ?? {})
+    .filter(([, bound]) => bound.min !== undefined || bound.max !== undefined)
+    .map(([id, bound]) => ({
+      id,
+      bound,
+      size: displayedStructures.find((structure) => structure.id === id)?.values.length ?? 0
+    }));
 
   useEffect(() => {
     if (isConsoleExpanded && consoleBodyRef.current) {
@@ -118,6 +129,23 @@ export function BoardPanel({
       <div className="board-surface">
         <div className="board-surface-grid" />
         <div className="board-visual-panel" {...tutorialAnchorProps("play-board-visual")}>
+          {sizeRules.length > 0 ? (
+            <div className="board-size-rules" aria-label={t("board.sizeRules")}>
+              {sizeRules.map(({ id, bound, size }) => {
+                const maxForMeter = bound.max ?? Math.max(bound.min ?? 0, size, 1);
+                const fill = Math.min(100, (size / Math.max(maxForMeter, 1)) * 100);
+                return (
+                  <div className="board-size-rule" key={id}>
+                    <span className="board-size-rule-id">{id}</span>
+                    <div className="board-size-rule-meter" aria-hidden="true"><span style={{ width: `${fill}%` }} /></div>
+                    <span className="board-size-rule-value">
+                      {size} {bound.min !== undefined ? `≥${bound.min}` : ""}{bound.min !== undefined && bound.max !== undefined ? " · " : ""}{bound.max !== undefined ? `≤${bound.max}` : ""}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
           {onAddStructure ? (
             <div className="board-canvas-actions">
               <TooltipTrigger delay={200} closeDelay={80}>
@@ -133,7 +161,7 @@ export function BoardPanel({
             </div>
           ) : null}
           <PuzzleBoard
-            structures={isShowingGoalPreview ? goalState : structures}
+            structures={displayedStructures}
             variables={isShowingGoalPreview ? [] : variableSnapshots}
             heapObjects={isShowingGoalPreview ? [] : heapSnapshots}
             events={isShowingGoalPreview ? [] : events}

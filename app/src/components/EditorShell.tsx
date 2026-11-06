@@ -153,13 +153,23 @@ const buildLevelDefinition = (options: {
   const goalState = buildSnapshots(options.drafts, "goal");
   const structuresUsed = [...new Set(options.drafts.map((draft) => draft.kind))];
   const structureOrder = initialState.map((structure) => structure.id);
-  const structureCapacitiesEntries = options.drafts
-    .map((draft) => ({ id: draft.id.trim(), limit: Number(draft.capacityLimit) }))
-    .filter((entry) => entry.id.length > 0 && Number.isFinite(entry.limit) && entry.limit > 0)
-    .map((entry) => [entry.id, Math.floor(entry.limit)] as const);
-  const structureCapacities =
-    structureCapacitiesEntries.length > 0
-      ? Object.fromEntries(structureCapacitiesEntries)
+  const structureSizeBoundEntries = options.drafts
+    .map((draft) => {
+      const minRaw = draft.minSize ?? "";
+      const maxRaw = draft.maxSize ?? "";
+      const min = Number(minRaw);
+      const max = Number(maxRaw);
+      return {
+        id: draft.id.trim(),
+        ...(minRaw.trim().length > 0 && Number.isFinite(min) && min >= 0 ? { min: Math.floor(min) } : {}),
+        ...(maxRaw.trim().length > 0 && Number.isFinite(max) && max >= 0 ? { max: Math.floor(max) } : {})
+      };
+    })
+    .filter((entry) => entry.id.length > 0 && (entry.min !== undefined || entry.max !== undefined))
+    .map(({ id, min, max }) => [id, { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) }] as const);
+  const structureSizeBounds =
+    structureSizeBoundEntries.length > 0
+      ? Object.fromEntries(structureSizeBoundEntries)
       : undefined;
 
   const minValue =
@@ -230,7 +240,7 @@ const buildLevelDefinition = (options: {
       maxRoutineCount: options.maxRoutineCount,
       maxBlocksGlobal: options.maxBlocksGlobal,
       maxBlocksByRoutine: options.maxBlocksByRoutine,
-      ...(structureCapacities ? { structureCapacities } : {}),
+      ...(structureSizeBounds ? { structureSizeBounds } : {}),
       ...(options.noLargerOnSmallerEnabled
         ? {
             noLargerOnSmaller: {
@@ -443,7 +453,8 @@ export function EditorShell(_props: EditorShellProps) {
           color: STRUCTURE_COLORS[nextKind],
           initialValues: "",
           goalValues: "",
-          capacityLimit: "",
+          minSize: "",
+          maxSize: "",
           overrideNoLargerOnSmaller: false,
           noLargerOnSmallerEnabled: true,
           overrideValueDomain: false,
@@ -735,10 +746,18 @@ export function EditorShell(_props: EditorShellProps) {
       return error instanceof Error ? error.message : t("editorShell.validatorSyntaxError");
     }
   }, [validatorSource, t]);
+  const hasInvalidStructureSizeBounds = structureDrafts.some((draft) => {
+    const minRaw = draft.minSize ?? "";
+    const maxRaw = draft.maxSize ?? "";
+    const min = Number(minRaw);
+    const max = Number(maxRaw);
+    return minRaw.trim().length > 0 && maxRaw.trim().length > 0 &&
+      Number.isFinite(min) && Number.isFinite(max) && min > max;
+  });
   const canSave = !isSaving && isBootstrapped;
-  const canPublish = canSave && !validatorDiagnostic;
+  const canPublish = canSave && !validatorDiagnostic && !hasInvalidStructureSizeBounds;
   const disabledRunButtons = true;
-  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic;
+  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic && !hasInvalidStructureSizeBounds;
   const compiledProgram = useMemo(() => compileEditorDocument(document), [document]);
   const activeRoutineCompiled =
     compiledProgram.routines[document.activeRoutineId] ?? compiledProgram;
@@ -896,8 +915,8 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const handleExportJson = () => {
-    if (validatorDiagnostic) {
-      setStatusMessage(t("editorShell.validatorMustBeValid"));
+    if (validatorDiagnostic || hasInvalidStructureSizeBounds) {
+      setStatusMessage(t(validatorDiagnostic ? "editorShell.validatorMustBeValid" : "editorShell.sizeBoundsInvalid"));
       return;
     }
     const filenameBase = slugifyLevelId(draftName || "level") || "level";
@@ -1106,6 +1125,7 @@ export function EditorShell(_props: EditorShellProps) {
               onAddStructure={() => void addStructure()}
               isConfigOpen={isConfigOpen}
               onToggleConfig={() => setIsConfigOpen((previous) => !previous)}
+              structureSizeBounds={draftLevel.constraints.structureSizeBounds}
             />
             {selectedStructureDraft ? (
               <aside
@@ -1165,6 +1185,29 @@ export function EditorShell(_props: EditorShellProps) {
                           placeholder="3,2,1"
                         />
                       </label>
+                      <label>
+                        {t("editorShell.minSize")}
+                        <input
+                          type="number"
+                          min={0}
+                          value={selectedStructureDraft.minSize ?? ""}
+                          onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })}
+                          placeholder={t("editorShell.noMinimum")}
+                        />
+                      </label>
+                      <label>
+                        {t("editorShell.maxSize")}
+                        <input
+                          type="number"
+                          min={0}
+                          value={selectedStructureDraft.maxSize ?? ""}
+                          onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })}
+                          placeholder={t("editorShell.noMaximum")}
+                        />
+                      </label>
+                      {hasInvalidStructureSizeBounds ? (
+                        <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p>
+                      ) : null}
                     </div>
                     <div className="permissions-block-list">
                       <div className="switch-line">

@@ -1138,6 +1138,7 @@ export function PlayLevelScreen() {
 
           <BoardPanel
             levelId={level.id}
+            structureSizeBounds={level.constraints.structureSizeBounds}
             isCompleted={sessionState.completedLevelIds.includes(level.id)}
             isShowingGoalPreview={isShowingGoalPreview}
             onTogglePreview={() => {

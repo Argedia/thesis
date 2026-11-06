@@ -209,11 +209,15 @@ const levelConstraintsSchema = z.object({
   requiresRoutineCall: z.boolean().optional(),
   maxBlocksGlobal: z.number().int().nonnegative(),
   maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
-  structureCapacities: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  structureSizeBounds: z.record(
+    z.string(),
+    z.object({ min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() })
+      .refine((bound) => bound.min === undefined || bound.max === undefined || bound.min <= bound.max)
+  ).optional(),
   noLargerOnSmaller: levelNoLargerOnSmallerSchema.optional(),
   valueDomain: levelValueDomainSchema.optional(),
   structureConstraints: z.record(z.string().min(1), structureConstraintOverrideSchema).optional()
-});
+}).strict();
 
 const playLayoutSchema = z.object({
   panelOrder: z.array(playerPanelIdSchema),
@@ -296,7 +300,11 @@ const importedLevelConstraintsSchema = z
     maxRoutineCount: z.number().int().nonnegative().optional(),
     maxBlocksGlobal: z.number().int().nonnegative().optional(),
     maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
-    structureCapacities: z.record(z.string(), z.number().int().nonnegative()).optional(),
+    structureSizeBounds: z.record(
+      z.string(),
+      z.object({ min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() })
+        .refine((bound) => bound.min === undefined || bound.max === undefined || bound.min <= bound.max)
+    ).optional(),
     noLargerOnSmaller: z
       .object({
         enabled: z.boolean().optional(),
@@ -306,7 +314,10 @@ const importedLevelConstraintsSchema = z
     valueDomain: levelValueDomainSchema.optional(),
     structureConstraints: z.record(z.string().min(1), structureConstraintOverrideSchema).optional()
   })
-  .passthrough();
+  .passthrough()
+  .refine((constraints) => !("structureCapacities" in constraints), {
+    message: "structureCapacities has been replaced by structureSizeBounds."
+  });
 
 const importedLevelCandidateSchema = z.object({
   schemaVersion: z.literal(LEVEL_FORMAT_VERSION).optional(),
@@ -539,7 +550,7 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
     // that budget from maxSteps: runtime cost and program complexity differ.
     maxBlocksGlobal: level.constraints.maxBlocksGlobal ?? 99,
     maxBlocksByRoutine: level.constraints.maxBlocksByRoutine,
-    structureCapacities: level.constraints.structureCapacities,
+    structureSizeBounds: level.constraints.structureSizeBounds,
     ...(normalizedNoLargerOnSmaller ? { noLargerOnSmaller: normalizedNoLargerOnSmaller } : {}),
     ...(level.constraints.valueDomain ? { valueDomain: level.constraints.valueDomain } : {}),
     ...(Object.keys(baseStructureConstraints).length > 0

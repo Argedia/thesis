@@ -104,4 +104,40 @@ describe("play session controller", () => {
     expect(controller.getState().status).toContain("validation.invariant");
     expect(controller.getState().runState).toBe("idle");
   });
+
+  it("blocks removals below a structure minimum without changing the board", async () => {
+    const boundedLevel = parseImportedLevelDefinition({
+      ...level,
+      id: "minimum-size-controller-level",
+      initialState: [{ id: "S", kind: "stack", values: [7] }],
+      goalState: [{ id: "S", kind: "stack", values: [7] }],
+      constraints: { allowedOperations: ["POP"], maxSteps: 5, structureSizeBounds: { S: { min: 1 } } }
+    });
+    const popSolution: EditorDocument = {
+      ...solution,
+      routines: [{
+        ...solution.routines[0]!,
+        program: {
+          ...solution.routines[0]!.program,
+          statements: [{
+            id: "pop-seven",
+            kind: "call",
+            calleeKind: "structure",
+            structureId: "S",
+            structureKind: "stack",
+            operation: "POP",
+            args: []
+          }]
+        }
+      }]
+    };
+    const { controller } = createController(boundedLevel);
+    await controller.loadLevel(boundedLevel.id);
+    controller.setDocument(popSolution);
+
+    await controller.step();
+
+    expect(controller.getState().structures[0]?.values).toEqual([expect.objectContaining({ value: 7 })]);
+    expect(controller.getState().status).toContain("cannot go below 1");
+  });
 });

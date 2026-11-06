@@ -2282,6 +2282,45 @@
 	/* no background, no border-radius — board-surface is the only visual container */
 }
 
+.board-size-rules {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	gap: 0.45rem;
+	flex-wrap: wrap;
+	padding: 0.45rem;
+	background: rgba(13, 31, 63, 0.76);
+	border: 1px solid rgba(170, 209, 255, 0.42);
+	border-radius: 10px;
+	color: #eef7ff;
+	font-size: 0.76rem;
+	font-weight: 800;
+}
+
+.board-size-rule {
+	display: grid;
+	grid-template-columns: auto minmax(42px, 1fr) auto;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 170px;
+}
+
+.board-size-rule-meter {
+	height: 0.42rem;
+	overflow: hidden;
+	border-radius: 99px;
+	background: rgba(255, 255, 255, 0.28);
+}
+
+.board-size-rule-meter span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: #ffd86e;
+}
+
+.board-size-rule-value { white-space: nowrap; }
+
 .board-lower-panels {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

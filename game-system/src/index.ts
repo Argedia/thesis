@@ -39,6 +39,11 @@ export interface LevelValueDomainConstraint {
   min?: number;
   max?: number;
 }
+/** A hard cardinality invariant with a visual player projection. */
+export interface LevelStructureSizeBound {
+  min?: number;
+  max?: number;
+}
 export interface LevelStructureConstraintOverride {
   noLargerOnSmaller?: LevelNoLargerOnSmallerConstraint;
   valueDomain?: LevelValueDomainConstraint;
@@ -73,7 +78,7 @@ export interface LevelConstraints {
   /** Editor-complexity budget. Independent from the runtime execution-step budget. */
   maxBlocksGlobal: number;
   maxBlocksByRoutine?: Record<string, number>;
-  structureCapacities?: Record<string, number>;
+  structureSizeBounds?: Record<string, LevelStructureSizeBound>;
   noLargerOnSmaller?: LevelNoLargerOnSmallerConstraint;
   valueDomain?: LevelValueDomainConstraint;
   structureConstraints?: Record<string, LevelStructureConstraintOverride>;
