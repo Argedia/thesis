@@ -6,6 +6,8 @@ export interface SourceLocation {
 export interface ValidatorProgramAst {
   kind: "validator-program";
   name: string;
+  /** Distinguishes an explicitly empty rules block from no rule declaration. */
+  hasRulesBlock: boolean;
   rules: ValidatorRule[];
   hooks: ValidatorHook[];
 }

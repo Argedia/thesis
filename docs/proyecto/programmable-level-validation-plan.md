@@ -67,16 +67,15 @@ comparaciones booleanas, `if`, `for ... of`, `assert`, `pass` y `fail`.
 MVP de API: `state`, `previousState`, `event`, `metrics`, `empty`, `equals`,
 `descending`, `every`, `some`, `count` y `contains`.
 
-El AST, no el texto, es la fuente semántica. El parser produce AST; cambios
-visuales que afecten partes representables actualizan AST; el formatter vuelve
-a emitir texto. Nodos de validación sin bloque visual se muestran como tarjeta
-de código avanzada y se preservan sin alteración.
+El parser produce el AST usado para comprobar y ejecutar el texto. Los cambios
+visuales actualizan el bloque de reglas representables, preservando hooks y
+comentarios; los fragmentos sin control visual permanecen en el código.
 
 ## Proyección visual de reglas
 
 La semántica no debe quedar escondida en texto si ya existe una representación
-clara en el tablero. Las reglas declarativas se mantienen fuera de
-`validatorProgram` y el jugador ve su efecto, nunca el código del autor.
+clara en el tablero. Las reglas declarativas del código se proyectan a
+`constraints.rules` y el jugador ve su efecto, nunca el código del autor.
 
 La primera proyección es `constraints.rules` con `kind: "size-bound"`. Cada
 estructura puede declarar `min` y/o `max`; el runtime impide inserciones por
@@ -98,19 +97,21 @@ visual.
 - [x] T1. Añadir bloque `rules` a LevelScript, AST y formatter. Reglas:
       `sizeBound`, `valueRange`, `descendingStack`.
 - [~] T2. Comprobar semántica contra estructuras del nivel: existencia, tipo de
-      pila y rangos válidos; devolver línea/columna. Falta análisis estático de
-      expresiones y funciones de los hooks.
+      pila y rangos válidos; devolver línea/columna. Se comprueban nombres,
+      aridad y tipos estáticos básicos; falta análisis completo de tipos.
 - [x] T3. Convertir AST `rules` a `constraints.rules` al guardar, exportar y
       probar un borrador; rechazar divergencias al importar y al cargar.
-- [~] T4. Sincronizar controles visuales y fuente. Acciones explícitas en ambas
-      direcciones; falta edición bidireccional inmediata con una fuente de verdad.
-- [~] T5. Tarjetas de autor enfocan su línea fuente. Falta selección inversa y
-      edición de tarjetas con pruebas de interfaz.
-- [ ] T6. Definir y admitir archivos de nivel completos en LevelScript,
-      incluyendo estructuras, estados, metadatos, presupuestos y programa
-      inicial; importar y exportar sin pérdida de información.
-- [ ] T7. Verificar autoría, vista previa, importación y juego de extremo a
-      extremo, también con reglas sin proyección visual y mensajes localizados.
+- [x] T4. Sincronizar reglas y controles en ambas direcciones cuando el código
+      es válido; preservar hooks y comentarios al cambiar reglas visuales.
+- [x] T5. Tarjetas de autor enfocan su línea fuente y reflejan la selección en
+      el editor; las reglas representables se editan con controles visuales.
+- [x] T6. Admitir archivos de nivel completos: `level` con objeto JSON y bloque
+      opcional de validación; importar/exportar programa inicial y metadatos,
+      editar código completo y abrir importaciones como borradores visuales.
+      Las estructuras presentes sólo en la meta se preservan en el código.
+- [~] T7. Verificar autoría, importación y juego: pruebas web headless cubren
+      sincronización y un nivel importado con programa inicial y validador.
+      Faltan cobertura de Electron, reglas code-only y mensajes localizados.
 
 - [x] 1. Definir arquitectura, límites de seguridad y contratos de ejecución.
 - [x] 2. Añadir tipos serializables y esquema de `validatorProgram` sin cambiar

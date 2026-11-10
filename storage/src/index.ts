@@ -171,13 +171,13 @@ const levelVisualRuleSchema = z.discriminatedUnion("kind", [
     min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional()
   }).refine((rule) => rule.min === undefined || rule.max === undefined || rule.min <= rule.max, {
     message: "A size-bound minimum cannot exceed its maximum."
-  }),
+  }).refine((rule) => rule.min !== undefined || rule.max !== undefined, { message: "A size-bound needs a minimum or maximum." }),
   z.object({
     kind: z.literal("value-range"), structureId: z.string().min(1),
     numericOnly: z.boolean().optional(), min: z.number().optional(), max: z.number().optional()
   }).refine((rule) => rule.min === undefined || rule.max === undefined || rule.min <= rule.max, {
     message: "A value-range minimum cannot exceed its maximum."
-  }),
+  }).refine((rule) => rule.numericOnly === true || rule.min !== undefined || rule.max !== undefined, { message: "A value-range needs a restriction." }),
   z.object({ kind: z.literal("descending-stack"), structureId: z.string().min(1) })
 ]);
 
@@ -264,7 +264,8 @@ const levelCatalogMetadataSchema = z.object({
   structuresUsed: z.array(structureTagSchema),
   difficulty: levelDifficultySchema,
   author: z.string().optional(),
-  description: z.string().optional()
+  description: z.string().optional(),
+  hidden: z.boolean().optional()
 });
 
 const levelDefinitionSchema = z.object({
@@ -284,8 +285,16 @@ const levelDefinitionSchema = z.object({
 }).superRefine((level, context) => {
   const initialIds = new Set(level.initialState.map((structure) => structure.id));
   const goalIds = new Set(level.goalState.map((structure) => structure.id));
+  if (initialIds.size !== level.initialState.length) context.addIssue({ code: z.ZodIssueCode.custom, path: ["initialState"], message: "Initial structure IDs must be unique." });
+  if (goalIds.size !== level.goalState.length) context.addIssue({ code: z.ZodIssueCode.custom, path: ["goalState"], message: "Goal structure IDs must be unique." });
   const structures = new Map(level.initialState.map((structure) => [structure.id, structure]));
+  const seenRules = new Set<string>();
   level.constraints.rules?.forEach((rule, index) => {
+    const key = `${rule.kind}:${rule.structureId}`;
+    if (seenRules.has(key)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["constraints", "rules", index], message: `Duplicate ${rule.kind} rule for "${rule.structureId}".` });
+    }
+    seenRules.add(key);
     if (!initialIds.has(rule.structureId) || !goalIds.has(rule.structureId)) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["constraints", "rules", index, "structureId"], message: `Rule structure \"${rule.structureId}\" must exist in initialState and goalState.` });
     }
@@ -328,6 +337,8 @@ const importedLevelConstraintsSchema = z
     maxSteps: z.number().int().nonnegative().optional(),
     allowAdditionalRoutines: z.boolean().optional(),
     maxRoutineCount: z.number().int().nonnegative().optional(),
+    minRoutineCount: z.number().int().nonnegative().optional(),
+    requiresRoutineCall: z.boolean().optional(),
     maxBlocksGlobal: z.number().int().nonnegative().optional(),
     maxBlocksByRoutine: z.record(z.string(), z.number().int().nonnegative()).optional(),
     rules: z.array(levelVisualRuleSchema).optional()
@@ -353,7 +364,8 @@ const importedLevelCandidateSchema = z.object({
       structuresUsed: z.array(structureTagSchema).optional(),
       difficulty: importedDifficultySchema.optional(),
       author: z.string().optional(),
-      description: z.string().optional()
+      description: z.string().optional(),
+      hidden: z.boolean().optional()
     })
     .optional(),
   teachingPlan: levelTeachingPlanSchema.optional(),
@@ -527,12 +539,10 @@ const parseWithSchema = <T>(schema: z.ZodType<T>, input: unknown, label: string)
   return result.data;
 };
 
-const inferStructures = (level: Pick<LevelDefinition, "initialState">): Array<"stack" | "queue" | "list"> => {
-  const tags = new Set<"stack" | "queue" | "list">();
+const inferStructures = (level: Pick<LevelDefinition, "initialState">): LevelDefinition["metadata"]["structuresUsed"] => {
+  const tags = new Set<LevelDefinition["metadata"]["structuresUsed"][number]>();
   level.initialState.forEach((structure) => {
-    if (structure.kind === "stack" || structure.kind === "queue" || structure.kind === "list") {
-      tags.add(structure.kind);
-    }
+    tags.add(structure.kind);
   });
   return tags.size > 0 ? [...tags] : ["stack"];
 };
@@ -545,6 +555,8 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
     maxSteps: level.constraints.maxSteps ?? 99,
     allowAdditionalRoutines: level.constraints.allowAdditionalRoutines ?? true,
     maxRoutineCount: level.constraints.maxRoutineCount ?? 8,
+    minRoutineCount: level.constraints.minRoutineCount,
+    requiresRoutineCall: level.constraints.requiresRoutineCall,
     // Imported levels without an editorial budget remain usable, but never derive
     // that budget from maxSteps: runtime cost and program complexity differ.
     maxBlocksGlobal: level.constraints.maxBlocksGlobal ?? 99,
@@ -576,7 +588,8 @@ const normalizeImportedLevel = (level: ImportedLevelCandidate): LevelDefinition 
       structuresUsed: level.metadata?.structuresUsed ?? [],
       difficulty: normalizeDifficultyValue(level.metadata?.difficulty),
       author: level.metadata?.author ?? "You",
-      description: level.metadata?.description ?? "Imported level"
+      description: level.metadata?.description ?? "Imported level",
+      hidden: level.metadata?.hidden
     },
     ...(level.teachingPlan ? { teachingPlan: level.teachingPlan } : {}),
     ...(level.validatorProgram ? { validatorProgram: level.validatorProgram } : {}),

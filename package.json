@@ -17,6 +17,7 @@
     "dev": "npm run dev -w app",
     "test": "vitest",
     "test:electron-e2e": "npm run build:desktop-renderer -w app && playwright test",
+    "test:web-e2e": "playwright test --config playwright.web.config.ts",
     "test:run": "vitest run",
     "test:supabase-local": "node scripts/test-local-supabase-auth.mjs"
   },

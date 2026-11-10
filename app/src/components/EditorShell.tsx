@@ -14,6 +14,7 @@ import {
   type LevelOperation,
   type LevelOperationPolicy,
   type LevelOperationState,
+  type LevelVisualRule,
   type StructureTag
 } from "@thesis/game-system";
 import {
@@ -33,7 +34,8 @@ import {
   serializeProgramDocument
 } from "../features/program-editor-core";
 import { Screen, type StructureConfigClickPayload } from "@thesis/ui-editor";
-import type { StructureSnapshot } from "@thesis/core-engine";
+import type { DataNodeInput, StructureSnapshot } from "@thesis/core-engine";
+import { parseLevelDefinition } from "@thesis/storage";
 import type { RuntimeVariableSnapshot } from "../features/play-session/types";
 import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
 import { translateOperationName } from "../i18n-helpers";
@@ -48,11 +50,14 @@ import {
   type BlockLimitKey
 } from "../play-editor/block-limits";
 import { countEditorBlocks } from "../play-editor/block-count";
-import { formatLevelScriptWithRules, parseLevelScript, validateLevelScriptRules } from "../features/level-validation";
+import { formatLevelDocument, formatLevelScriptWithRules, parseLevelScript, rewriteLevelScriptRules, toLevelVisualRules, validateLevelScriptRules, visualRulesMatch } from "../features/level-validation";
 import type {
   LevelEditorDraftSnapshot,
   StructureDraft
 } from "../features/level-editor-drafts/types";
+import { projectRulesToDrafts } from "../features/level-editor-drafts/rules";
+import { levelToDraftSnapshot, mergeSourceLevel } from "../features/level-editor-drafts/level-document";
+import { parseCommunityLevelText } from "../features/community-levels/import-level";
 import {
   getEditorDraftRecord,
   saveEditorDraftRecord
@@ -74,8 +79,24 @@ const STRUCTURE_COLORS: Record<StructureTag, string> = {
   "circular-list": "#ff9f7a"
 };
 
-const parseValues = (raw: string): Array<string | number | boolean> =>
-  raw
+const parseJsonValues = (raw: string): DataNodeInput[] | null => {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const isScalar = (value: unknown): value is string | number | boolean =>
+      typeof value === "string" || typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value));
+    if (!Array.isArray(parsed) || !parsed.every((item: unknown) => {
+      if (isScalar(item)) return true;
+      if (!item || typeof item !== "object" || !("value" in item) || !isScalar(item.value)) return false;
+      const node = item as { color?: unknown; autoTaint?: unknown };
+      return (node.color === undefined || typeof node.color === "string") && (node.autoTaint === undefined || typeof node.autoTaint === "boolean");
+    })) return null;
+    return parsed as DataNodeInput[];
+  } catch { return null; }
+};
+
+const parseValues = (raw: string): DataNodeInput[] => {
+  if (raw.trim().startsWith("[")) return parseJsonValues(raw) ?? [];
+  return raw
     .split(",")
     .map((chunk) => chunk.trim())
     .filter((chunk) => chunk.length > 0)
@@ -91,6 +112,7 @@ const parseValues = (raw: string): Array<string | number | boolean> =>
       }
       return token;
     });
+};
 
 const slugifyLevelId = (name: string): string =>
   name
@@ -147,6 +169,8 @@ const buildLevelDefinition = (options: {
   valueDomainMaxRaw: string;
   lockStarterBlocks: boolean;
   validatorSource: string;
+  sourceLevel?: LevelDefinition;
+  sourceDocumentSnapshot?: string;
   document: ReturnType<typeof createEditorDocument>;
 }): LevelDefinition => {
   const initialState = buildSnapshots(options.drafts, "initial");
@@ -214,13 +238,13 @@ const buildLevelDefinition = (options: {
   if (options.validatorSource.trim()) {
     try {
       const program = parseLevelScript(options.validatorSource);
-      if (program.rules.length > 0) rules = validateLevelScriptRules(program, initialState);
+      if (program.hasRulesBlock) rules = validateLevelScriptRules(program, initialState);
     } catch {
       // Editor diagnostics handle invalid source. Keep visual draft preview usable.
     }
   }
 
-  return {
+  const generated: LevelDefinition = {
     schemaVersion: LEVEL_FORMAT_VERSION,
     id: options.id,
     title: options.title,
@@ -260,7 +284,7 @@ const buildLevelDefinition = (options: {
           validatorProgram: {
             language: "levelscript" as const,
             languageVersion: 1 as const,
-            source: options.validatorSource.trim()
+            source: options.validatorSource
           }
         }
       : {}),
@@ -271,6 +295,9 @@ const buildLevelDefinition = (options: {
       lockStarterBlocks: options.lockStarterBlocks
     }
   };
+  return options.sourceLevel
+    ? mergeSourceLevel(options.sourceLevel, generated, options.drafts, options.sourceDocumentSnapshot === JSON.stringify(serializeProgramDocument(options.document)))
+    : generated;
 };
 
 export interface EditorShellProps {}
@@ -331,7 +358,14 @@ export function EditorShell(_props: EditorShellProps) {
   const [valueDomainMaxRaw, setValueDomainMaxRaw] = useState("");
   const [lockStarterBlocks, setLockStarterBlocks] = useState(false);
   const [validatorSource, setValidatorSource] = useState("");
+  const [sourceLevel, setSourceLevel] = useState<LevelDefinition | undefined>();
+  const [sourceDocumentSnapshot, setSourceDocumentSnapshot] = useState<string | undefined>();
+  const [fullLevelSource, setFullLevelSource] = useState("");
+  const [fullLevelDirty, setFullLevelDirty] = useState(false);
   const validatorSourceRef = useRef<HTMLTextAreaElement | null>(null);
+  const [selectedRuleKey, setSelectedRuleKey] = useState<string | null>(null);
+  const pendingVisualRuleSyncRef = useRef(false);
+  const lastVisualRuleSourceRef = useRef<string | null>(null);
   const [statusMessage, setStatusMessage] = useState(t("editorShell.readyStatus"));
   const [isSaving, setIsSaving] = useState(false);
   const [isGoalPreview, setIsGoalPreview] = useState(false);
@@ -362,7 +396,23 @@ export function EditorShell(_props: EditorShellProps) {
     viewportWidth
   );
 
-  const applySnapshot = (snapshot: LevelEditorDraftSnapshot) => {
+  const applySnapshot = (snapshot: LevelEditorDraftSnapshot, preserveFullSource = false) => {
+    setSourceLevel(snapshot.sourceLevel);
+    setSourceDocumentSnapshot(snapshot.sourceDocumentSnapshot);
+    if (!preserveFullSource) {
+      setFullLevelSource(snapshot.fullLevelSource ?? "");
+      setFullLevelDirty(snapshot.fullLevelDirty ?? false);
+    }
+    const savedDrafts = snapshot.structureDrafts ?? [];
+    let sourceRules: LevelVisualRule[] | null = null;
+    if (snapshot.validatorSource?.trim()) {
+      try {
+        const program = parseLevelScript(snapshot.validatorSource);
+        if (program.hasRulesBlock) sourceRules = validateLevelScriptRules(program, buildSnapshots(savedDrafts, "initial"));
+      } catch {
+        // Keep the saved controls and source intact until the author fixes diagnostics.
+      }
+    }
     setDescription(snapshot.description ?? "");
     setAuthor(snapshot.author ?? "");
     setDifficulty(normalizeDifficultyScore(snapshot.difficulty));
@@ -371,13 +421,13 @@ export function EditorShell(_props: EditorShellProps) {
     setMaxRoutineCount(snapshot.maxRoutineCount ?? 8);
     setMaxBlocksGlobal(snapshot.maxBlocksGlobal ?? 99);
     setMaxBlocksByRoutine(snapshot.maxBlocksByRoutine ?? {});
-    setStructureDrafts(snapshot.structureDrafts ?? []);
+    setStructureDrafts(sourceRules ? projectRulesToDrafts(savedDrafts, sourceRules) : savedDrafts);
     setOperationPolicy(snapshot.operationPolicy ?? createOperationPolicy("forbidden"));
     setBlockLimits(snapshot.blockLimits ?? createDefaultBlockLimits(0));
-    setNoLargerOnSmallerEnabled(snapshot.noLargerOnSmallerEnabled ?? false);
-    setValueDomainNumericOnly(snapshot.valueDomainNumericOnly ?? false);
-    setValueDomainMinRaw(snapshot.valueDomainMinRaw ?? "");
-    setValueDomainMaxRaw(snapshot.valueDomainMaxRaw ?? "");
+    setNoLargerOnSmallerEnabled(sourceRules ? false : snapshot.noLargerOnSmallerEnabled ?? false);
+    setValueDomainNumericOnly(sourceRules ? false : snapshot.valueDomainNumericOnly ?? false);
+    setValueDomainMinRaw(sourceRules ? "" : snapshot.valueDomainMinRaw ?? "");
+    setValueDomainMaxRaw(sourceRules ? "" : snapshot.valueDomainMaxRaw ?? "");
     setLockStarterBlocks(snapshot.lockStarterBlocks ?? false);
     setValidatorSource(snapshot.validatorSource ?? "");
     setBreakpointNodeIds([]);
@@ -413,6 +463,19 @@ export function EditorShell(_props: EditorShellProps) {
     setOperationPolicy((previous) => ({ ...previous, [operation]: state }));
   };
 
+  const queueVisualRuleSync = () => {
+    try {
+      const program = parseLevelScript(validatorSource);
+      if (validatorSource !== lastVisualRuleSourceRef.current) {
+        validateLevelScriptRules(program, buildSnapshots(structureDrafts, "initial"));
+      }
+      pendingVisualRuleSyncRef.current = program.hasRulesBlock;
+    } catch {
+      // Preserve incomplete or semantically invalid author code verbatim.
+      pendingVisualRuleSyncRef.current = false;
+    }
+  };
+
   const addStructure = async () => {
     const structureKindOptions: Array<{ value: StructureTag; label: string }> = [
       { value: "stack", label: t("structures.stack") },
@@ -429,6 +492,7 @@ export function EditorShell(_props: EditorShellProps) {
     if (!selectedKind) {
       return;
     }
+    queueVisualRuleSync();
     setStructureDrafts((previous) => {
       const nextKind = selectedKind as StructureTag;
       const next = [
@@ -455,6 +519,9 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const updateStructure = (index: number, patch: Partial<StructureDraft>) => {
+    if (Object.keys(patch).some((key) => !["initialValues", "goalValues", "color"].includes(key))) {
+      queueVisualRuleSync();
+    }
     setStructureDrafts((previous) =>
       previous.map((draft, draftIndex) => {
         if (draftIndex !== index) return draft;
@@ -468,6 +535,7 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const removeStructure = (index: number) => {
+    queueVisualRuleSync();
     setStructureDrafts((previous) => previous.filter((_, draftIndex) => draftIndex !== index));
     setSelectedStructureIndex((previous) => {
       if (previous === null) return null;
@@ -504,10 +572,15 @@ export function EditorShell(_props: EditorShellProps) {
       valueDomainMaxRaw,
       lockStarterBlocks,
       validatorSource: source,
+      sourceLevel,
+      sourceDocumentSnapshot,
       document
     });
 
   const createSnapshotFromCurrentState = (): LevelEditorDraftSnapshot => ({
+    sourceLevel,
+    sourceDocumentSnapshot,
+    ...(fullLevelDirty ? { fullLevelSource, fullLevelDirty } : {}),
     description,
     author,
     difficulty,
@@ -685,7 +758,7 @@ export function EditorShell(_props: EditorShellProps) {
   }, []);
 
   const draftLevel = useMemo(
-    () => createLevelFromCurrentDraft(savedLevelId.trim() || "__draft_level__", savedLevelTitle.trim() || t("editorShell.levelInEditing")),
+    () => createLevelFromCurrentDraft(savedLevelId.trim() || sourceLevel?.id || "__draft_level__", savedLevelTitle.trim() || sourceLevel?.title || t("editorShell.levelInEditing")),
     [
       author,
       blockLimits,
@@ -706,9 +779,36 @@ export function EditorShell(_props: EditorShellProps) {
       valueDomainNumericOnly,
       lockStarterBlocks,
       validatorSource,
+      sourceLevel,
+      sourceDocumentSnapshot,
       document
     ]
   );
+  useEffect(() => {
+    if (fullLevelDirty || !isBootstrapped) return;
+    try {
+      setFullLevelSource(formatLevelDocument(parseLevelDefinition(draftLevel)));
+    } catch {
+      // The individual visual or validator diagnostics explain incomplete drafts.
+    }
+  }, [draftLevel, fullLevelDirty, isBootstrapped]);
+  useEffect(() => {
+    if (!pendingVisualRuleSyncRef.current) return;
+    pendingVisualRuleSyncRef.current = false;
+    if (!validatorSource.trim()) return;
+    try {
+      const program = parseLevelScript(validatorSource);
+      if (!program.hasRulesBlock) return;
+      const visualRules = createLevelFromCurrentDraft(draftLevel.id, draftLevel.title, "").constraints.rules ?? [];
+      if (!visualRulesMatch(toLevelVisualRules(program.rules), visualRules)) {
+        const updatedSource = rewriteLevelScriptRules(validatorSource, visualRules);
+        lastVisualRuleSourceRef.current = updatedSource;
+        setValidatorSource(updatedSource);
+      }
+    } catch {
+      // Never rewrite incomplete or invalid source while the author is editing it.
+    }
+  }, [structureDrafts, noLargerOnSmallerEnabled, valueDomainNumericOnly, valueDomainMinRaw, valueDomainMaxRaw, validatorSource, draftLevel.id, draftLevel.title]);
   const draftTestSignature = useMemo(
     () =>
       JSON.stringify({
@@ -732,49 +832,75 @@ export function EditorShell(_props: EditorShellProps) {
       return error instanceof Error ? error.message : t("editorShell.validatorSyntaxError");
     }
   }, [validatorSource, structureDrafts, t]);
-  const parsedValidatorRules = useMemo(() => {
-    if (validatorDiagnostic || !validatorSource.trim()) return [];
-    return parseLevelScript(validatorSource).rules;
+  const fullLevelDiagnostic = useMemo(() => {
+    if (!fullLevelDirty) return null;
+    try {
+      levelToDraftSnapshot(parseCommunityLevelText(fullLevelSource));
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : t("editorShell.fullLevelInvalid");
+    }
+  }, [fullLevelDirty, fullLevelSource, t]);
+  const updateFullLevelSource = (source: string) => {
+    setFullLevelSource(source);
+    setFullLevelDirty(true);
+    try {
+      const level = parseCommunityLevelText(source);
+      const snapshot = levelToDraftSnapshot(level);
+      applySnapshot(snapshot, true);
+      setDraftName(level.title);
+    } catch {
+      // Keep the last valid visual draft while the author completes the document.
+    }
+  };
+  const parsedValidatorProgram = useMemo(() => {
+    if (validatorDiagnostic || !validatorSource.trim()) return null;
+    return parseLevelScript(validatorSource);
   }, [validatorDiagnostic, validatorSource]);
-  const selectValidatorRuleSource = (line: number) => {
+  const parsedValidatorRules = parsedValidatorProgram?.rules ?? [];
+  const selectValidatorRuleSource = (line: number, column: number, key: string) => {
     const textarea = validatorSourceRef.current;
     if (!textarea) return;
     const lines = validatorSource.split("\n");
-    const start = lines.slice(0, Math.max(0, line - 1)).reduce((length, item) => length + item.length + 1, 0);
+    const lineStart = lines.slice(0, Math.max(0, line - 1)).reduce((length, item) => length + item.length + 1, 0);
+    const start = lineStart + column - 1;
     textarea.focus();
-    textarea.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+    textarea.setSelectionRange(start, lineStart + (lines[line - 1]?.length ?? 0));
     textarea.scrollTop = Math.max(0, (line - 2) * 20);
+    setSelectedRuleKey(key);
+  };
+  const selectRuleFromSource = (position: number) => {
+    const before = validatorSource.slice(0, position);
+    const line = before.split("\n").length;
+    const column = position - before.lastIndexOf("\n");
+    const rule = parsedValidatorRules.filter((item) => item.location.line === line && item.location.column <= column).at(-1);
+    setSelectedRuleKey(rule ? `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}` : null);
   };
   const syncVisualRulesToSource = () => {
     const program = validatorSource.trim()
       ? parseLevelScript(validatorSource)
-      : { kind: "validator-program" as const, name: "Level", rules: [], hooks: [] };
+      : { kind: "validator-program" as const, name: "Level", hasRulesBlock: false, rules: [], hooks: [] };
     const visualRules = createLevelFromCurrentDraft(draftLevel.id, draftLevel.title, "").constraints.rules ?? [];
-    setValidatorSource(visualRules.length || program.hooks.length ? formatLevelScriptWithRules(program, visualRules) : "");
+    setValidatorSource(validatorSource.trim() ? rewriteLevelScriptRules(validatorSource, visualRules) : formatLevelScriptWithRules(program, visualRules));
   };
-  const syncSourceRulesToVisual = () => {
-    const rules = validateLevelScriptRules(parseLevelScript(validatorSource), buildSnapshots(structureDrafts, "initial"));
+  const applyRulesToVisual = (rules: LevelVisualRule[]) => {
     setNoLargerOnSmallerEnabled(false);
     setValueDomainNumericOnly(false);
     setValueDomainMinRaw("");
     setValueDomainMaxRaw("");
-    setStructureDrafts((drafts) => drafts.map((draft) => {
-      const id = draft.id.trim();
-      const size = rules.find((rule) => rule.kind === "size-bound" && rule.structureId === id);
-      const domain = rules.find((rule) => rule.kind === "value-range" && rule.structureId === id);
-      return {
-        ...draft,
-        minSize: size?.kind === "size-bound" && size.min !== undefined ? String(size.min) : "",
-        maxSize: size?.kind === "size-bound" && size.max !== undefined ? String(size.max) : "",
-        overrideNoLargerOnSmaller: true,
-        noLargerOnSmallerEnabled: rules.some((rule) => rule.kind === "descending-stack" && rule.structureId === id),
-        overrideValueDomain: true,
-        valueDomainNumericOnly: domain?.kind === "value-range" && domain.numericOnly === true,
-        valueDomainMinRaw: domain?.kind === "value-range" && domain.min !== undefined ? String(domain.min) : "",
-        valueDomainMaxRaw: domain?.kind === "value-range" && domain.max !== undefined ? String(domain.max) : ""
-      };
-    }));
-    setStatusMessage(t("editorShell.sourceRulesApplied"));
+    setStructureDrafts((drafts) => projectRulesToDrafts(drafts, rules));
+  };
+  const updateValidatorSource = (source: string) => {
+    lastVisualRuleSourceRef.current = null;
+    setValidatorSource(source);
+    try {
+      const program = parseLevelScript(source);
+      if (program.hasRulesBlock) {
+        applyRulesToVisual(validateLevelScriptRules(program, buildSnapshots(structureDrafts, "initial")));
+      }
+    } catch {
+      // Preserve partially typed source and the last valid visual settings.
+    }
   };
   const hasInvalidStructureSizeBounds = structureDrafts.some((draft) => {
     const minRaw = draft.minSize ?? "";
@@ -784,10 +910,13 @@ export function EditorShell(_props: EditorShellProps) {
     return minRaw.trim().length > 0 && maxRaw.trim().length > 0 &&
       Number.isFinite(min) && Number.isFinite(max) && min > max;
   });
+  const hasInvalidStructureValues = structureDrafts.some((draft) =>
+    [draft.initialValues, draft.goalValues].some((raw) => raw.trim().startsWith("[") && parseJsonValues(raw) === null)
+  );
   const canSave = !isSaving && isBootstrapped;
-  const canPublish = canSave && !validatorDiagnostic && !hasInvalidStructureSizeBounds;
+  const canPublish = canSave && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidStructureValues;
   const disabledRunButtons = true;
-  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic && !hasInvalidStructureSizeBounds;
+  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidStructureValues;
   const compiledProgram = useMemo(() => compileEditorDocument(document), [document]);
   const activeRoutineCompiled =
     compiledProgram.routines[document.activeRoutineId] ?? compiledProgram;
@@ -944,23 +1073,28 @@ export function EditorShell(_props: EditorShellProps) {
     );
   };
 
-  const handleExportJson = () => {
-    if (validatorDiagnostic || hasInvalidStructureSizeBounds) {
-      setStatusMessage(t(validatorDiagnostic ? "editorShell.validatorMustBeValid" : "editorShell.sizeBoundsInvalid"));
+  const handleExport = (format: "json" | "levelscript") => {
+    if (validatorDiagnostic || fullLevelDiagnostic || hasInvalidStructureSizeBounds || hasInvalidStructureValues) {
+      setStatusMessage(fullLevelDiagnostic ?? t(validatorDiagnostic ? "editorShell.validatorMustBeValid" : hasInvalidStructureValues ? "editorShell.invalidStructureValues" : "editorShell.sizeBoundsInvalid"));
       return;
     }
-    const filenameBase = slugifyLevelId(draftName || "level") || "level";
-    const payload = JSON.stringify(draftLevel, null, 2);
-    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = window.document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${filenameBase}.json`;
-    window.document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    setStatusMessage(t("editorShell.exportSuccess"));
+    try {
+      const level = parseLevelDefinition(draftLevel);
+      const filenameBase = slugifyLevelId(draftName || "level") || "level";
+      const payload = format === "json" ? JSON.stringify(level, null, 2) : formatLevelDocument(level);
+      const blob = new Blob([payload], { type: format === "json" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = window.document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${filenameBase}.${format}`;
+      window.document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setStatusMessage(t("editorShell.exportSuccess"));
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : t("editorShell.publishError"));
+    }
   };
 
   return (
@@ -992,8 +1126,11 @@ export function EditorShell(_props: EditorShellProps) {
             <span className={`mini-tag ${savedLevelId ? "is-published" : "is-draft"}`}>
               {savedLevelId ? t("drafts.publishedBadge") : t("drafts.draftBadge")}
             </span>
-            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic)} onClick={handleExportJson}>
-              Exportar JSON
+            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("json")}>
+              {t("editorShell.exportJson")}
+            </button>
+            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("levelscript")}>
+              {t("editorShell.exportLevelScript")}
             </button>
             <button
               type="button"
@@ -1238,6 +1375,9 @@ export function EditorShell(_props: EditorShellProps) {
                       {hasInvalidStructureSizeBounds ? (
                         <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p>
                       ) : null}
+                      {hasInvalidStructureValues ? (
+                        <p role="alert">{t("editorShell.invalidStructureValues")}</p>
+                      ) : null}
                     </div>
                     <div className="permissions-block-list">
                       <div className="switch-line">
@@ -1388,7 +1528,7 @@ export function EditorShell(_props: EditorShellProps) {
                         <ToggleSwitch
                           ariaLabel={t("editorShell.noLargerGlobal")}
                           checked={noLargerOnSmallerEnabled}
-                          onChange={setNoLargerOnSmallerEnabled}
+                          onChange={(value) => { queueVisualRuleSync(); setNoLargerOnSmallerEnabled(value); }}
                         />
                       </div>
                       <div className="switch-line">
@@ -1396,7 +1536,7 @@ export function EditorShell(_props: EditorShellProps) {
                         <ToggleSwitch
                           ariaLabel={t("editorShell.numericOnlyGlobal")}
                           checked={valueDomainNumericOnly}
-                          onChange={setValueDomainNumericOnly}
+                          onChange={(value) => { queueVisualRuleSync(); setValueDomainNumericOnly(value); }}
                         />
                       </div>
                       <label>
@@ -1404,7 +1544,7 @@ export function EditorShell(_props: EditorShellProps) {
                         <input
                           type="number"
                           value={valueDomainMinRaw}
-                          onChange={(event) => setValueDomainMinRaw(event.target.value)}
+                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMinRaw(event.target.value); }}
                           placeholder={t("editorShell.noMin")}
                         />
                       </label>
@@ -1413,7 +1553,7 @@ export function EditorShell(_props: EditorShellProps) {
                         <input
                           type="number"
                           value={valueDomainMaxRaw}
-                          onChange={(event) => setValueDomainMaxRaw(event.target.value)}
+                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMaxRaw(event.target.value); }}
                           placeholder={t("editorShell.noMax")}
                         />
                       </label>
@@ -1428,28 +1568,27 @@ export function EditorShell(_props: EditorShellProps) {
                         <textarea
                           ref={validatorSourceRef}
                           value={validatorSource}
-                          onChange={(event) => setValidatorSource(event.target.value)}
+                          onChange={(event) => updateValidatorSource(event.target.value)}
+                          onSelect={(event) => selectRuleFromSource(event.currentTarget.selectionStart)}
                           placeholder={t("editorShell.validatorPlaceholder")}
                           spellCheck={false}
                         />
                       </label>
                       <p>{t("editorShell.syncVisualRulesHint")}</p>
-                      <button type="button" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
-                        {t("editorShell.syncVisualRules")}
-                      </button>
-                      {parsedValidatorRules.length > 0 ? (
-                        <button type="button" onClick={syncSourceRulesToVisual}>
-                          {t("editorShell.applySourceRules")}
+                      {!parsedValidatorProgram?.hasRulesBlock ? (
+                        <button type="button" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
+                          {t("editorShell.syncVisualRules")}
                         </button>
                       ) : null}
                       {parsedValidatorRules.length > 0 ? (
                         <div className="validator-rule-cards" aria-label={t("editorShell.visualRules")}>
                           {parsedValidatorRules.map((rule) => (
                             <button
-                              key={`${rule.kind}-${rule.structureId}-${rule.location.line}`}
+                              key={`${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
                               type="button"
                               className="validator-rule-card"
-                              onClick={() => selectValidatorRuleSource(rule.location.line)}
+                              aria-pressed={selectedRuleKey === `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
+                              onClick={() => selectValidatorRuleSource(rule.location.line, rule.location.column, `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`)}
                             >
                               <span>{rule.structureId}</span>
                               <strong>{t(`editorShell.rule${rule.kind === "size-bound" ? "SizeBound" : rule.kind === "value-range" ? "ValueRange" : "DescendingStack"}`)}</strong>
@@ -1462,6 +1601,25 @@ export function EditorShell(_props: EditorShellProps) {
                       ) : (
                         <p>{t("editorShell.validatorReady")}</p>
                       )}
+                    </div>
+                  </details>
+
+                  <details className="level-editor-details">
+                    <summary>{t("editorShell.fullLevelSource")}</summary>
+                    <div className="details-grid">
+                      <p>{t("editorShell.fullLevelSourceHint")}</p>
+                      <label>
+                        {t("editorShell.fullLevelSourceLabel")}
+                        <textarea
+                          rows={16}
+                          value={fullLevelSource}
+                          onChange={(event) => updateFullLevelSource(event.target.value)}
+                          onBlur={() => { if (!fullLevelDiagnostic) setFullLevelDirty(false); }}
+                          spellCheck={false}
+                          aria-invalid={Boolean(fullLevelDiagnostic)}
+                        />
+                      </label>
+                      {fullLevelDiagnostic ? <p role="alert">{fullLevelDiagnostic}</p> : null}
                     </div>
                   </details>
 

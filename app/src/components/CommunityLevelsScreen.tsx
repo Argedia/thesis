@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipTrigger } from "react-aria-components";
 import { Panel, PuzzleBoard, Screen } from "@thesis/ui-editor";
 import { getPermittedOperationsFromPolicy } from "@thesis/game-system";
-import { APP_ROUTES } from "../types/routes";
+import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
+import { createEditorDraftFromLevel, saveEditorDraftRecord } from "../features/level-editor-drafts/storage";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
@@ -19,6 +20,8 @@ import { useCommunityLevelsCatalog } from "../features/community-levels/useCommu
 
 export function CommunityLevelsScreen() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [draftError, setDraftError] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isInitialOpen, setIsInitialOpen] = useState(false);
   const [levelText, setLevelText] = useState("");
@@ -167,7 +170,7 @@ export function CommunityLevelsScreen() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,application/json"
+            accept=".json,.levelscript,application/json,text/plain"
             onChange={(event) => void handleImport(event)}
             hidden
           />
@@ -185,7 +188,7 @@ export function CommunityLevelsScreen() {
           }}>{t("preview.importLevel")}</button>
         </details>
 
-        {errorMessage ? <p className="error-banner">{errorMessage}</p> : null}
+        {errorMessage || draftError ? <p className="error-banner" role="alert">{errorMessage || draftError}</p> : null}
 
         <section className="catalog-layout catalog-layout--full">
           <aside className="filters-column" {...tutorialAnchorProps("community-filters")}>
@@ -500,6 +503,18 @@ export function CommunityLevelsScreen() {
                   </div>
                 </div>
 
+                {selectedLevel.metadata.source === "my-levels" ? (
+                  <button type="button" className="menu-link" onClick={() => {
+                    try {
+                      const draft = createEditorDraftFromLevel(selectedLevel);
+                      saveEditorDraftRecord(draft);
+                      setDraftError("");
+                      navigate(buildEditorDraftRoute(draft.id));
+                    } catch (error) {
+                      setDraftError(error instanceof Error ? error.message : t("preview.editDraftError"));
+                    }
+                  }}>{t("preview.editAsDraft")}</button>
+                ) : null}
                 <Link
                   className="menu-link preview-play-link"
                   to={`${APP_ROUTES.play}/${selectedLevel.id}`}

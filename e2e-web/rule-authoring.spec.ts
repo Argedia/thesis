@@ -1,0 +1,145 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { parseCommunityLevelText } from "../app/src/features/community-levels/import-level";
+
+test("author rules synchronize between code and visual controls", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "editor-basics": true } }));
+    localStorage.setItem("visual-data-structures-editor-drafts-v2", JSON.stringify([{
+      id: "rule-test", name: "Rule test", updatedAt: "2026-01-01T00:00:00.000Z",
+      snapshot: {
+        description: "", author: "", difficulty: 2, maxSteps: 20,
+        allowAdditionalRoutines: false, maxRoutineCount: 8, maxBlocksGlobal: 99,
+        maxBlocksByRoutine: {}, operationPolicy: {}, blockLimits: {},
+        noLargerOnSmallerEnabled: false, valueDomainNumericOnly: false,
+        valueDomainMinRaw: "", valueDomainMaxRaw: "", lockStarterBlocks: false,
+        validatorSource: "", documentJson: JSON.stringify({
+          version: 3, activeRoutineId: "main",
+          routines: [{ id: "main", name: "main", program: { id: "p", kind: "program", statements: [] } }]
+        }),
+        structureDrafts: [{
+          id: "A", kind: "stack", color: "#f6b457", initialValues: "1", goalValues: "1",
+          minSize: "", maxSize: "", overrideNoLargerOnSmaller: false,
+          noLargerOnSmallerEnabled: false, overrideValueDomain: false,
+          valueDomainNumericOnly: false, valueDomainMinRaw: "", valueDomainMaxRaw: ""
+        }]
+      }
+    }]));
+  });
+  await page.goto("/#/editor/rule-test");
+  await page.getByRole("button", { name: "Configure board" }).click();
+  await page.getByText("Programmable validation", { exact: true }).click();
+  const source = page.getByLabel("LevelScript (author only)");
+  const code = 'validator Demo {\n  rules {}\n  // Keep this custom hook\n  onComplete { assert(true); }\n}';
+  await source.fill(code);
+  await page.getByText("Execution constraints", { exact: true }).click();
+  await page.getByLabel("Minimum allowed value").fill("2");
+  await expect(source).toHaveValue(/valueRange\(A, min: 2\)/);
+  await expect(source).toHaveValue(/\/\/ Keep this custom hook\n  onComplete \{ assert\(true\); \}/);
+  await page.getByLabel("Maximum allowed value").fill("5");
+  await page.getByLabel("Minimum allowed value").fill("9");
+  await expect(page.getByRole("alert")).toContainText("minimum cannot exceed maximum");
+  await page.getByLabel("Maximum allowed value").fill("10");
+  await expect(source).toHaveValue(/valueRange\(A, min: 9, max: 10\)/);
+  await source.fill('validator Demo { rules { sizeBound(A, max: 4); } onComplete { pass; } }');
+  const card = page.getByRole("button", { name: /A.*Size bound/ });
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(source).toBeFocused();
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".board-size-rule-value")).toContainText("≤4");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export LevelScript" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.levelscript$/);
+  const path = await download.path();
+  if (!path) throw new Error("Exported LevelScript file was not available.");
+  const exported = await readFile(path, "utf8");
+  expect(exported).toContain("level {");
+  expect(exported).toContain("sizeBound(A, max: 4)");
+  expect(exported).toContain("starterDocumentJson");
+  await source.fill("validator Demo { rules {} onComplete { pass; } }");
+  await expect(page.locator(".board-size-rule-value")).toHaveCount(0);
+  const invalid = "validator Demo { rules { sizeBound(Missing, max: 4); } }";
+  await source.fill(invalid);
+  await expect(page.getByRole("alert")).toContainText('Unknown structure "Missing"');
+  await page.getByLabel("Minimum allowed value").fill("3");
+  await expect(source).toHaveValue(invalid);
+});
+
+test("pasted LevelScript preserves the starter program and plays visually", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "community-basics": true, "campaign-level-basics": true, "editor-basics": true } }));
+    localStorage.setItem("visual-data-structures-run-line-delay-ms", "0");
+  });
+  const starter = {
+    version: 3, activeRoutineId: "main", routines: [{
+      id: "main", name: "main", program: { id: "program", kind: "program", statements: [{
+        id: "push", kind: "call", calleeKind: "structure", structureId: "A", structureKind: "stack", operation: "PUSH",
+        args: [{ id: "seven", kind: "literal", outputType: "value", valueType: "text", value: 7 }]
+      }] }
+    }]
+  };
+  const level = {
+    id: "pasted-levelscript", title: "Pasted LevelScript",
+    initialState: [{ id: "A", kind: "stack", values: [{ value: 1, color: "red", autoTaint: true }] }],
+    goalState: [{ id: "A", kind: "stack", values: [1, 7] }],
+    constraints: { allowedOperations: ["PUSH"], maxSteps: 5 },
+    tooling: { starterDocumentJson: JSON.stringify(starter), availableStructures: ["stack", "queue"], advancedToolsEnabled: true, lockedBlockIds: ["push"] },
+    teachingPlan: { introduces: ["stack"], messages: [] }
+  };
+  const text = `level ${JSON.stringify(level)}\nvalidator Rules { rules { sizeBound(A, max: 2); } onComplete { assert(count(state.A.values) == 2); } }`;
+  await page.goto("/#/play");
+  await page.getByText("Paste level text", { exact: true }).click();
+  const panel = page.locator("details.catalog-text-import");
+  await panel.getByRole("textbox").fill(text);
+  await panel.getByRole("button", { name: "Import Level" }).click();
+  await expect(page.getByRole("heading", { name: "Pasted LevelScript", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "Edit as draft" }).click();
+  await expect(page.getByRole("heading", { name: "Pasted LevelScript" })).toBeVisible();
+  await page.getByRole("button", { name: "Configure board" }).click();
+  await page.getByText("Complete LevelScript", { exact: true }).click();
+  const fullSource = page.getByLabel("Complete level source");
+  await expect(fullSource).toHaveValue(/"maxSteps": 5/);
+  const changedSource = (await fullSource.inputValue()).replace('"maxSteps": 5', '"maxSteps": 6');
+  await fullSource.fill(changedSource);
+  await page.getByText("Metadata", { exact: true }).click();
+  await expect(page.getByLabel("Max steps")).toHaveValue("6");
+  await fullSource.fill("level {");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeDisabled();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Configure board" }).click();
+  await page.getByText("Complete LevelScript", { exact: true }).click();
+  await expect(page.getByLabel("Complete level source")).toHaveValue("level {");
+  await page.getByLabel("Complete level source").fill(changedSource);
+  await page.getByText("Execution constraints", { exact: true }).click();
+  await page.getByLabel("Minimum allowed value").fill("0");
+  await page.getByText("Programmable validation", { exact: true }).click();
+  await expect(page.getByLabel("LevelScript (author only)")).toHaveValue(/valueRange\(A, min: 0\)/);
+  await expect(page.getByLabel("Complete level source")).toHaveValue(/valueRange\(A, min: 0\)/);
+  const exportedFile = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export LevelScript" }).click();
+  const exportedPath = await (await exportedFile).path();
+  if (!exportedPath) throw new Error("Exported draft was not available.");
+  const exported = await readFile(exportedPath, "utf8");
+  expect(exported).toContain("sizeBound(A, max: 2)");
+  expect(exported).toContain("starterDocumentJson");
+  expect(exported).toContain("onComplete { assert(count(state.A.values) == 2); }");
+  const reopened = parseCommunityLevelText(exported);
+  expect(reopened.tooling?.starterDocumentJson).toBe(JSON.stringify(starter));
+  expect(reopened.tooling?.lockedBlockIds).toEqual(["push"]);
+  expect(reopened.tooling?.availableStructures).toEqual(["stack", "queue"]);
+  expect(reopened.teachingPlan).toEqual(level.teachingPlan);
+  expect(reopened.initialState).toEqual(level.initialState);
+  expect(reopened.goalState).toEqual(level.goalState);
+  expect(reopened.constraints.maxSteps).toBe(6);
+  await page.goto("/#/play/pasted-levelscript");
+  await expect(page.getByRole("heading", { name: "Pasted LevelScript" })).toBeVisible();
+  await expect(page.locator(".board-size-rule-value")).toContainText("≤2");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByText("Success! You solved the level.")).toBeVisible();
+});

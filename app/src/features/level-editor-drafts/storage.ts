@@ -1,4 +1,4 @@
-import { createOperationPolicy, type LevelOperation } from "@thesis/game-system";
+import { createOperationPolicy, type LevelDefinition, type LevelOperation } from "@thesis/game-system";
 import { t } from "../../i18n-helpers";
 import {
   createEditorBlock,
@@ -8,6 +8,7 @@ import {
 } from "../program-editor-core";
 import { createDefaultBlockLimits } from "../../play-editor/block-limits";
 import { getCampaignPlanTemplates } from "./campaign-plan";
+import { levelToDraftSnapshot } from "./level-document";
 import type {
   LevelEditorDraftRecord,
   LevelEditorDraftSnapshot
@@ -168,6 +169,11 @@ export const createEditorDraftRecord = (name: string): LevelEditorDraftRecord =>
     snapshot: createDefaultSnapshot()
   };
 };
+
+export const createEditorDraftFromLevel = (level: LevelDefinition): LevelEditorDraftRecord => ({
+  ...createEditorDraftRecord(level.title),
+  snapshot: levelToDraftSnapshot(level)
+});
 
 export const seedCampaignPlanDraftRecords = (): {
   createdCount: number;

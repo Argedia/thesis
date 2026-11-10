@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   LevelDefinition,
   LevelSource,
@@ -52,12 +52,15 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
   const [completionFilter, setCompletionFilter] = useState<CompletionFilter>("all");
   const [sortMode, setSortMode] = useState<SortMode>("newest");
   const [errorMessage, setErrorMessage] = useState("");
+  const latestLoad = useRef(0);
 
   const loadData = useCallback(async () => {
+    const request = ++latestLoad.current;
     const [loadedLevels, progress] = await Promise.all([
       catalogLevelRepository.listLevels(),
       progressRepository.loadProgress()
     ]);
+    if (request !== latestLoad.current) return;
     const communityLevels = loadedLevels.filter(
       (level) => level.metadata.catalog === "community"
     );

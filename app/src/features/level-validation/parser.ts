@@ -118,16 +118,24 @@ class Parser {
     const name = this.expect("identifier");
     this.expectSymbol("{");
     const rules: ValidatorRule[] = [];
+    let hasRulesBlock = false;
     const hooks: ValidatorHook[] = [];
     while (!this.matchesSymbol("}")) {
       if (this.current().kind === "eof") this.fail("Expected validator hook");
-      if (this.matchesWord("rules")) rules.push(...this.parseRules());
-      else hooks.push(this.parseHook());
+      if (this.matchesWord("rules")) {
+        if (hasRulesBlock) this.fail("Only one rules block is allowed");
+        hasRulesBlock = true;
+        rules.push(...this.parseRules());
+      } else {
+        const hook = this.parseHook();
+        if (hooks.some((existing) => existing.phase === hook.phase)) this.fail(`Duplicate ${hook.phase} hook`, hook.location);
+        hooks.push(hook);
+      }
     }
     this.expectSymbol("}");
     this.expect("eof");
-    if (hooks.length === 0 && rules.length === 0) this.fail("Validator needs at least one rule or hook", name.location);
-    return { kind: "validator-program", name: name.value, rules, hooks };
+    if (hooks.length === 0 && !hasRulesBlock) this.fail("Validator needs a rules block or hook", name.location);
+    return { kind: "validator-program", name: name.value, hasRulesBlock, rules, hooks };
   }
 
   private parseRules(): ValidatorRule[] {
@@ -330,3 +338,32 @@ class Parser {
 
 export const parseLevelScript = (source: string): ValidatorProgramAst =>
   new Parser(tokenize(source)).parseProgram();
+
+/** Source offsets for the top-level rules block, excluding surrounding whitespace. */
+export const findRulesBlockRange = (source: string): { start: number; end: number } | null => {
+  parseLevelScript(source);
+  const tokens = tokenize(source);
+  const lines = source.split("\n");
+  const offset = (location: SourceLocation) =>
+    lines.slice(0, location.line - 1).reduce((total, line) => total + line.length + 1, 0) + location.column - 1;
+  let depth = 0;
+  let start: number | null = null;
+  for (const token of tokens) {
+    if (token.kind === "identifier" && token.value === "rules" && depth === 1) start = offset(token.location);
+    if (token.kind !== "symbol") continue;
+    if (token.value === "{") depth += 1;
+    if (token.value === "}") {
+      depth -= 1;
+      if (start !== null && depth === 1) return { start, end: offset(token.location) + 1 };
+    }
+  }
+  return null;
+};
+
+/** The final validator brace, ignoring braces inside strings and comments. */
+export const findValidatorClosingBrace = (source: string): number => {
+  parseLevelScript(source);
+  const token = tokenize(source).filter((item) => item.kind === "symbol" && item.value === "}").at(-1)!;
+  const lines = source.split("\n");
+  return lines.slice(0, token.location.line - 1).reduce((total, line) => total + line.length + 1, 0) + token.location.column - 1;
+};

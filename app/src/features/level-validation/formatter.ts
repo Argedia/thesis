@@ -50,7 +50,7 @@ const formatStatements = (statements: ValidatorStatement[], indent: string): str
 
 export const formatLevelScript = (program: ValidatorProgramAst): string => [
   `validator ${program.name} {`,
-  ...(program.rules.length ? ["  rules {", ...program.rules.map((rule) => `    ${formatRule(rule)}`), "  }"] : []),
+  ...(program.hasRulesBlock ? ["  rules {", ...program.rules.map((rule) => `    ${formatRule(rule)}`), "  }"] : []),
   ...program.hooks.flatMap((hook) => [
     `  ${hook.phase} {`,
     ...formatStatements(hook.statements, "    "),

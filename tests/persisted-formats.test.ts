@@ -87,6 +87,18 @@ describe("persisted format versions", () => {
     })).toThrow();
   });
 
+  it("rejects no-op and duplicate visual rules", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const structureId = level!.initialState[0]!.id;
+    for (const rules of [
+      [{ kind: "size-bound", structureId }],
+      [{ kind: "value-range", structureId, numericOnly: false }],
+      [{ kind: "size-bound", structureId, max: 9 }, { kind: "size-bound", structureId, max: 10 }]
+    ]) {
+      expect(() => parseLevelDefinition({ ...level!, constraints: { ...level!.constraints, rules } })).toThrow();
+    }
+  });
+
   it("rejects levels whose initial or goal state violates a size bound", () => {
     const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
     const constraints = { ...level!.constraints, rules: [{ kind: "size-bound" as const, structureId: "S", min: 1, max: 1 }] };

@@ -4,6 +4,7 @@ import {
   formatLevelScript,
   formatLevelScriptWithRules,
   parseLevelScript,
+  rewriteLevelScriptRules,
   validateLevelScriptRules,
   visualRulesMatch
 } from "../app/src/features/level-validation";
@@ -21,6 +22,13 @@ const hanoiSource = `validator Hanoi {
 }`;
 
 describe("LevelScript parser", () => {
+  it("keeps an explicitly empty rules block distinct from no rules block", () => {
+    const empty = parseLevelScript("validator Demo { rules {} }");
+    expect(empty.hasRulesBlock).toBe(true);
+    expect(parseLevelScript(formatLevelScript(empty)).hasRulesBlock).toBe(true);
+    expect(parseLevelScript("validator Demo { onComplete { pass; } }").hasRulesBlock).toBe(false);
+    expect(() => parseLevelScript("validator Demo { rules {} rules {} }")).toThrow(/Only one rules block/);
+  });
   it("parses and formats declarative visual rules", () => {
     const source = `validator Rules {
   rules {
@@ -44,6 +52,16 @@ describe("LevelScript parser", () => {
     expect(() => validateLevelScriptRules(program, [{ id: "Q", kind: "queue", values: [] }])).toThrow(/requires stack/);
     const missing = parseLevelScript(`validator Rules { rules { sizeBound(Missing, min: 1); } onComplete { pass; } }`);
     expect(() => validateLevelScriptRules(missing, [{ id: "Q", kind: "queue", values: [] }])).toThrow(/Unknown structure/);
+  });
+  it("checks validator names and function arity before execution", () => {
+    const structures = [{ id: "A", kind: "stack" as const, values: [1] }];
+    for (const body of ["assert(missing);", "assert(typo(state.A));", "assert(empty());", "assert(empty(state.Unknown));", "assert(7);", "assert(empty(3));", "assert(true && 2);", "fail(3);"]) {
+      const program = parseLevelScript(`validator Check { onComplete { ${body} } }`);
+      expect(() => validateLevelScriptRules(program, structures)).toThrow(LevelScriptSyntaxError);
+    }
+    const valid = parseLevelScript("validator Check { afterStep { for (stack of state.stacks) { assert(descending(stack.values)); } } }");
+    expect(() => validateLevelScriptRules(valid, structures)).not.toThrow();
+    expect(() => parseLevelScript("validator Check { onComplete { pass; } onComplete { fail; } }")).toThrow(/Duplicate onComplete/);
   });
   it("rejects misspelled, duplicate and incorrectly typed rule options", () => {
     for (const rule of ["sizeBound(A, mx: 3)", "sizeBound(A, min: true)", "valueRange(A, numericOnly: 1)", "sizeBound(A, min: 1, min: 2)", "descendingStack(A, max: 2)"]) {
@@ -80,6 +98,22 @@ describe("LevelScript parser", () => {
     const program = parseLevelScript('validator Demo { rules { sizeBound("stack-one", max: 3); } }');
     expect(program.rules[0]).toMatchObject({ structureId: "stack-one" });
     expect(formatLevelScript(program)).toContain('sizeBound("stack-one", max: 3);');
+  });
+
+  it("changes visual rules without rewriting hooks or losing rule comments", () => {
+    const source = 'validator Demo {\n  rules {\n    // Keep this explanation\n    sizeBound(A, max: 2);\n  }\n  // Keep custom formatting\n  onComplete { assert(!(false || false), "// is text"); }\n}';
+    const updated = rewriteLevelScriptRules(source, [{ kind: "size-bound", structureId: "A", max: 5 }]);
+    expect(updated).toContain("// Keep this explanation");
+    expect(updated).toContain('// Keep custom formatting\n  onComplete { assert(!(false || false), "// is text"); }');
+    expect(parseLevelScript(updated).rules[0]).toMatchObject({ max: 5 });
+  });
+
+  it("inserts a rules block without reformatting custom hooks or comments", () => {
+    const source = 'validator Demo {\n  // code-only comment\n  onComplete { assert(true, "}"); }\n} // trailing }';
+    const updated = rewriteLevelScriptRules(source, [{ kind: "descending-stack", structureId: "A" }]);
+    expect(updated).toContain('// code-only comment\n  onComplete { assert(true, "}"); }');
+    expect(updated).toContain("} // trailing }");
+    expect(parseLevelScript(updated).rules[0]).toMatchObject({ kind: "descending-stack", structureId: "A" });
   });
   it("parses and canonically formats a validator with both lifecycle hooks", () => {
     const program = parseLevelScript(hanoiSource);

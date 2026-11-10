@@ -1,4 +1,5 @@
 import type {
+  LevelDefinition,
   LevelOperationPolicy,
   StructureTag
 } from "@thesis/game-system";
@@ -6,6 +7,8 @@ import type { BlockLimitKey } from "../../play-editor/block-limits";
 
 export interface StructureDraft {
   id: string;
+  sourceStructureId?: string;
+  sourceHasGoal?: boolean;
   kind: StructureTag;
   color: string;
   initialValues: string;
@@ -21,6 +24,11 @@ export interface StructureDraft {
 }
 
 export interface LevelEditorDraftSnapshot {
+  /** Original code-only fields for levels opened from a full text document. */
+  sourceLevel?: LevelDefinition;
+  sourceDocumentSnapshot?: string;
+  fullLevelSource?: string;
+  fullLevelDirty?: boolean;
   description: string;
   author: string;
   difficulty: number;
