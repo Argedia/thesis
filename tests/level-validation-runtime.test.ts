@@ -44,4 +44,9 @@ describe("LevelScript runtime", () => {
       { id: "A", kind: "stack", values: Array.from({ length: 20 }, (_, index) => index) }
     ]), 5)).toThrow(LevelScriptRuntimeError);
   });
+
+  it("does not expose inherited object properties to validator programs", () => {
+    const inherited = parseLevelScript("validator Check { onComplete { assert(state.A.__proto__ == null); } }");
+    expect(() => executeValidatorHook(inherited, "onComplete", context([{ id: "A", kind: "stack", values: [] }]))).toThrow(/Unknown validator property/);
+  });
 });

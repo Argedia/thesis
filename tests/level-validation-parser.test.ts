@@ -63,6 +63,18 @@ describe("LevelScript parser", () => {
     expect(() => validateLevelScriptRules(valid, structures)).not.toThrow();
     expect(() => parseLevelScript("validator Check { onComplete { pass; } onComplete { fail; } }")).toThrow(/Duplicate onComplete/);
   });
+  it("checks structure loop variables and known metric properties", () => {
+    const structures = [{ id: "A", kind: "stack" as const, values: [1] }];
+    for (const body of [
+      "for (stack of state.stacks) { assert(empty(stack.valus)); }",
+      "assert(metrics.stepCounnt > 0);",
+      "assert(state.A.id.values);"
+    ]) {
+      expect(() => validateLevelScriptRules(parseLevelScript(`validator Check { onComplete { ${body} } }`), structures)).toThrow(LevelScriptSyntaxError);
+    }
+    const valid = parseLevelScript("validator Check { onComplete { for (stack of state.stacks) { assert(empty(stack.values)); } for (state of state.stacks) { assert(empty(state.values)); } assert(metrics.stepCount >= 0); } }");
+    expect(() => validateLevelScriptRules(valid, structures)).not.toThrow();
+  });
   it("rejects misspelled, duplicate and incorrectly typed rule options", () => {
     for (const rule of ["sizeBound(A, mx: 3)", "sizeBound(A, min: true)", "valueRange(A, numericOnly: 1)", "sizeBound(A, min: 1, min: 2)", "descendingStack(A, max: 2)"]) {
       expect(() => parseLevelScript(`validator Rules { rules { ${rule}; } }`)).toThrow(LevelScriptSyntaxError);

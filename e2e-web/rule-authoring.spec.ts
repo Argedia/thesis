@@ -143,3 +143,34 @@ test("pasted LevelScript preserves the starter program and plays visually", asyn
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByText("Success! You solved the level.")).toBeVisible();
 });
+
+test("a code-only invariant displays its localized message during play", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "es");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "community-basics": true, "campaign-level-basics": true } }));
+    localStorage.setItem("visual-data-structures-run-line-delay-ms", "0");
+  });
+  const starter = {
+    version: 3, activeRoutineId: "main", routines: [{ id: "main", name: "main", program: { id: "program", kind: "program", statements: [{
+      id: "push", kind: "call", calleeKind: "structure", structureId: "A", structureKind: "stack", operation: "PUSH",
+      args: [{ id: "one", kind: "literal", outputType: "value", valueType: "text", value: 1 }]
+    }] } }]
+  };
+  const level = {
+    id: "localized-invariant", title: "Invariante localizada",
+    initialState: [{ id: "A", kind: "stack", values: [] }],
+    goalState: [{ id: "A", kind: "stack", values: [1] }],
+    constraints: { allowedOperations: ["PUSH"], maxSteps: 5 },
+    tooling: { starterDocumentJson: JSON.stringify(starter) }
+  };
+  const source = `level ${JSON.stringify(level)}\nvalidator Check { afterStep { assert(false, "playSession.resetTryDifferent"); } }`;
+  await page.goto("/#/play");
+  await page.getByText("Pegar texto del nivel", { exact: true }).click();
+  const panel = page.locator("details.catalog-text-import");
+  await panel.getByRole("textbox").fill(source);
+  await panel.getByRole("button", { name: "Importar nivel" }).click();
+  await page.goto("/#/play/localized-invariant");
+  await expect(page.getByRole("heading", { name: "Invariante localizada" })).toBeVisible();
+  await page.getByRole("button", { name: "Jugar", exact: true }).click();
+  await expect(page.getByText("Regla incumplida: Reiniciado. Prueba una secuencia distinta.")).toBeVisible();
+});

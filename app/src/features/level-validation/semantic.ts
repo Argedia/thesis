@@ -3,7 +3,7 @@ import { LevelScriptSyntaxError, type ValidatorExpression, type ValidatorProgram
 
 const BUILTINS: Record<string, number> = { empty: 1, equals: 2, descending: 1, contains: 2, count: 1 };
 const GLOBALS = new Set(["state", "previousState", "event", "metrics"]);
-type StaticType = "number" | "string" | "boolean" | "null" | "array" | "structure" | "state" | "metrics" | "unknown";
+type StaticType = "number" | "string" | "boolean" | "null" | "array" | "structure-array" | "structure" | "state" | "metrics" | "operation-usage" | "unknown";
 
 /** Check names and calls before play; dynamic value types remain checked by the interpreter. */
 export const validateLevelScriptExpressions = (program: ValidatorProgramAst, structures: readonly StructureSnapshot[]): void => {
@@ -11,26 +11,32 @@ export const validateLevelScriptExpressions = (program: ValidatorProgramAst, str
   const requireType = (actual: StaticType, allowed: StaticType[], message: string, node: ValidatorExpression) => {
     if (actual !== "unknown" && !allowed.includes(actual)) throw new LevelScriptSyntaxError(message, node.location);
   };
-  const expression = (node: ValidatorExpression, locals: ReadonlySet<string>): StaticType => {
+  const expression = (node: ValidatorExpression, locals: ReadonlyMap<string, StaticType>): StaticType => {
     switch (node.kind) {
       case "literal": return node.value === null ? "null" : typeof node.value as StaticType;
       case "array": node.elements.forEach((item) => expression(item, locals)); return "array";
       case "identifier":
         if (!GLOBALS.has(node.name) && !locals.has(node.name)) throw new LevelScriptSyntaxError(`Unknown identifier "${node.name}"`, node.location);
-        if (locals.has(node.name)) return "unknown";
+        if (locals.has(node.name)) return locals.get(node.name)!;
         return node.name === "state" || node.name === "previousState" ? "state" : node.name === "metrics" ? "metrics" : "unknown";
       case "member": {
-        if (node.object.kind === "identifier" && (node.object.name === "state" || node.object.name === "previousState") && !stateProperties.has(node.property)) {
+        if (node.object.kind === "identifier" && !locals.has(node.object.name) && (node.object.name === "state" || node.object.name === "previousState") && !stateProperties.has(node.property)) {
           throw new LevelScriptSyntaxError(`Unknown structure or state property "${node.property}"`, node.location);
         }
         const objectType = expression(node.object, locals);
-        if (objectType === "state") return ["structures", "stacks", "queues", "lists"].includes(node.property) ? "array" : "structure";
+        if (objectType === "state") return structures.some((structure) => structure.id === node.property) ? "structure" : "structure-array";
         if (objectType === "structure") {
           if (node.property === "values") return "array";
           if (node.property === "id" || node.property === "kind") return "string";
           throw new LevelScriptSyntaxError(`Unknown structure property "${node.property}"`, node.location);
         }
-        if (objectType === "metrics" && (node.property === "stepCount" || node.property === "routineCallCount")) return "number";
+        if (objectType === "metrics") {
+          if (node.property === "stepCount" || node.property === "routineCallCount") return "number";
+          if (node.property === "operationUsage") return "operation-usage";
+          throw new LevelScriptSyntaxError(`Unknown metrics property "${node.property}"`, node.location);
+        }
+        if (objectType === "operation-usage") return "unknown";
+        if (objectType !== "unknown") throw new LevelScriptSyntaxError(`Cannot access property "${node.property}" on ${objectType}`, node.location);
         return "unknown";
       }
       case "call": {
@@ -41,7 +47,7 @@ export const validateLevelScriptExpressions = (program: ValidatorProgramAst, str
         if (node.args.length !== arity) throw new LevelScriptSyntaxError(`${node.callee.name} expects ${arity} argument(s)`, node.location);
         const types = node.args.map((argument) => expression(argument, locals));
         if (["empty", "descending", "contains", "count"].includes(node.callee.name)) {
-          requireType(types[0]!, ["array", "structure"], `${node.callee.name} expects a structure or array`, node.args[0]!);
+          requireType(types[0]!, ["array", "structure-array", "structure"], `${node.callee.name} expects a structure or array`, node.args[0]!);
         }
         return node.callee.name === "count" ? "number" : "boolean";
       }
@@ -60,16 +66,23 @@ export const validateLevelScriptExpressions = (program: ValidatorProgramAst, str
       }
     }
   };
-  const statements = (items: ValidatorStatement[], locals: ReadonlySet<string>): void => {
+  const statements = (items: ValidatorStatement[], locals: ReadonlyMap<string, StaticType>): void => {
     for (const statement of items) {
       switch (statement.kind) {
         case "assert": requireType(expression(statement.condition, locals), ["boolean"], "assert expects a boolean", statement.condition); if (statement.message) requireType(expression(statement.message, locals), ["string"], "Validator message must be text", statement.message); break;
         case "fail": if (statement.message) requireType(expression(statement.message, locals), ["string"], "Validator message must be text", statement.message); break;
         case "pass": break;
         case "if": requireType(expression(statement.condition, locals), ["boolean"], "if expects a boolean", statement.condition); statements(statement.thenBody, locals); if (statement.elseBody) statements(statement.elseBody, locals); break;
-        case "for-of": requireType(expression(statement.source, locals), ["array", "structure"], "for-of expects a structure or array", statement.source); statements(statement.body, new Set([...locals, statement.itemName])); break;
+        case "for-of": {
+          const sourceType = expression(statement.source, locals);
+          requireType(sourceType, ["array", "structure-array", "structure"], "for-of expects a structure or array", statement.source);
+          const nested = new Map(locals);
+          nested.set(statement.itemName, sourceType === "structure-array" ? "structure" : "unknown");
+          statements(statement.body, nested);
+          break;
+        }
       }
     }
   };
-  program.hooks.forEach((hook) => statements(hook.statements, new Set()));
+  program.hooks.forEach((hook) => statements(hook.statements, new Map()));
 };

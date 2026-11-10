@@ -107,12 +107,11 @@ const consume = (state: EvaluationState): void => {
 
 const resolveIdentifier = (name: string, state: EvaluationState): RuntimeValue => {
   for (let index = state.scopes.length - 1; index >= 0; index -= 1) {
-    const value = state.scopes[index]![name];
-    if (value !== undefined) return value;
+    const scope = state.scopes[index]!;
+    if (Object.prototype.hasOwnProperty.call(scope, name)) return scope[name]!;
   }
-  const global = state.globals[name];
-  if (global === undefined) throw new LevelScriptRuntimeError(`Unknown validator identifier "${name}".`);
-  return global;
+  if (!Object.prototype.hasOwnProperty.call(state.globals, name)) throw new LevelScriptRuntimeError(`Unknown validator identifier "${name}".`);
+  return state.globals[name]!;
 };
 
 const evaluateBuiltin = (name: string, args: RuntimeValue[]): RuntimeValue => {
@@ -137,7 +136,7 @@ const evaluateExpression = (expression: ValidatorExpression, state: EvaluationSt
     case "identifier": return resolveIdentifier(expression.name, state);
     case "member": {
       const object = evaluateExpression(expression.object, state);
-      if (!isRuntimeObject(object) || !(expression.property in object)) {
+      if (!isRuntimeObject(object) || !Object.prototype.hasOwnProperty.call(object, expression.property)) {
         throw new LevelScriptRuntimeError(`Unknown validator property "${expression.property}".`);
       }
       return object[expression.property]!;

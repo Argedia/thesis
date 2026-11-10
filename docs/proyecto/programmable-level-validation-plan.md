@@ -98,7 +98,8 @@ visual.
       `sizeBound`, `valueRange`, `descendingStack`.
 - [~] T2. Comprobar semántica contra estructuras del nivel: existencia, tipo de
       pila y rangos válidos; devolver línea/columna. Se comprueban nombres,
-      aridad y tipos estáticos básicos; falta análisis completo de tipos.
+      aridad, tipos estáticos básicos y variables sobre estructuras; los datos
+      dinámicos se siguen comprobando durante la ejecución.
 - [x] T3. Convertir AST `rules` a `constraints.rules` al guardar, exportar y
       probar un borrador; rechazar divergencias al importar y al cargar.
 - [x] T4. Sincronizar reglas y controles en ambas direcciones cuando el código
@@ -109,9 +110,9 @@ visual.
       opcional de validación; importar/exportar programa inicial y metadatos,
       editar código completo y abrir importaciones como borradores visuales.
       Las estructuras presentes sólo en la meta se preservan en el código.
-- [~] T7. Verificar autoría, importación y juego: pruebas web headless cubren
-      sincronización y un nivel importado con programa inicial y validador.
-      Faltan cobertura de Electron, reglas code-only y mensajes localizados.
+- [x] T7. Verificar autoría, importación y juego: pruebas web headless cubren
+      sincronización, programa inicial, validador code-only y mensaje en español;
+      una prueba Electron aislada comprueba la importación y edición de reglas.
 
 - [x] 1. Definir arquitectura, límites de seguridad y contratos de ejecución.
 - [x] 2. Añadir tipos serializables y esquema de `validatorProgram` sin cambiar

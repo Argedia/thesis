@@ -7,6 +7,9 @@ const isDev = Boolean(process.env.VITE_DEV_SERVER_URL);
 const isDebug = process.env.ELECTRON_DEBUG === "1";
 const appIconPath = path.join(__dirname, "..", "build", "icon.ico");
 
+// Keep automated desktop checks isolated from the user's saved levels.
+if (process.env.THESIS_E2E_USER_DATA) app.setPath("userData", process.env.THESIS_E2E_USER_DATA);
+
 protocol.registerSchemesAsPrivileged([
 	{
 		scheme: "app",
@@ -71,6 +74,7 @@ function registerAppProtocol() {
 
 function createWindow() {
 	const win = new BrowserWindow({
+		show: process.env.THESIS_E2E_HIDDEN !== "1",
 		width: 1440,
 		height: 960,
 		minWidth: 1100,
