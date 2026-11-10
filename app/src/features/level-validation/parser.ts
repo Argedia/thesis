@@ -4,7 +4,8 @@ import {
   type ValidatorExpression,
   type ValidatorHook,
   type ValidatorProgramAst,
-  type ValidatorStatement
+  type ValidatorStatement,
+  type ValidatorRule
 } from "./types";
 
 type TokenKind = "identifier" | "number" | "string" | "symbol" | "eof";
@@ -16,7 +17,7 @@ interface Token {
 }
 
 const TWO_CHARACTER_SYMBOLS = new Set(["==", "!=", ">=", "<=", "&&", "||"]);
-const ONE_CHARACTER_SYMBOLS = new Set(["{", "}", "(", ")", "[", "]", ".", ",", ";", "!", ">", "<"]);
+const ONE_CHARACTER_SYMBOLS = new Set(["{", "}", "(", ")", "[", "]", ".", ",", ";", ":", "!", ">", "<"]);
 
 const tokenize = (source: string): Token[] => {
   const tokens: Token[] = [];
@@ -54,8 +55,9 @@ const tokenize = (source: string): Token[] => {
       tokens.push({ kind: "identifier", value, location: start });
       continue;
     }
-    if (/\d/.test(current)) {
+    if (/\d/.test(current) || (current === "-" && /\d/.test(source[index + 1] ?? ""))) {
       let value = "";
+      if (current === "-") value += advance();
       while (index < source.length && /[\d.]/.test(source[index]!)) value += advance();
       if (!Number.isFinite(Number(value))) throw new LevelScriptSyntaxError("Invalid number", start);
       tokens.push({ kind: "number", value, location: start });
@@ -69,7 +71,16 @@ const tokenize = (source: string): Token[] => {
         if (part === "\\") {
           const escaped = advance();
           if (!escaped) throw new LevelScriptSyntaxError("Unterminated string", start);
-          value += escaped === "n" ? "\n" : escaped;
+          if (escaped === "u") {
+            const hex = source.slice(index, index + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new LevelScriptSyntaxError("Invalid Unicode escape", start);
+            for (let digit = 0; digit < 4; digit += 1) advance();
+            value += String.fromCharCode(parseInt(hex, 16));
+          } else {
+            const escapes: Record<string, string> = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", "\\": "\\", '"': '"', "'": "'", "/": "/" };
+            if (!(escaped in escapes)) throw new LevelScriptSyntaxError("Invalid string escape", start);
+            value += escapes[escaped];
+          }
         } else {
           value += part;
         }
@@ -106,15 +117,50 @@ class Parser {
     this.expectWord("validator");
     const name = this.expect("identifier");
     this.expectSymbol("{");
+    const rules: ValidatorRule[] = [];
     const hooks: ValidatorHook[] = [];
     while (!this.matchesSymbol("}")) {
       if (this.current().kind === "eof") this.fail("Expected validator hook");
-      hooks.push(this.parseHook());
+      if (this.matchesWord("rules")) rules.push(...this.parseRules());
+      else hooks.push(this.parseHook());
     }
     this.expectSymbol("}");
     this.expect("eof");
-    if (hooks.length === 0) this.fail("Validator needs at least one hook", name.location);
-    return { kind: "validator-program", name: name.value, hooks };
+    if (hooks.length === 0 && rules.length === 0) this.fail("Validator needs at least one rule or hook", name.location);
+    return { kind: "validator-program", name: name.value, rules, hooks };
+  }
+
+  private parseRules(): ValidatorRule[] {
+    this.expectWord("rules"); this.expectSymbol("{");
+    const rules: ValidatorRule[] = [];
+    while (!this.matchesSymbol("}")) {
+      const token = this.expect("identifier"); this.expectSymbol("(");
+      const structureId = this.current();
+      if (structureId.kind !== "identifier" && structureId.kind !== "string") this.fail("Expected structure identifier or string", structureId.location);
+      this.advance();
+      if (!structureId.value) this.fail("Structure ID cannot be empty", structureId.location);
+      const options = new Map<string, number | boolean>();
+      const allowed = token.value === "sizeBound" ? ["min", "max"] : token.value === "valueRange" ? ["min", "max", "numericOnly"] : [];
+      while (this.matchesSymbol(",")) {
+        this.expectSymbol(",");
+        const key = this.expect("identifier");
+        if (!allowed.includes(key.value)) this.fail(`Unknown option "${key.value}" for ${token.value}`, key.location);
+        if (options.has(key.value)) this.fail(`Duplicate option "${key.value}"`, key.location);
+        this.expectSymbol(":");
+        const value = this.current();
+        if (key.value === "numericOnly" && value.kind === "identifier" && (value.value === "true" || value.value === "false")) options.set(key.value, value.value === "true");
+        else if (key.value !== "numericOnly" && value.kind === "number") options.set(key.value, Number(value.value));
+        else this.fail(`Invalid value for "${key.value}"`, value.location);
+        this.advance();
+      }
+      this.expectSymbol(")"); this.expectSymbol(";");
+      const min = typeof options.get("min") === "number" ? options.get("min") as number : null; const max = typeof options.get("max") === "number" ? options.get("max") as number : null;
+      if (token.value === "sizeBound") rules.push({ kind: "size-bound", structureId: structureId.value, min, max, location: token.location });
+      else if (token.value === "valueRange") rules.push({ kind: "value-range", structureId: structureId.value, numericOnly: options.get("numericOnly") === true, min, max, location: token.location });
+      else if (token.value === "descendingStack") rules.push({ kind: "descending-stack", structureId: structureId.value, location: token.location });
+      else this.fail(`Unsupported rule "${token.value}"`, token.location);
+    }
+    this.expectSymbol("}"); return rules;
   }
 
   private parseHook(): ValidatorHook {

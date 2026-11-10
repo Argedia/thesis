@@ -48,7 +48,7 @@ import {
   type BlockLimitKey
 } from "../play-editor/block-limits";
 import { countEditorBlocks } from "../play-editor/block-count";
-import { parseLevelScript } from "../features/level-validation";
+import { formatLevelScriptWithRules, parseLevelScript, validateLevelScriptRules } from "../features/level-validation";
 import type {
   LevelEditorDraftSnapshot,
   StructureDraft
@@ -209,7 +209,16 @@ const buildLevelDefinition = (options: {
     }
     return rules;
   });
-  const rules = [...sizeRules, ...localRules];
+  const visualRules = [...sizeRules, ...localRules];
+  let rules = visualRules;
+  if (options.validatorSource.trim()) {
+    try {
+      const program = parseLevelScript(options.validatorSource);
+      if (program.rules.length > 0) rules = validateLevelScriptRules(program, initialState);
+    } catch {
+      // Editor diagnostics handle invalid source. Keep visual draft preview usable.
+    }
+  }
 
   return {
     schemaVersion: LEVEL_FORMAT_VERSION,
@@ -322,6 +331,7 @@ export function EditorShell(_props: EditorShellProps) {
   const [valueDomainMaxRaw, setValueDomainMaxRaw] = useState("");
   const [lockStarterBlocks, setLockStarterBlocks] = useState(false);
   const [validatorSource, setValidatorSource] = useState("");
+  const validatorSourceRef = useRef<HTMLTextAreaElement | null>(null);
   const [statusMessage, setStatusMessage] = useState(t("editorShell.readyStatus"));
   const [isSaving, setIsSaving] = useState(false);
   const [isGoalPreview, setIsGoalPreview] = useState(false);
@@ -473,7 +483,7 @@ export function EditorShell(_props: EditorShellProps) {
     ? selectedStructureDraft.overrideNoLargerOnSmaller || selectedStructureDraft.overrideValueDomain
     : false;
 
-  const createLevelFromCurrentDraft = (id: string, title: string): LevelDefinition =>
+  const createLevelFromCurrentDraft = (id: string, title: string, source = validatorSource): LevelDefinition =>
     buildLevelDefinition({
       id,
       title,
@@ -493,7 +503,7 @@ export function EditorShell(_props: EditorShellProps) {
       valueDomainMinRaw,
       valueDomainMaxRaw,
       lockStarterBlocks,
-      validatorSource,
+      validatorSource: source,
       document
     });
 
@@ -716,12 +726,56 @@ export function EditorShell(_props: EditorShellProps) {
   const validatorDiagnostic = useMemo(() => {
     if (!validatorSource.trim()) return null;
     try {
-      parseLevelScript(validatorSource);
+      validateLevelScriptRules(parseLevelScript(validatorSource), buildSnapshots(structureDrafts, "initial"));
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : t("editorShell.validatorSyntaxError");
     }
-  }, [validatorSource, t]);
+  }, [validatorSource, structureDrafts, t]);
+  const parsedValidatorRules = useMemo(() => {
+    if (validatorDiagnostic || !validatorSource.trim()) return [];
+    return parseLevelScript(validatorSource).rules;
+  }, [validatorDiagnostic, validatorSource]);
+  const selectValidatorRuleSource = (line: number) => {
+    const textarea = validatorSourceRef.current;
+    if (!textarea) return;
+    const lines = validatorSource.split("\n");
+    const start = lines.slice(0, Math.max(0, line - 1)).reduce((length, item) => length + item.length + 1, 0);
+    textarea.focus();
+    textarea.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+    textarea.scrollTop = Math.max(0, (line - 2) * 20);
+  };
+  const syncVisualRulesToSource = () => {
+    const program = validatorSource.trim()
+      ? parseLevelScript(validatorSource)
+      : { kind: "validator-program" as const, name: "Level", rules: [], hooks: [] };
+    const visualRules = createLevelFromCurrentDraft(draftLevel.id, draftLevel.title, "").constraints.rules ?? [];
+    setValidatorSource(visualRules.length || program.hooks.length ? formatLevelScriptWithRules(program, visualRules) : "");
+  };
+  const syncSourceRulesToVisual = () => {
+    const rules = validateLevelScriptRules(parseLevelScript(validatorSource), buildSnapshots(structureDrafts, "initial"));
+    setNoLargerOnSmallerEnabled(false);
+    setValueDomainNumericOnly(false);
+    setValueDomainMinRaw("");
+    setValueDomainMaxRaw("");
+    setStructureDrafts((drafts) => drafts.map((draft) => {
+      const id = draft.id.trim();
+      const size = rules.find((rule) => rule.kind === "size-bound" && rule.structureId === id);
+      const domain = rules.find((rule) => rule.kind === "value-range" && rule.structureId === id);
+      return {
+        ...draft,
+        minSize: size?.kind === "size-bound" && size.min !== undefined ? String(size.min) : "",
+        maxSize: size?.kind === "size-bound" && size.max !== undefined ? String(size.max) : "",
+        overrideNoLargerOnSmaller: true,
+        noLargerOnSmallerEnabled: rules.some((rule) => rule.kind === "descending-stack" && rule.structureId === id),
+        overrideValueDomain: true,
+        valueDomainNumericOnly: domain?.kind === "value-range" && domain.numericOnly === true,
+        valueDomainMinRaw: domain?.kind === "value-range" && domain.min !== undefined ? String(domain.min) : "",
+        valueDomainMaxRaw: domain?.kind === "value-range" && domain.max !== undefined ? String(domain.max) : ""
+      };
+    }));
+    setStatusMessage(t("editorShell.sourceRulesApplied"));
+  };
   const hasInvalidStructureSizeBounds = structureDrafts.some((draft) => {
     const minRaw = draft.minSize ?? "";
     const maxRaw = draft.maxSize ?? "";
@@ -1372,12 +1426,37 @@ export function EditorShell(_props: EditorShellProps) {
                       <label>
                         {t("editorShell.validatorSource")}
                         <textarea
+                          ref={validatorSourceRef}
                           value={validatorSource}
                           onChange={(event) => setValidatorSource(event.target.value)}
                           placeholder={t("editorShell.validatorPlaceholder")}
                           spellCheck={false}
                         />
                       </label>
+                      <p>{t("editorShell.syncVisualRulesHint")}</p>
+                      <button type="button" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
+                        {t("editorShell.syncVisualRules")}
+                      </button>
+                      {parsedValidatorRules.length > 0 ? (
+                        <button type="button" onClick={syncSourceRulesToVisual}>
+                          {t("editorShell.applySourceRules")}
+                        </button>
+                      ) : null}
+                      {parsedValidatorRules.length > 0 ? (
+                        <div className="validator-rule-cards" aria-label={t("editorShell.visualRules")}>
+                          {parsedValidatorRules.map((rule) => (
+                            <button
+                              key={`${rule.kind}-${rule.structureId}-${rule.location.line}`}
+                              type="button"
+                              className="validator-rule-card"
+                              onClick={() => selectValidatorRuleSource(rule.location.line)}
+                            >
+                              <span>{rule.structureId}</span>
+                              <strong>{t(`editorShell.rule${rule.kind === "size-bound" ? "SizeBound" : rule.kind === "value-range" ? "ValueRange" : "DescendingStack"}`)}</strong>
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                       {validatorDiagnostic ? (
                         <p role="alert">{validatorDiagnostic}</p>
                       ) : (

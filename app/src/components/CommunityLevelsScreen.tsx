@@ -21,6 +21,8 @@ export function CommunityLevelsScreen() {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isInitialOpen, setIsInitialOpen] = useState(false);
+  const [levelText, setLevelText] = useState("");
+  const [isImportingText, setIsImportingText] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const [isConstraintsOpen, setIsConstraintsOpen] = useState(false);
   const [isSourceOpen, setIsSourceOpen] = useState(true);
@@ -45,6 +47,7 @@ export function CommunityLevelsScreen() {
     setSortMode,
     setSourceFilter,
     importLevelFile,
+    importLevelText,
     toggleDifficultyFilter,
     toggleStructureFilter
   } = useCommunityLevelsCatalog();
@@ -169,6 +172,18 @@ export function CommunityLevelsScreen() {
             hidden
           />
         </section>
+
+        <details className="catalog-text-import">
+          <summary>{t("preview.pasteLevel")}</summary>
+          <label>
+            {t("preview.pasteLevelHint")}
+            <textarea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
+          </label>
+          <button type="button" disabled={!levelText.trim() || isImportingText} onClick={() => {
+            setIsImportingText(true);
+            void importLevelText(levelText).then((imported) => { if (imported) setLevelText(""); }).finally(() => setIsImportingText(false));
+          }}>{t("preview.importLevel")}</button>
+        </details>
 
         {errorMessage ? <p className="error-banner">{errorMessage}</p> : null}
 

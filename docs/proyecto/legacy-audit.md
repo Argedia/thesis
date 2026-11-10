@@ -17,7 +17,7 @@ Se revisaron código de aplicación, workspaces, fixtures, estilos, documentaci�
 | `forbiddenBlocks` y conversión desde `blockLimits` | A, contrato duplicado | Todos los niveles actuales ya usan `blockLimits` | Eliminado de tipos, parser, UI, editor, contrato y fixtures. |
 | Mapa `LEGACY_KIND_TO_LIMIT_KEYS` | C, nombre anticuado ligado al contrato anterior | Resolución activa de claves editoriales | Contrato anterior retirado; resolución actual queda basada en `BLOCK_LIMIT_KEYS`. |
 | Alias de dificultad `easy`, `medium`, `hard` al importar | B, normalización activa de entrada | Importador de niveles externos | Conservado como interfaz de importación; renombrado sin término histórico. |
-| `noLargerOnSmaller.structureIds` al importar | B, normalización activa de entrada | Importador convierte alcance por estructura | Conservado; expresa alcance, no una segunda versión persistida. |
+| Restricciones visuales anteriores al importar | B, formato retirado | Importador rechaza el archivo | Reemplazadas por `constraints.rules`; no existe conversión de compatibilidad. |
 | Migración automática de dos ejemplos antiguos del editor | A, compatibilidad eliminable | Solo almacenamiento local pre-release | Eliminada; clave de borradores cambia de v1 a v2 para comenzar limpia. |
 | `.ide-output-line.primary` y `.muted` | D, CSS sin consumidor | Ninguna clase producida por TS/TSX | Eliminadas; siguen las clases `console-*` activas. |
 | `VITE_SUPABASE_ANON_KEY` | A, fallback de configuración | Solo fallback; despliegue y ejemplo usan publishable key | Eliminado. Frontend acepta únicamente `VITE_SUPABASE_PUBLISHABLE_KEY`. |

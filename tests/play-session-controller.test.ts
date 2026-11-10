@@ -105,6 +105,19 @@ describe("play session controller", () => {
     expect(controller.getState().runState).toBe("idle");
   });
 
+  it("refuses to run when imported LevelScript rules differ from the enforced rules", async () => {
+    const inconsistent = parseImportedLevelDefinition({
+      ...level,
+      validatorProgram: { language: "levelscript", languageVersion: 1, source: "validator Rules { rules { sizeBound(S, max: 0); } }" }
+    });
+    const { controller } = createController(inconsistent);
+    await controller.loadLevel(inconsistent.id);
+    controller.setDocument(solution);
+    await controller.step();
+    expect(controller.getState().structures[0]?.values).toEqual([]);
+    expect(controller.getState().status).toContain("invalid validation rule");
+  });
+
   it("blocks removals below a structure minimum without changing the board", async () => {
     const boundedLevel = parseImportedLevelDefinition({
       ...level,

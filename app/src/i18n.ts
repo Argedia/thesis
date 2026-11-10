@@ -224,6 +224,8 @@ const resources = {
 				findFunToPlay: "Find something fun to play.",
 				searchLevels: "Search levels...",
 				importLevel: "Import Level",
+				pasteLevel: "Paste level text",
+				pasteLevelHint: "Paste a complete level in JSON format, including any starter program and LevelScript validator.",
 				sortNewest: "Newest",
 				sortDifficulty: "Difficulty",
 				sortTitle: "Title",
@@ -496,7 +498,15 @@ const resources = {
 				validatorPlaceholder: "validator MyRule {\n  afterStep {\n    assert(true);\n  }\n}",
 				validatorReady: "Validator syntax is valid. Players only see rule feedback.",
 				validatorSyntaxError: "Invalid validator syntax.",
-				validatorMustBeValid: "Fix the validator syntax before testing, exporting, or publishing."
+				validatorMustBeValid: "Fix the validator syntax before testing, exporting, or publishing.",
+				syncVisualRules: "Sync visual rules to code",
+				applySourceRules: "Apply code rules to visual settings",
+				sourceRulesApplied: "Code rules applied to visual settings.",
+				syncVisualRulesHint: "Code rules take priority. Sync replaces them with the visual settings and reformats the validator; comments are removed.",
+				visualRules: "Visual rules",
+				ruleSizeBound: "Size bound",
+				ruleValueRange: "Value range",
+				ruleDescendingStack: "Descending stack"
 			},
 			structures: {
 				stack: "Stack",
@@ -866,6 +876,8 @@ const resources = {
 				findFunToPlay: "Encuentra algo divertido para jugar.",
 				searchLevels: "Buscar niveles...",
 				importLevel: "Importar nivel",
+				pasteLevel: "Pegar texto del nivel",
+				pasteLevelHint: "Pega un nivel completo en formato JSON, incluido el programa inicial y el validador LevelScript si existen.",
 				sortNewest: "Más recientes",
 				sortDifficulty: "Dificultad",
 				sortTitle: "Título",
@@ -1138,7 +1150,15 @@ const resources = {
 				validatorPlaceholder: "validator MiRegla {\n  afterStep {\n    assert(true);\n  }\n}",
 				validatorReady: "La sintaxis del validador es válida. El jugador solo verá feedback de reglas.",
 				validatorSyntaxError: "La sintaxis del validador no es válida.",
-				validatorMustBeValid: "Corrige la sintaxis del validador antes de probar, exportar o publicar."
+				validatorMustBeValid: "Corrige la sintaxis del validador antes de probar, exportar o publicar.",
+				syncVisualRules: "Sincronizar reglas visuales al código",
+				applySourceRules: "Aplicar reglas del código a los ajustes visuales",
+				sourceRulesApplied: "Reglas del código aplicadas a los ajustes visuales.",
+				syncVisualRulesHint: "Las reglas del código tienen prioridad. Sincronizar las reemplaza con los ajustes visuales y reformatea el validador; se eliminan los comentarios.",
+				visualRules: "Reglas visuales",
+				ruleSizeBound: "Límite de tamaño",
+				ruleValueRange: "Rango de valores",
+				ruleDescendingStack: "Pila descendente"
 			},
 			structures: {
 				stack: "Pila",

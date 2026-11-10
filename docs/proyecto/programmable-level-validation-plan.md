@@ -78,21 +78,39 @@ La semántica no debe quedar escondida en texto si ya existe una representación
 clara en el tablero. Las reglas declarativas se mantienen fuera de
 `validatorProgram` y el jugador ve su efecto, nunca el código del autor.
 
-La primera proyección es `constraints.structureSizeBounds`. Cada estructura
-puede declarar `min` y/o `max`; el runtime impide inserciones por encima del
-máximo y extracciones que dejen menos del mínimo. El tablero muestra un medidor
-vivo con el tamaño actual y ambos límites, también durante la vista previa de
-meta. El límite superior se serializa como `max`; el antiguo campo de capacidad
-no forma parte del contrato pre-release.
+La primera proyección es `constraints.rules` con `kind: "size-bound"`. Cada
+estructura puede declarar `min` y/o `max`; el runtime impide inserciones por
+encima del máximo y extracciones que dejen menos del mínimo. El tablero muestra
+un medidor vivo con el tamaño actual y ambos límites, también durante la vista
+previa de meta.
 
-También se proyectan sólo cuando están activos: dominio numérico como una guía
-de rango y `noLargerOnSmaller` de pilas como marcador de orden descendente. No
-se reserva espacio ni se muestran propiedades sin regla asociada. Siguiente:
-reglas de pertenencia como resaltado de nodos. Una regla sin representación
-honesta seguirá siendo una tarjeta de código avanzada, no una frase que
-pretenda ser visual.
+También se proyectan sólo cuando están activos: `value-range` como guía de
+rango y `descending-stack` como marcador de orden descendente. No se reserva
+espacio ni se muestran propiedades sin regla asociada. Siguiente: reglas de
+pertenencia como resaltado de nodos. Una regla sin representación honesta
+seguirá siendo una tarjeta de código avanzada, no una frase que pretenda ser
+visual.
 
 ## Plan de ejecución
+
+### Reflejo texto ↔ visual
+
+- [x] T1. Añadir bloque `rules` a LevelScript, AST y formatter. Reglas:
+      `sizeBound`, `valueRange`, `descendingStack`.
+- [~] T2. Comprobar semántica contra estructuras del nivel: existencia, tipo de
+      pila y rangos válidos; devolver línea/columna. Falta análisis estático de
+      expresiones y funciones de los hooks.
+- [x] T3. Convertir AST `rules` a `constraints.rules` al guardar, exportar y
+      probar un borrador; rechazar divergencias al importar y al cargar.
+- [~] T4. Sincronizar controles visuales y fuente. Acciones explícitas en ambas
+      direcciones; falta edición bidireccional inmediata con una fuente de verdad.
+- [~] T5. Tarjetas de autor enfocan su línea fuente. Falta selección inversa y
+      edición de tarjetas con pruebas de interfaz.
+- [ ] T6. Definir y admitir archivos de nivel completos en LevelScript,
+      incluyendo estructuras, estados, metadatos, presupuestos y programa
+      inicial; importar y exportar sin pérdida de información.
+- [ ] T7. Verificar autoría, vista previa, importación y juego de extremo a
+      extremo, también con reglas sin proyección visual y mensajes localizados.
 
 - [x] 1. Definir arquitectura, límites de seguridad y contratos de ejecución.
 - [x] 2. Añadir tipos serializables y esquema de `validatorProgram` sin cambiar

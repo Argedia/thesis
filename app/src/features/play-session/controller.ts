@@ -42,7 +42,7 @@ import {
 import { getRunLineDelayMs } from "../settings/execution-speed";
 import {
   executeValidatorHook,
-  parseLevelScript,
+  parseLevelValidator,
   type ValidatorProgramAst
 } from "../level-validation";
 
@@ -152,7 +152,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
     this.validatorConfigurationError = null;
     if (loadedLevel.validatorProgram) {
       try {
-        this.validatorProgram = parseLevelScript(loadedLevel.validatorProgram.source);
+        this.validatorProgram = parseLevelValidator(loadedLevel);
       } catch {
         this.validatorConfigurationError = t("playSession.validatorUnavailable");
       }

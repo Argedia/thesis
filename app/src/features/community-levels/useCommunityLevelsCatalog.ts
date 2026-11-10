@@ -4,7 +4,7 @@ import type {
   LevelSource,
   StructureTag
 } from "@thesis/game-system";
-import { parseImportedLevelDefinition } from "@thesis/storage";
+import { parseCommunityLevelText } from "./import-level";
 import {
   catalogLevelRepository,
   localLevelRepository,
@@ -36,6 +36,7 @@ export interface CommunityLevelsCatalogState {
   setSortMode: (value: SortMode) => void;
   setSourceFilter: (value: LevelSource | "all") => void;
   importLevelFile: (file: File) => Promise<void>;
+  importLevelText: (text: string) => Promise<boolean>;
   toggleDifficultyFilter: (difficulty: DifficultyRangeId) => void;
   toggleStructureFilter: (tag: StructureTag) => void;
 }
@@ -110,21 +111,30 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
     setDifficultyFilters((current) => toggleFilterValue(current, difficulty));
   }, []);
 
-  const importLevelFile = useCallback(async (file: File) => {
+  const importLevelText = useCallback(async (raw: string): Promise<boolean> => {
     try {
-      const raw = await file.text();
-      const normalizedLevel = parseImportedLevelDefinition(JSON.parse(raw) as unknown);
+      const normalizedLevel = parseCommunityLevelText(raw);
       await localLevelRepository.importLevel(normalizedLevel);
       setErrorMessage("");
       await loadData();
       setSourceFilter("my-levels");
       setSelectedLevel(normalizedLevel);
+      return true;
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "The level could not be imported."
       );
+      return false;
     }
   }, [loadData]);
+
+  const importLevelFile = useCallback(async (file: File) => {
+    try {
+      await importLevelText(await file.text());
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "The level could not be imported.");
+    }
+  }, [importLevelText]);
 
   return {
     completedLevelIds,
@@ -144,6 +154,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
     setSortMode,
     setSourceFilter,
     importLevelFile,
+    importLevelText,
     toggleDifficultyFilter,
     toggleStructureFilter
   };

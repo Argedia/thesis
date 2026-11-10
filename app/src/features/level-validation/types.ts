@@ -6,8 +6,14 @@ export interface SourceLocation {
 export interface ValidatorProgramAst {
   kind: "validator-program";
   name: string;
+  rules: ValidatorRule[];
   hooks: ValidatorHook[];
 }
+
+export type ValidatorRule =
+  | { kind: "size-bound"; structureId: string; min: number | null; max: number | null; location: SourceLocation }
+  | { kind: "value-range"; structureId: string; numericOnly: boolean; min: number | null; max: number | null; location: SourceLocation }
+  | { kind: "descending-stack"; structureId: string; location: SourceLocation };
 
 export interface ValidatorHook {
   kind: "hook";
