@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "react-aria-components";
 import { Map, Globe, PenLine, Settings, Layers, Code2, BookOpen, Info } from "lucide-react";
 import { APP_ROUTES } from "../types/routes";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import { MenuActionLink } from "./ui/MenuActionLink";
 import { AppDialog, AppModal } from "./ui/AppOverlay";
+import { Button } from "./ui/Button";
+import { IconButton } from "./ui/IconButton";
 
 export function MainMenuScreen() {
   const { t } = useTranslation();
@@ -51,9 +52,7 @@ export function MainMenuScreen() {
         </section>
       </main>
 
-      <Button className="app-info-fab" aria-label={t("menu.info")} onPress={() => setIsInfoOpen(true)}>
-        <Info size={22} />
-      </Button>
+      <IconButton className="app-info-fab" icon={<Info size={22} />} label={t("menu.info")} onClick={() => setIsInfoOpen(true)} />
 
       <AppModal isOpen={isInfoOpen} onOpenChange={setIsInfoOpen}>
         <AppDialog title={t("menu.aboutTitle")}>
@@ -66,7 +65,7 @@ export function MainMenuScreen() {
             <li>{t("menu.aboutPoints.execution")}</li>
           </ul>
           <div className="app-dialog-actions">
-            <Button className="app-dialog-button" onPress={() => setIsInfoOpen(false)}>
+            <Button variant="primary" onClick={() => setIsInfoOpen(false)}>
               {t("common.ok")}
             </Button>
           </div>

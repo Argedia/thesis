@@ -7,6 +7,8 @@ import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
 import { useDialogManager } from "../features/play-ui/useDialogManager";
 import { AppDialogs } from "../features/play-ui/AppDialogs";
 import { ScreenHeader } from "./ui/ScreenHeader";
+import { Button } from "./ui/Button";
+import { IconButton } from "./ui/IconButton";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   createEditorDraftRecord,
@@ -72,16 +74,14 @@ export function EditorDraftsScreen() {
           tutorialAnchorId="editor-drafts-topbar"
           actions={
             <div className="editor-drafts-topbar-actions" {...tutorialAnchorProps("editor-drafts-actions")}>
-              <button
-                type="button"
-                className="menu-link editor-drafts-create-button"
+              <Button
+                variant="primary"
+                className="editor-drafts-create-button"
                 onClick={() => void handleCreate()}
-                aria-label={t("drafts.newLevel")}
-                title={t("drafts.newLevel")}
               >
                 <Plus size={20} aria-hidden="true" />
                 <span>{t("drafts.newLevel")}</span>
-              </button>
+              </Button>
             </div>
           }
         />
@@ -106,25 +106,21 @@ export function EditorDraftsScreen() {
                     <span className={`mini-tag ${draft.publishedAt ? "is-published" : "is-draft"}`}>
                       {draft.publishedAt ? t("drafts.publishedBadge") : t("drafts.draftBadge")}
                     </span>
-                    <button
-                      type="button"
+                    <IconButton
                       className="icon-only-button icon-only-button-danger editor-draft-delete-button"
                       onClick={() => handleDelete(draft.id)}
-                      aria-label={t("drafts.deleteLevel", { name: draft.name })}
-                      title={t("drafts.deleteAction")}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
+                      label={t("drafts.deleteLevel", { name: draft.name })}
+                      icon={<Trash2 size={16} aria-hidden="true" />}
+                    />
                   </div>
                 </div>
                 <div className="editor-draft-card-actions">
-                  <button
-                    type="button"
-                    className="menu-link"
+                  <Button
+                    variant="secondary"
                     onClick={() => navigate(buildEditorDraftRoute(draft.id), { state: { returnTo: APP_ROUTES.editor } })}
                   >
                     {t("drafts.openEditor")}
-                  </button>
+                  </Button>
                 </div>
               </article>
             ))
