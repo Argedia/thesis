@@ -12,6 +12,7 @@ import { Screen } from "@thesis/ui-editor";
 import { APP_ROUTES } from "../types/routes";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
+import { Button } from "./ui/Button";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import { getCampaignScreenCopy } from "../features/campaign/campaign-content";
 import { useTutorial } from "../features/tutorial/TutorialProvider";
@@ -888,13 +889,13 @@ export function CampaignScreen() {
                         <p>{campaignCopy.worldCompleteNextLabel}: {worldCelebration.nextWorldName}</p>
                       ) : null}
                     </div>
-                    <button
-                      type="button"
-                      className="menu-link campaign-world-celebration-button"
+                    <Button
+                      variant="primary"
+                      className="campaign-world-celebration-button"
                       onClick={() => void handleWorldCelebrationContinue()}
                     >
                       {campaignCopy.worldCompleteContinue}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
