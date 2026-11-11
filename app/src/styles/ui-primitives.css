@@ -74,6 +74,22 @@
 	box-shadow: var(--shadow-sm);
 }
 
+.ui-input {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.6rem 0.8rem;
+	border: 2px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	color: var(--color-text);
+	font: inherit;
+}
+
+.ui-input:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
 .ui-stack {
 	display: grid;
 	gap: var(--stack-gap, var(--space-4));

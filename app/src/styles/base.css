@@ -136,7 +136,7 @@ button:disabled {
 .app-modal-overlay {
 	position: fixed;
 	inset: 0;
-	z-index: 70;
+	z-index: var(--z-overlay);
 	display: grid;
 	place-items: center;
 	padding: 1.5rem;
@@ -156,11 +156,11 @@ button:disabled {
 	display: grid;
 	gap: 0.9rem;
 	padding: 1rem;
-	border: 1px solid #cfe0f0;
-	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.98);
-	box-shadow: 0 22px 44px rgba(53, 80, 112, 0.16);
-	color: #355070;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--color-surface) 98%, transparent);
+	box-shadow: var(--shadow-md);
+	color: var(--color-text);
 }
 
 .app-dialog--compact {
@@ -194,7 +194,7 @@ button:disabled {
 .app-dialog-message {
 	margin: 0;
 	line-height: 1.5;
-	color: #55748b;
+	color: var(--color-text-muted);
 	font-weight: 700;
 }
 
@@ -228,13 +228,13 @@ button:disabled {
 }
 
 .app-dialog-button.secondary {
-	background: #f2f7fc;
-	color: #5f7690;
+	background: var(--color-surface-muted);
+	color: var(--color-text-muted);
 }
 
 .app-dialog-error {
 	margin: 0;
-	color: #a24f4f;
+	color: var(--color-danger);
 	font-size: 0.88rem;
 	font-weight: 800;
 }
@@ -243,8 +243,8 @@ button:disabled {
 	padding: 0.35rem 0.55rem;
 	border: 1px solid #c9d6e3;
 	border-radius: 8px;
-	background: rgba(255, 255, 255, 0.98);
-	color: #355070;
+	background: color-mix(in srgb, var(--color-surface) 98%, transparent);
+	color: var(--color-text);
 	font-size: 0.75rem;
 	font-weight: 800;
 	box-shadow: 0 8px 20px rgba(53, 80, 112, 0.14);

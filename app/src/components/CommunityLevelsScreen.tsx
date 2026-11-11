@@ -10,6 +10,7 @@ import { createEditorDraftFromLevel, saveEditorDraftRecord } from "../features/l
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { AppDialog, AppModal } from "./ui/AppOverlay";
+import { TextInput } from "./ui/TextInput";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   difficultyOptions,
@@ -201,7 +202,7 @@ export function CommunityLevelsScreen() {
 
         <AppModal isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} className="community-search-modal">
           <AppDialog title={t("preview.searchLevels")} className="community-search-dialog">
-            <input
+            <TextInput
               autoFocus
               className="search-input"
               type="search"

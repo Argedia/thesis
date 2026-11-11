@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { tutorialAnchorProps } from "../../features/tutorial/anchors";
+import { IconButton } from "./IconButton";
 
 interface ScreenHeaderProps {
   backLabel: string;
@@ -41,9 +42,7 @@ export function ScreenHeader({
 
   return (
     <header className={rootClassName} {...(tutorialAnchorId ? tutorialAnchorProps(tutorialAnchorId) : {})}>
-      <button type="button" className="back-link back-link--icon" onClick={handleBack} aria-label={backLabel} title={backLabel}>
-        <ArrowLeft size={20} aria-hidden="true" />
-      </button>
+      <IconButton className="back-link" icon={<ArrowLeft size={20} aria-hidden="true" />} label={backLabel} onClick={handleBack} />
       <div className="screen-header-copy">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
