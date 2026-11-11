@@ -11,6 +11,9 @@ import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-disp
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { AppDialog, AppModal } from "./ui/AppOverlay";
 import { TextInput } from "./ui/TextInput";
+import { Button } from "./ui/Button";
+import { IconButton } from "./ui/IconButton";
+import { Select } from "./ui/Select";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   difficultyOptions,
@@ -167,10 +170,10 @@ export function CommunityLevelsScreen() {
           className="community-topbar"
           actions={(
             <div className="community-header-actions">
-              <button type="button" aria-haspopup="dialog" onClick={() => setIsImportMenuOpen(true)}>
+              <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsImportMenuOpen(true)}>
                 {t("preview.importLevel")}
-              </button>
-              <select
+              </Button>
+              <Select
                 className="sort-select"
                 aria-label={t("preview.sortLevels")}
                 value={sortMode}
@@ -179,16 +182,16 @@ export function CommunityLevelsScreen() {
                 <option value="newest">{t("preview.sortNewest")}</option>
                 <option value="difficulty">{t("preview.sortDifficulty")}</option>
                 <option value="title">{t("preview.sortTitle")}</option>
-              </select>
-              <button
-                type="button"
+              </Select>
+              <Button
+                variant="secondary"
                 className={isFiltersOpen ? "catalog-filter-trigger is-active" : "catalog-filter-trigger"}
                 aria-expanded={isFiltersOpen}
                 aria-controls="catalog-filters"
                 onClick={() => setIsFiltersOpen((current) => !current)}
               >
                 {t("preview.filters")}
-              </button>
+              </Button>
             </div>
           )}
         />
@@ -211,26 +214,26 @@ export function CommunityLevelsScreen() {
               onChange={(event) => setSearch(event.target.value)}
             />
             <div className="app-dialog-actions">
-              <button type="button" className="app-dialog-button" onClick={() => setIsSearchOpen(false)}>{t("common.ok")}</button>
+              <Button variant="primary" onClick={() => setIsSearchOpen(false)}>{t("common.ok")}</Button>
             </div>
           </AppDialog>
         </AppModal>
 
         <AppModal isOpen={isImportMenuOpen} onOpenChange={setIsImportMenuOpen} className="community-import-modal">
           <AppDialog title={t("preview.importLevel")} className="community-import-dialog">
-            <button type="button" className="community-import-file" onClick={() => fileInputRef.current?.click()}>
+            <Button variant="secondary" className="community-import-file" onClick={() => fileInputRef.current?.click()}>
               {t("preview.importFromFile")}
-            </button>
+            </Button>
             <label className="community-import-text">
               <span>{t("preview.pasteLevel")}</span>
               <small>{t("preview.pasteLevelHint")}</small>
               <textarea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
             </label>
             <div className="app-dialog-actions">
-              <button type="button" className="app-dialog-button secondary" onClick={() => setIsImportMenuOpen(false)}>
+              <Button variant="secondary" onClick={() => setIsImportMenuOpen(false)}>
                 {t("common.cancel")}
-              </button>
-              <button type="button" className="app-dialog-button" disabled={!levelText.trim() || isImportingText} onClick={() => {
+              </Button>
+              <Button variant="primary" disabled={!levelText.trim() || isImportingText} onClick={() => {
               setIsImportingText(true);
               void importLevelText(levelText).then((imported) => {
                 if (imported) {
@@ -238,7 +241,7 @@ export function CommunityLevelsScreen() {
                   setIsImportMenuOpen(false);
                 }
               }).finally(() => setIsImportingText(false));
-              }}>{t("preview.importLevel")}</button>
+              }}>{t("preview.importLevel")}</Button>
             </div>
           </AppDialog>
         </AppModal>
@@ -247,12 +250,8 @@ export function CommunityLevelsScreen() {
 
         <section className="catalog-layout catalog-layout--full">
           <nav className="catalog-action-rail" aria-label={t("menu.community")}>
-            <button type="button" className="catalog-rail-button" onClick={() => setIsSearchOpen(true)} aria-label={t("preview.searchLevels")} title={t("preview.searchLevels")}>
-              <Search size={24} aria-hidden />
-            </button>
-            <button type="button" className="catalog-rail-button" onClick={() => void refreshLevels()} aria-label={t("preview.refreshLevels")} title={t("preview.refreshLevels")}>
-              <RefreshCw size={24} aria-hidden />
-            </button>
+            <IconButton className="catalog-rail-button" icon={<Search size={24} aria-hidden />} label={t("preview.searchLevels")} onClick={() => setIsSearchOpen(true)} />
+            <IconButton className="catalog-rail-button" icon={<RefreshCw size={24} aria-hidden />} label={t("preview.refreshLevels")} onClick={() => void refreshLevels()} />
           </nav>
           {isFiltersOpen ? (
           <AppModal isOpen={isFiltersOpen} onOpenChange={setIsFiltersOpen} className="community-filter-modal">
@@ -645,7 +644,7 @@ export function CommunityLevelsScreen() {
                 </div>
 
                 {selectedLevel.metadata.source === "my-levels" ? (
-                  <button type="button" className="menu-link" onClick={() => {
+                  <Button variant="secondary" onClick={() => {
                     try {
                       const draft = createEditorDraftFromLevel(selectedLevel);
                       saveEditorDraftRecord(draft);
@@ -654,7 +653,7 @@ export function CommunityLevelsScreen() {
                     } catch (error) {
                       setDraftError(error instanceof Error ? error.message : t("preview.editDraftError"));
                     }
-                  }}>{t("preview.editAsDraft")}</button>
+                  }}>{t("preview.editAsDraft")}</Button>
                 ) : null}
               </div>
             ) : null}
