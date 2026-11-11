@@ -26,6 +26,7 @@ import {
 import { APP_ROUTES } from "../../types/routes";
 import { t as translate } from "../../i18n-helpers";
 import { AppDialog, AppModal } from "../../components/ui/AppOverlay";
+import { IconButton } from "../../components/ui/IconButton";
 import { useDialogManager } from "./useDialogManager";
 import { usePanelResize } from "./usePanelResize";
 import { AppDialogs } from "./AppDialogs";
@@ -1017,16 +1018,13 @@ export function PlayLevelScreen() {
       <div className="play-shell">
         <div className="topbar primary-screen-topbar play-level-topbar">
           <div className="play-level-topbar-left">
-            <button
-              type="button"
+            <IconButton
               className="back-link back-link--icon"
+              icon={<ArrowLeft size={20} aria-hidden="true" />}
+              label={t("common.levels")}
               onClick={() => handleBack(APP_ROUTES.campaign)}
-              aria-label={t("common.levels")}
-              title={t("common.levels")}
               {...tutorialAnchorProps("play-back-button")}
-            >
-              <ArrowLeft size={20} aria-hidden="true" />
-            </button>
+            />
             <div className="play-level-title-group">
               <p className="eyebrow">{level.id.startsWith("campaign-") ? t("menu.campaign") : t("common.playMode")}</p>
               <h1>{level.title}</h1>
