@@ -141,6 +141,19 @@ export function BoardPanel({
       <div className="board-surface">
         <div className="board-surface-grid" />
         <div className="board-visual-panel" {...tutorialAnchorProps("play-board-visual")}>
+          {showStructureConfigActions && onStructureConfigClick && !isShowingGoalPreview ? structures.map((structure) => (
+            <button
+              key={`keyboard-config-${structure.id}`}
+              type="button"
+              className="board-structure-keyboard-action"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                onStructureConfigClick({ structureId: structure.id, clientX: rect.left + rect.width / 2, clientY: rect.bottom });
+              }}
+            >
+              {t("board.configureStructure", { id: structure.id })}
+            </button>
+          )) : null}
           {sizeRules.length > 0 ? (
             <div className="board-size-rules" aria-label={t("board.sizeRules")}>
               {sizeRules.map(({ id, bound, size }) => {

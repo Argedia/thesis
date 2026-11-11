@@ -66,6 +66,12 @@ document when the source is valid. A valid rules block and its visual controls
 also update each other. Code-only hook text is preserved when visual rules change;
 comments in a rules block remain but may move above the generated rules.
 
+Open a structure's settings and choose **Add rule** to add a size bound,
+value range, or descending-stack rule. Only configured rules are shown; remove
+one to remove it from the visual level and from any LevelScript rules block.
+Saved drafts using earlier global settings are converted to explicit rules on
+each affected structure when opened.
+
 Imported levels appear in the catalog. **Edit as draft** creates a separate
 editable copy. Its source definition preserves fields without visual controls,
 such as teaching information, node properties and locked starter block IDs.

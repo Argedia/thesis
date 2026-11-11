@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectRulesToDrafts } from "../app/src/features/level-editor-drafts/rules";
+import { materializeDraftRules, projectRulesToDrafts } from "../app/src/features/level-editor-drafts/rules";
 import type { StructureDraft } from "../app/src/features/level-editor-drafts/types";
 
 const draft: StructureDraft = {
@@ -21,5 +21,16 @@ describe("visual rule projection", () => {
 
   it("clears stale visual controls for an explicit empty rules block", () => {
     expect(projectRulesToDrafts([draft], [])[0]).toMatchObject({ minSize: "", maxSize: "", noLargerOnSmallerEnabled: false, overrideValueDomain: false });
+  });
+
+  it("converts saved global settings to explicit rules and respects previous exceptions", () => {
+    const [inherited, excluded, local] = materializeDraftRules([
+      draft,
+      { ...draft, id: "B", overrideNoLargerOnSmaller: true, noLargerOnSmallerEnabled: false, overrideValueDomain: true },
+      { ...draft, id: "C", overrideValueDomain: true, valueDomainMinRaw: "4" }
+    ], { noLargerOnSmallerEnabled: true, valueDomainNumericOnly: true, valueDomainMaxRaw: "9" });
+    expect(inherited).toMatchObject({ noLargerOnSmallerEnabled: true, overrideValueDomain: true, valueDomainNumericOnly: true, valueDomainMaxRaw: "9" });
+    expect(excluded).toMatchObject({ noLargerOnSmallerEnabled: false, overrideValueDomain: false });
+    expect(local).toMatchObject({ noLargerOnSmallerEnabled: true, valueDomainMinRaw: "4", valueDomainMaxRaw: "" });
   });
 });

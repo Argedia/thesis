@@ -193,6 +193,63 @@
 	gap: 0.55rem;
 }
 
+.structure-rules {
+	border-top: 1px solid #d6e6f5;
+	margin-top: 0.8rem;
+	padding-top: 0.7rem;
+	display: grid;
+	gap: 0.55rem;
+}
+
+.structure-rules-heading,
+.structure-rule-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.structure-rules-add summary {
+	cursor: pointer;
+	color: #315f86;
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+.structure-rules-menu {
+	display: grid;
+	gap: 0.25rem;
+	padding-top: 0.45rem;
+}
+
+.structure-rules-menu button {
+	text-align: left;
+}
+
+.structure-rule {
+	display: grid;
+	gap: 0.55rem;
+	padding: 0.65rem;
+	border: 1px solid #d6e6f5;
+	border-radius: 9px;
+	background: #f5faff;
+}
+
+.structure-rule-heading strong,
+.structure-rule p {
+	font-size: 0.82rem;
+}
+
+.structure-rule p {
+	margin: 0;
+	color: #4b6380;
+}
+
+.structure-rule .structure-rule-remove {
+	font-size: 0.75rem;
+	padding: 0.3rem 0.45rem;
+}
+
 .structure-draft-fields label,
 .details-grid label {
 	display: grid;

@@ -36,6 +36,18 @@ test("imports LevelScript and edits its rules in the desktop app", async () => {
     await expect(source).toHaveValue(/sizeBound\(A, max: 2\)/);
     await source.fill("validator Check { rules { sizeBound(A, max: 4); } onComplete { pass; } }");
     await expect(page.locator(".board-size-rule-value")).toContainText("≤4");
+    await page.getByRole("button", { name: "Configure board" }).click();
+    await page.getByTitle("Fit to view").click();
+    const canvas = page.locator(".board-visual-panel canvas");
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Board canvas is not visible.");
+    const height = 56 + 22 + 3 * 40 + 16;
+    const scale = Math.min(1, (box.width - 64) / 220, (box.height - 64) / height);
+    await canvas.click({ position: { x: (box.width - 220 * scale) / 2 + 194 * scale, y: (box.height - height * scale) / 2 + 26 * scale } });
+    const structurePanel = page.locator(".level-editor-structure-config-overlay");
+    await expect(structurePanel.getByLabel("Maximum size")).toHaveValue("4");
+    await structurePanel.getByLabel("Maximum size").fill("5");
+    await expect(page.locator(".board-size-rule-value")).toContainText("≤5");
   } finally {
     await app?.close();
     await rm(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

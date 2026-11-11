@@ -2282,6 +2282,26 @@
 	/* no background, no border-radius — board-surface is the only visual container */
 }
 
+.board-structure-keyboard-action {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.board-structure-keyboard-action:focus-visible {
+	width: auto;
+	height: auto;
+	padding: 0.5rem;
+	clip-path: none;
+	z-index: 5;
+	top: 0.5rem;
+	left: 0.5rem;
+}
+
 .board-size-rules {
 	position: relative;
 	z-index: 2;
@@ -2324,7 +2344,7 @@
 .board-rule-cues {
 	position: absolute;
 	left: 0.45rem;
-	bottom: 0.45rem;
+	bottom: 3rem;
 	z-index: 2;
 	display: flex;
 	gap: 0.4rem;

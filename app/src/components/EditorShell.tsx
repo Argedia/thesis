@@ -55,7 +55,7 @@ import type {
   LevelEditorDraftSnapshot,
   StructureDraft
 } from "../features/level-editor-drafts/types";
-import { projectRulesToDrafts } from "../features/level-editor-drafts/rules";
+import { materializeDraftRules, projectRulesToDrafts } from "../features/level-editor-drafts/rules";
 import { levelToDraftSnapshot, mergeSourceLevel } from "../features/level-editor-drafts/level-document";
 import { parseCommunityLevelText } from "../features/community-levels/import-level";
 import {
@@ -78,6 +78,16 @@ const STRUCTURE_COLORS: Record<StructureTag, string> = {
   "doubly-linked-list": "#7cc9b5",
   "circular-list": "#ff9f7a"
 };
+
+const invalidSizeRule = (draft: StructureDraft): boolean => {
+  const values = [draft.minSize ?? "", draft.maxSize ?? ""];
+  if (values.some((raw) => raw.trim() !== "" && (!Number.isInteger(Number(raw)) || Number(raw) < 0))) return true;
+  return values.every((raw) => raw.trim() !== "") && Number(values[0]) > Number(values[1]);
+};
+
+const invalidValueRule = (draft: StructureDraft): boolean =>
+  draft.overrideValueDomain && (draft.valueDomainMinRaw ?? "").trim() !== "" && (draft.valueDomainMaxRaw ?? "").trim() !== "" &&
+  Number(draft.valueDomainMinRaw) > Number(draft.valueDomainMaxRaw);
 
 const parseJsonValues = (raw: string): DataNodeInput[] | null => {
   try {
@@ -163,10 +173,6 @@ const buildLevelDefinition = (options: {
   drafts: StructureDraft[];
   operationPolicy: LevelOperationPolicy;
   blockLimits: Record<BlockLimitKey, number>;
-  noLargerOnSmallerEnabled: boolean;
-  valueDomainNumericOnly: boolean;
-  valueDomainMinRaw: string;
-  valueDomainMaxRaw: string;
   lockStarterBlocks: boolean;
   validatorSource: string;
   sourceLevel?: LevelDefinition;
@@ -192,26 +198,6 @@ const buildLevelDefinition = (options: {
     .filter((entry) => entry.id.length > 0 && (entry.min !== undefined || entry.max !== undefined))
     .map(({ id, min, max }) => ({ kind: "size-bound" as const, structureId: id, ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) }));
 
-  const minValue =
-    options.valueDomainMinRaw.trim().length > 0
-      ? Number(options.valueDomainMinRaw)
-      : undefined;
-  const maxValue =
-    options.valueDomainMaxRaw.trim().length > 0
-      ? Number(options.valueDomainMaxRaw)
-      : undefined;
-  const resolvedMinValue = Number.isFinite(minValue) ? minValue : undefined;
-  const resolvedMaxValue = Number.isFinite(maxValue) ? maxValue : undefined;
-  const globalValueRange =
-    options.valueDomainNumericOnly ||
-    resolvedMinValue !== undefined ||
-    resolvedMaxValue !== undefined
-      ? {
-          ...(options.valueDomainNumericOnly ? { numericOnly: true } : {}),
-          ...(resolvedMinValue !== undefined ? { min: resolvedMinValue } : {}),
-          ...(resolvedMaxValue !== undefined ? { max: resolvedMaxValue } : {})
-        }
-      : undefined;
   const localRules = options.drafts.flatMap((draft) => {
     const structureId = draft.id.trim();
     if (!structureId) return [];
@@ -225,10 +211,8 @@ const buildLevelDefinition = (options: {
       if (draft.valueDomainNumericOnly || (draft.valueDomainMinRaw.trim() && Number.isFinite(min)) || (draft.valueDomainMaxRaw.trim() && Number.isFinite(max))) {
         rules.push({ kind: "value-range", structureId, ...(draft.valueDomainNumericOnly ? { numericOnly: true } : {}), ...(draft.valueDomainMinRaw.trim() && Number.isFinite(min) ? { min } : {}), ...(draft.valueDomainMaxRaw.trim() && Number.isFinite(max) ? { max } : {}) });
       }
-    } else if (globalValueRange) {
-      rules.push({ kind: "value-range", structureId, ...globalValueRange });
     }
-    if (draft.kind === "stack" && (draft.overrideNoLargerOnSmaller ? draft.noLargerOnSmallerEnabled : options.noLargerOnSmallerEnabled)) {
+    if (draft.kind === "stack" && draft.noLargerOnSmallerEnabled) {
       rules.push({ kind: "descending-stack", structureId });
     }
     return rules;
@@ -352,10 +336,6 @@ export function EditorShell(_props: EditorShellProps) {
   const [blockLimits, setBlockLimits] = useState<Record<BlockLimitKey, number>>(() =>
     createDefaultBlockLimits(0)
   );
-  const [noLargerOnSmallerEnabled, setNoLargerOnSmallerEnabled] = useState(false);
-  const [valueDomainNumericOnly, setValueDomainNumericOnly] = useState(false);
-  const [valueDomainMinRaw, setValueDomainMinRaw] = useState("");
-  const [valueDomainMaxRaw, setValueDomainMaxRaw] = useState("");
   const [lockStarterBlocks, setLockStarterBlocks] = useState(false);
   const [validatorSource, setValidatorSource] = useState("");
   const [sourceLevel, setSourceLevel] = useState<LevelDefinition | undefined>();
@@ -371,6 +351,8 @@ export function EditorShell(_props: EditorShellProps) {
   const [isGoalPreview, setIsGoalPreview] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [selectedStructureIndex, setSelectedStructureIndex] = useState<number | null>(null);
+  const [pendingRuleEditors, setPendingRuleEditors] = useState<Array<"size" | "range">>([]);
+  useEffect(() => setPendingRuleEditors([]), [selectedStructureIndex]);
   const [document, setDocument] = useState(createEditorDocument());
   const [breakpointNodeIds, setBreakpointNodeIds] = useState<string[]>([]);
   const [outputMode] = useState<"hidden" | "runtime" | "diagnostics">("diagnostics");
@@ -421,13 +403,10 @@ export function EditorShell(_props: EditorShellProps) {
     setMaxRoutineCount(snapshot.maxRoutineCount ?? 8);
     setMaxBlocksGlobal(snapshot.maxBlocksGlobal ?? 99);
     setMaxBlocksByRoutine(snapshot.maxBlocksByRoutine ?? {});
-    setStructureDrafts(sourceRules ? projectRulesToDrafts(savedDrafts, sourceRules) : savedDrafts);
+    const hasIncompleteRule = savedDrafts.some((draft) => invalidSizeRule(draft) || invalidValueRule(draft));
+    setStructureDrafts(sourceRules && !hasIncompleteRule ? projectRulesToDrafts(savedDrafts, sourceRules) : materializeDraftRules(savedDrafts, snapshot));
     setOperationPolicy(snapshot.operationPolicy ?? createOperationPolicy("forbidden"));
     setBlockLimits(snapshot.blockLimits ?? createDefaultBlockLimits(0));
-    setNoLargerOnSmallerEnabled(sourceRules ? false : snapshot.noLargerOnSmallerEnabled ?? false);
-    setValueDomainNumericOnly(sourceRules ? false : snapshot.valueDomainNumericOnly ?? false);
-    setValueDomainMinRaw(sourceRules ? "" : snapshot.valueDomainMinRaw ?? "");
-    setValueDomainMaxRaw(sourceRules ? "" : snapshot.valueDomainMaxRaw ?? "");
     setLockStarterBlocks(snapshot.lockStarterBlocks ?? false);
     setValidatorSource(snapshot.validatorSource ?? "");
     setBreakpointNodeIds([]);
@@ -469,7 +448,7 @@ export function EditorShell(_props: EditorShellProps) {
       if (validatorSource !== lastVisualRuleSourceRef.current) {
         validateLevelScriptRules(program, buildSnapshots(structureDrafts, "initial"));
       }
-      pendingVisualRuleSyncRef.current = program.hasRulesBlock;
+      pendingVisualRuleSyncRef.current = true;
     } catch {
       // Preserve incomplete or semantically invalid author code verbatim.
       pendingVisualRuleSyncRef.current = false;
@@ -506,7 +485,7 @@ export function EditorShell(_props: EditorShellProps) {
           minSize: "",
           maxSize: "",
           overrideNoLargerOnSmaller: false,
-          noLargerOnSmallerEnabled: true,
+          noLargerOnSmallerEnabled: false,
           overrideValueDomain: false,
           valueDomainNumericOnly: false,
           valueDomainMinRaw: "",
@@ -547,9 +526,6 @@ export function EditorShell(_props: EditorShellProps) {
 
   const selectedStructureDraft =
     selectedStructureIndex !== null ? structureDrafts[selectedStructureIndex] ?? null : null;
-  const hasSelectedStructureOverrides = selectedStructureDraft
-    ? selectedStructureDraft.overrideNoLargerOnSmaller || selectedStructureDraft.overrideValueDomain
-    : false;
 
   const createLevelFromCurrentDraft = (id: string, title: string, source = validatorSource): LevelDefinition =>
     buildLevelDefinition({
@@ -566,10 +542,6 @@ export function EditorShell(_props: EditorShellProps) {
       drafts: structureDrafts,
       operationPolicy,
       blockLimits,
-      noLargerOnSmallerEnabled,
-      valueDomainNumericOnly,
-      valueDomainMinRaw,
-      valueDomainMaxRaw,
       lockStarterBlocks,
       validatorSource: source,
       sourceLevel,
@@ -592,10 +564,10 @@ export function EditorShell(_props: EditorShellProps) {
     structureDrafts,
     operationPolicy,
     blockLimits,
-    noLargerOnSmallerEnabled,
-    valueDomainNumericOnly,
-    valueDomainMinRaw,
-    valueDomainMaxRaw,
+    noLargerOnSmallerEnabled: false,
+    valueDomainNumericOnly: false,
+    valueDomainMinRaw: "",
+    valueDomainMaxRaw: "",
     lockStarterBlocks,
     validatorSource,
     documentJson: JSON.stringify(serializeProgramDocument(document))
@@ -769,14 +741,10 @@ export function EditorShell(_props: EditorShellProps) {
       maxBlocksGlobal,
       maxRoutineCount,
       maxSteps,
-      noLargerOnSmallerEnabled,
       operationPolicy,
       savedLevelId,
       savedLevelTitle,
       structureDrafts,
-      valueDomainMaxRaw,
-      valueDomainMinRaw,
-      valueDomainNumericOnly,
       lockStarterBlocks,
       validatorSource,
       sourceLevel,
@@ -796,9 +764,9 @@ export function EditorShell(_props: EditorShellProps) {
     if (!pendingVisualRuleSyncRef.current) return;
     pendingVisualRuleSyncRef.current = false;
     if (!validatorSource.trim()) return;
+    if (structureDrafts.some((draft) => invalidSizeRule(draft) || invalidValueRule(draft))) return;
     try {
       const program = parseLevelScript(validatorSource);
-      if (!program.hasRulesBlock) return;
       const visualRules = createLevelFromCurrentDraft(draftLevel.id, draftLevel.title, "").constraints.rules ?? [];
       if (!visualRulesMatch(toLevelVisualRules(program.rules), visualRules)) {
         const updatedSource = rewriteLevelScriptRules(validatorSource, visualRules);
@@ -808,7 +776,7 @@ export function EditorShell(_props: EditorShellProps) {
     } catch {
       // Never rewrite incomplete or invalid source while the author is editing it.
     }
-  }, [structureDrafts, noLargerOnSmallerEnabled, valueDomainNumericOnly, valueDomainMinRaw, valueDomainMaxRaw, validatorSource, draftLevel.id, draftLevel.title]);
+  }, [structureDrafts, validatorSource, draftLevel.id, draftLevel.title]);
   const draftTestSignature = useMemo(
     () =>
       JSON.stringify({
@@ -884,10 +852,7 @@ export function EditorShell(_props: EditorShellProps) {
     setValidatorSource(validatorSource.trim() ? rewriteLevelScriptRules(validatorSource, visualRules) : formatLevelScriptWithRules(program, visualRules));
   };
   const applyRulesToVisual = (rules: LevelVisualRule[]) => {
-    setNoLargerOnSmallerEnabled(false);
-    setValueDomainNumericOnly(false);
-    setValueDomainMinRaw("");
-    setValueDomainMaxRaw("");
+    setPendingRuleEditors([]);
     setStructureDrafts((drafts) => projectRulesToDrafts(drafts, rules));
   };
   const updateValidatorSource = (source: string) => {
@@ -902,21 +867,15 @@ export function EditorShell(_props: EditorShellProps) {
       // Preserve partially typed source and the last valid visual settings.
     }
   };
-  const hasInvalidStructureSizeBounds = structureDrafts.some((draft) => {
-    const minRaw = draft.minSize ?? "";
-    const maxRaw = draft.maxSize ?? "";
-    const min = Number(minRaw);
-    const max = Number(maxRaw);
-    return minRaw.trim().length > 0 && maxRaw.trim().length > 0 &&
-      Number.isFinite(min) && Number.isFinite(max) && min > max;
-  });
+  const hasInvalidStructureSizeBounds = structureDrafts.some(invalidSizeRule);
+  const hasInvalidValueRange = structureDrafts.some(invalidValueRule);
   const hasInvalidStructureValues = structureDrafts.some((draft) =>
     [draft.initialValues, draft.goalValues].some((raw) => raw.trim().startsWith("[") && parseJsonValues(raw) === null)
   );
   const canSave = !isSaving && isBootstrapped;
-  const canPublish = canSave && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidStructureValues;
+  const canPublish = canSave && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidValueRange && !hasInvalidStructureValues;
   const disabledRunButtons = true;
-  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidStructureValues;
+  const canPlay = !isSaving && isBootstrapped && !validatorDiagnostic && !fullLevelDiagnostic && !hasInvalidStructureSizeBounds && !hasInvalidValueRange && !hasInvalidStructureValues;
   const compiledProgram = useMemo(() => compileEditorDocument(document), [document]);
   const activeRoutineCompiled =
     compiledProgram.routines[document.activeRoutineId] ?? compiledProgram;
@@ -1074,8 +1033,8 @@ export function EditorShell(_props: EditorShellProps) {
   };
 
   const handleExport = (format: "json" | "levelscript") => {
-    if (validatorDiagnostic || fullLevelDiagnostic || hasInvalidStructureSizeBounds || hasInvalidStructureValues) {
-      setStatusMessage(fullLevelDiagnostic ?? t(validatorDiagnostic ? "editorShell.validatorMustBeValid" : hasInvalidStructureValues ? "editorShell.invalidStructureValues" : "editorShell.sizeBoundsInvalid"));
+    if (validatorDiagnostic || fullLevelDiagnostic || hasInvalidStructureSizeBounds || hasInvalidValueRange || hasInvalidStructureValues) {
+      setStatusMessage(fullLevelDiagnostic ?? t(validatorDiagnostic ? "editorShell.validatorMustBeValid" : hasInvalidStructureValues ? "editorShell.invalidStructureValues" : hasInvalidValueRange ? "editorShell.valueRangeInvalid" : "editorShell.sizeBoundsInvalid"));
       return;
     }
     try {
@@ -1126,10 +1085,10 @@ export function EditorShell(_props: EditorShellProps) {
             <span className={`mini-tag ${savedLevelId ? "is-published" : "is-draft"}`}>
               {savedLevelId ? t("drafts.publishedBadge") : t("drafts.draftBadge")}
             </span>
-            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("json")}>
+            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic || hasInvalidStructureSizeBounds || hasInvalidValueRange || hasInvalidStructureValues)} onClick={() => handleExport("json")}>
               {t("editorShell.exportJson")}
             </button>
-            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("levelscript")}>
+            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic || hasInvalidStructureSizeBounds || hasInvalidValueRange || hasInvalidStructureValues)} onClick={() => handleExport("levelscript")}>
               {t("editorShell.exportLevelScript")}
             </button>
             <button
@@ -1318,6 +1277,7 @@ export function EditorShell(_props: EditorShellProps) {
                           </Button>
                           <Tooltip className="app-tooltip">{t("editorShell.deleteStructure")}</Tooltip>
                         </TooltipTrigger>
+                          <button type="button" className="icon-only-button" aria-label={t("editorShell.closeStructureSettings")} onClick={() => setSelectedStructureIndex(null)}>×</button>
                       </div>
                     </div>
                     <div className="structure-draft-fields">
@@ -1352,134 +1312,74 @@ export function EditorShell(_props: EditorShellProps) {
                           placeholder="3,2,1"
                         />
                       </label>
-                      <label>
-                        {t("editorShell.minSize")}
-                        <input
-                          type="number"
-                          min={0}
-                          value={selectedStructureDraft.minSize ?? ""}
-                          onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })}
-                          placeholder={t("editorShell.noMinimum")}
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.maxSize")}
-                        <input
-                          type="number"
-                          min={0}
-                          value={selectedStructureDraft.maxSize ?? ""}
-                          onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })}
-                          placeholder={t("editorShell.noMaximum")}
-                        />
-                      </label>
-                      {hasInvalidStructureSizeBounds ? (
-                        <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p>
-                      ) : null}
-                      {hasInvalidStructureValues ? (
-                        <p role="alert">{t("editorShell.invalidStructureValues")}</p>
-                      ) : null}
+                      {hasInvalidStructureValues ? <p role="alert">{t("editorShell.invalidStructureValues")}</p> : null}
                     </div>
-                    <div className="permissions-block-list">
-                      <div className="switch-line">
-                        <span>{t("editorShell.overrideRules")}</span>
-                        <ToggleSwitch
-                          ariaLabel={t("editorShell.overrideRules")}
-                          checked={hasSelectedStructureOverrides}
-                          onChange={(isSelected) =>
-                            updateStructure(selectedStructureIndex!, {
-                              overrideNoLargerOnSmaller: isSelected
-                                ? selectedStructureDraft.overrideNoLargerOnSmaller || !selectedStructureDraft.overrideValueDomain
-                                : false,
-                              overrideValueDomain: isSelected ? selectedStructureDraft.overrideValueDomain : false
-                            })
-                          }
-                        />
+                    <section className="structure-rules" aria-label={t("editorShell.structureRules")}>
+                      <div className="structure-rules-heading">
+                        <strong>{t("editorShell.structureRules")}</strong>
+                        {((!selectedStructureDraft.minSize && !selectedStructureDraft.maxSize && !pendingRuleEditors.includes("size")) || (!selectedStructureDraft.overrideValueDomain && !pendingRuleEditors.includes("range")) || (selectedStructureDraft.kind === "stack" && !selectedStructureDraft.noLargerOnSmallerEnabled)) ? <details className="structure-rules-add">
+                          <summary>{t("editorShell.addRule")}</summary>
+                          <div className="structure-rules-menu">
+                            {!selectedStructureDraft.minSize && !selectedStructureDraft.maxSize && !pendingRuleEditors.includes("size") ? (
+                              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setPendingRuleEditors((items) => [...items, "size"]); }}>{t("editorShell.ruleSizeBound")}</button>
+                            ) : null}
+                            {!selectedStructureDraft.overrideValueDomain && !pendingRuleEditors.includes("range") ? (
+                              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setPendingRuleEditors((items) => [...items, "range"]); }}>{t("editorShell.ruleValueRange")}</button>
+                            ) : null}
+                            {selectedStructureDraft.kind === "stack" && !selectedStructureDraft.noLargerOnSmallerEnabled ? (
+                              <button type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); updateStructure(selectedStructureIndex!, { overrideNoLargerOnSmaller: true, noLargerOnSmallerEnabled: true }); }}>{t("editorShell.ruleDescendingStack")}</button>
+                            ) : null}
+                          </div>
+                        </details> : null}
                       </div>
-                      {hasSelectedStructureOverrides ? (
-                        <>
-                          <div className="switch-line">
-                            <span>{t("editorShell.overrideNoLarger")}</span>
-                            <ToggleSwitch
-                              ariaLabel={t("editorShell.overrideNoLargerAriaLabel")}
-                              checked={selectedStructureDraft.overrideNoLargerOnSmaller}
-                              onChange={(isSelected) =>
-                                updateStructure(selectedStructureIndex!, {
-                                  overrideNoLargerOnSmaller: isSelected
-                                })
-                              }
-                            />
+                      {(selectedStructureDraft.minSize || selectedStructureDraft.maxSize || pendingRuleEditors.includes("size")) ? (
+                        <div className="structure-rule">
+                          <div className="structure-rule-heading">
+                            <strong>{t("editorShell.ruleSizeBound")}</strong>
+                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleSizeBound") })} onClick={() => {
+                              setPendingRuleEditors((items) => items.filter((item) => item !== "size"));
+                              updateStructure(selectedStructureIndex!, { minSize: "", maxSize: "" });
+                            }}>{t("editorShell.removeRule")}</button>
                           </div>
-                          {selectedStructureDraft.overrideNoLargerOnSmaller ? (
-                            <div className="switch-line">
-                              <span>{t("editorShell.structureRuleActive")}</span>
-                              <ToggleSwitch
-                                ariaLabel={t("editorShell.structureRuleActive")}
-                                checked={selectedStructureDraft.noLargerOnSmallerEnabled}
-                                onChange={(isSelected) =>
-                                  updateStructure(selectedStructureIndex!, {
-                                    noLargerOnSmallerEnabled: isSelected
-                                  })
-                                }
-                              />
-                            </div>
-                          ) : null}
-                          <div className="switch-line">
-                            <span>{t("editorShell.overrideValueDomain")}</span>
-                            <ToggleSwitch
-                              ariaLabel={t("editorShell.overrideValueDomainAriaLabel")}
-                              checked={selectedStructureDraft.overrideValueDomain}
-                              onChange={(isSelected) =>
-                                updateStructure(selectedStructureIndex!, {
-                                  overrideValueDomain: isSelected
-                                })
-                              }
-                            />
+                          <div className="structure-draft-fields">
+                            <label>{t("editorShell.minSize")}<input type="number" min={0} value={selectedStructureDraft.minSize} onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })} placeholder={t("editorShell.noMinimum")} /></label>
+                            <label>{t("editorShell.maxSize")}<input type="number" min={0} value={selectedStructureDraft.maxSize} onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })} placeholder={t("editorShell.noMaximum")} /></label>
                           </div>
-                          {selectedStructureDraft.overrideValueDomain ? (
-                            <>
-                              <div className="switch-line">
-                                <span>{t("editorShell.numericOnly")}</span>
-                                <ToggleSwitch
-                                  ariaLabel={t("editorShell.numericOnlyLocal")}
-                                  checked={selectedStructureDraft.valueDomainNumericOnly}
-                                  onChange={(isSelected) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainNumericOnly: isSelected
-                                    })
-                                  }
-                                />
-                              </div>
-                              <label>
-                                {t("editorShell.localMin")}
-                                <input
-                                  type="number"
-                                  value={selectedStructureDraft.valueDomainMinRaw}
-                                  onChange={(event) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainMinRaw: event.target.value
-                                    })
-                                  }
-                                  placeholder={t("editorShell.noMin")}
-                                />
-                              </label>
-                              <label>
-                                {t("editorShell.localMax")}
-                                <input
-                                  type="number"
-                                  value={selectedStructureDraft.valueDomainMaxRaw}
-                                  onChange={(event) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainMaxRaw: event.target.value
-                                    })
-                                  }
-                                  placeholder={t("editorShell.noMax")}
-                                />
-                              </label>
-                            </>
-                          ) : null}
-                        </>
+                          {!selectedStructureDraft.minSize && !selectedStructureDraft.maxSize ? <p>{t("editorShell.sizeRuleEmptyHint")}</p> : null}
+                          {invalidSizeRule(selectedStructureDraft) ? <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p> : null}
+                        </div>
                       ) : null}
-                    </div>
+                      {(selectedStructureDraft.overrideValueDomain || pendingRuleEditors.includes("range")) ? (
+                        <div className="structure-rule">
+                          <div className="structure-rule-heading">
+                            <strong>{t("editorShell.ruleValueRange")}</strong>
+                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleValueRange") })} onClick={() => {
+                              setPendingRuleEditors((items) => items.filter((item) => item !== "range"));
+                              updateStructure(selectedStructureIndex!, { overrideValueDomain: false, valueDomainNumericOnly: false, valueDomainMinRaw: "", valueDomainMaxRaw: "" });
+                            }}>{t("editorShell.removeRule")}</button>
+                          </div>
+                          <div className="switch-line">
+                            <span>{t("editorShell.numericOnly")}</span>
+                            <ToggleSwitch ariaLabel={t("editorShell.numericOnly")} checked={selectedStructureDraft.valueDomainNumericOnly} onChange={(value) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainNumericOnly: value })} />
+                          </div>
+                          <div className="structure-draft-fields">
+                            <label>{t("editorShell.minValueAllowed")}<input type="number" value={selectedStructureDraft.valueDomainMinRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMinRaw: event.target.value })} placeholder={t("editorShell.noMin")} /></label>
+                            <label>{t("editorShell.maxValueAllowed")}<input type="number" value={selectedStructureDraft.valueDomainMaxRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMaxRaw: event.target.value })} placeholder={t("editorShell.noMax")} /></label>
+                          </div>
+                          {!selectedStructureDraft.valueDomainNumericOnly && !selectedStructureDraft.valueDomainMinRaw && !selectedStructureDraft.valueDomainMaxRaw ? <p>{t("editorShell.rangeRuleEmptyHint")}</p> : null}
+                          {invalidValueRule(selectedStructureDraft) ? <p role="alert">{t("editorShell.valueRangeInvalid")}</p> : null}
+                        </div>
+                      ) : null}
+                      {selectedStructureDraft.kind === "stack" && selectedStructureDraft.noLargerOnSmallerEnabled ? (
+                        <div className="structure-rule">
+                          <div className="structure-rule-heading">
+                            <strong>{t("editorShell.ruleDescendingStack")}</strong>
+                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleDescendingStack") })} onClick={() => updateStructure(selectedStructureIndex!, { overrideNoLargerOnSmaller: false, noLargerOnSmallerEnabled: false })}>{t("editorShell.removeRule")}</button>
+                          </div>
+                          <p>{t("editorShell.descendingRuleHint")}</p>
+                        </div>
+                      ) : null}
+                    </section>
                   </div>
                 </div>
               </aside>
@@ -1520,45 +1420,6 @@ export function EditorShell(_props: EditorShellProps) {
                     </div>
                   </details>
 
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.executionConstraints")}</summary>
-                    <div className="permissions-block-list">
-                      <div className="switch-line">
-                        <span>{t("editorShell.noLargerOnSmaller")}</span>
-                        <ToggleSwitch
-                          ariaLabel={t("editorShell.noLargerGlobal")}
-                          checked={noLargerOnSmallerEnabled}
-                          onChange={(value) => { queueVisualRuleSync(); setNoLargerOnSmallerEnabled(value); }}
-                        />
-                      </div>
-                      <div className="switch-line">
-                        <span>{t("editorShell.numericOnly")}</span>
-                        <ToggleSwitch
-                          ariaLabel={t("editorShell.numericOnlyGlobal")}
-                          checked={valueDomainNumericOnly}
-                          onChange={(value) => { queueVisualRuleSync(); setValueDomainNumericOnly(value); }}
-                        />
-                      </div>
-                      <label>
-                        {t("editorShell.minValueAllowed")}
-                        <input
-                          type="number"
-                          value={valueDomainMinRaw}
-                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMinRaw(event.target.value); }}
-                          placeholder={t("editorShell.noMin")}
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.maxValueAllowed")}
-                        <input
-                          type="number"
-                          value={valueDomainMaxRaw}
-                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMaxRaw(event.target.value); }}
-                          placeholder={t("editorShell.noMax")}
-                        />
-                      </label>
-                    </div>
-                  </details>
 
                   <details className="level-editor-details">
                     <summary>{t("editorShell.validatorProgram")}</summary>

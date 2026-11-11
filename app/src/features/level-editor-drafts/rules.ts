@@ -1,6 +1,32 @@
 import type { LevelVisualRule } from "@thesis/game-system";
 import type { StructureDraft } from "./types";
 
+/** Convert older draft-wide settings into the explicit rules each structure uses. */
+export const materializeDraftRules = (drafts: readonly StructureDraft[], defaults: {
+  noLargerOnSmallerEnabled?: boolean;
+  valueDomainNumericOnly?: boolean;
+  valueDomainMinRaw?: string;
+  valueDomainMaxRaw?: string;
+}): StructureDraft[] => drafts.map((draft) => {
+  const domain = draft.overrideValueDomain ? {
+    valueDomainNumericOnly: draft.valueDomainNumericOnly ?? false,
+    valueDomainMinRaw: draft.valueDomainMinRaw ?? "",
+    valueDomainMaxRaw: draft.valueDomainMaxRaw ?? ""
+  } : {
+    valueDomainNumericOnly: defaults.valueDomainNumericOnly ?? false,
+    valueDomainMinRaw: defaults.valueDomainMinRaw ?? "",
+    valueDomainMaxRaw: defaults.valueDomainMaxRaw ?? ""
+  };
+  const descending = draft.kind === "stack" && (draft.overrideNoLargerOnSmaller
+    ? draft.noLargerOnSmallerEnabled : defaults.noLargerOnSmallerEnabled ?? false);
+  return {
+    ...draft, ...domain,
+    overrideNoLargerOnSmaller: descending,
+    noLargerOnSmallerEnabled: descending,
+    overrideValueDomain: Boolean(domain.valueDomainNumericOnly || domain.valueDomainMinRaw.trim() || domain.valueDomainMaxRaw.trim())
+  };
+});
+
 /** Project declared code rules onto per-structure controls without touching structure values. */
 export const projectRulesToDrafts = (drafts: readonly StructureDraft[], rules: readonly LevelVisualRule[]): StructureDraft[] =>
   drafts.map((draft) => {
