@@ -16,6 +16,8 @@ import {
 import { useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { driver, type AllowedButtons, type DriveStep, type Driver } from "driver.js";
+import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
 import {
   TUTORIAL_ANCHOR_ATTRIBUTE,
   resolveTutorialTarget,
@@ -1000,15 +1002,12 @@ const InlineTutorialCoach = ({
         <section className="inline-tutorial-card" style={state.cardStyle}>
           <div className="inline-tutorial-header">
             {state.canGoBack ? (
-              <button
-                type="button"
+              <IconButton
                 className="inline-tutorial-icon-button inline-tutorial-icon-button--header"
+                icon={<ArrowLeft size={16} aria-hidden="true" />}
+                label={state.previousLabel ?? translate("tutorials.common.back")}
                 onClick={onPrevious}
-                aria-label={state.previousLabel ?? translate("tutorials.common.back")}
-                title={state.previousLabel ?? translate("tutorials.common.back")}
-              >
-                <ArrowLeft size={16} aria-hidden="true" />
-              </button>
+              />
             ) : null}
             <h2 className="inline-tutorial-title">{state.title}</h2>
           </div>
@@ -1016,9 +1015,9 @@ const InlineTutorialCoach = ({
           <div className="inline-tutorial-actions">
             {state.canGoBack ? <span /> : null}
             {state.canGoNext ? (
-              <button type="button" onClick={onNext}>
+              <Button type="button" variant="primary" size="sm" onClick={onNext}>
                 {state.nextLabel ?? translate("tutorials.common.next")}
-              </button>
+              </Button>
             ) : null}
           </div>
         </section>
