@@ -655,7 +655,9 @@
 }
 
 .level-editor-config-overlay .level-editor-config-body {
+	box-sizing: border-box;
 	height: 100%;
+	align-content: start;
 }
 
 .level-editor-details {

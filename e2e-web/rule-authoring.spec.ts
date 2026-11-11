@@ -41,6 +41,11 @@ test("author rules synchronize between code and visual controls", async ({ page 
   });
   await page.goto("/#/editor/rule-test");
   await page.getByRole("button", { name: "Configure board" }).click();
+  const sections = page.locator(".level-editor-config-overlay details.level-editor-details");
+  await expect(sections).toHaveCount(4);
+  for (const section of await sections.all()) {
+    expect((await section.boundingBox())?.height).toBeLessThan(60);
+  }
   await page.getByText("Programmable validation", { exact: true }).click();
   const source = page.getByLabel("LevelScript (author only)");
   const code = 'validator Demo {\n  // Keep this custom hook\n  onComplete { assert(true); }\n}';
