@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Input, Label, TextField, Tooltip, TooltipTrigger } from "react-aria-components";
+import { Button as AppButton } from "./ui/Button";
+import { IconButton } from "./ui/IconButton";
 import type { BuilderOperation } from "../features/program-editor-core/types";
 import {
   LEVEL_FORMAT_VERSION,
@@ -1105,15 +1107,12 @@ export function EditorShell(_props: EditorShellProps) {
         ) : null}
         <div className="topbar primary-screen-topbar level-editor-actions">
           <div className="level-editor-actions-left">
-            <button
-              type="button"
+            <IconButton
               className="back-link back-link--icon"
+              icon={<ArrowLeft size={20} aria-hidden="true" />}
+              label={t("editorShell.backToDrafts")}
               onClick={() => navigate(returnTo)}
-              aria-label={t("editorShell.backToDrafts")}
-              title={t("editorShell.backToDrafts")}
-            >
-              <ArrowLeft size={20} aria-hidden="true" />
-            </button>
+            />
             <div className="level-editor-title-group">
               <p className="eyebrow">Editor</p>
               <h1>{draftName}</h1>
@@ -1126,28 +1125,29 @@ export function EditorShell(_props: EditorShellProps) {
             <span className={`mini-tag ${savedLevelId ? "is-published" : "is-draft"}`}>
               {savedLevelId ? t("drafts.publishedBadge") : t("drafts.draftBadge")}
             </span>
-            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("json")}>
+            <AppButton size="sm" variant="secondary" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("json")}>
               {t("editorShell.exportJson")}
-            </button>
-            <button type="button" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("levelscript")}>
+            </AppButton>
+            <AppButton size="sm" variant="secondary" disabled={!isBootstrapped || Boolean(validatorDiagnostic || fullLevelDiagnostic)} onClick={() => handleExport("levelscript")}>
               {t("editorShell.exportLevelScript")}
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              size="sm"
+              variant="secondary"
               disabled={!canPlay}
               onClick={() => {
                 if (!canPlay) return;
                 void handlePlayDraft();
               }}
             >
-              Probar nivel
-            </button>
-            <button type="button" disabled={!canSave || isSaving} onClick={() => void handleSaveDraft()}>
+              {t("editorShell.testLevel")}
+            </AppButton>
+            <AppButton size="sm" variant="secondary" disabled={!canSave || isSaving} onClick={() => void handleSaveDraft()}>
               {t("editorShell.save")}
-            </button>
-            <button type="button" disabled={!canPublish || isSaving} onClick={() => void handlePublish()}>
+            </AppButton>
+            <AppButton size="sm" variant="primary" isLoading={isSaving} disabled={!canPublish || isSaving} onClick={() => void handlePublish()}>
               {isSaving ? t("editorShell.publishing") : t("editorShell.publish")}
-            </button>
+            </AppButton>
           </div>
         </div>
 
