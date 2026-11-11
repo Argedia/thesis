@@ -1,0 +1,81 @@
+# UI system standard
+
+## Purpose
+
+Keep visual-data-structures-editor recognisable, accessible, and maintainable while allowing campaign, catalog, and editor experiences to serve different tasks.
+
+## Use existing stack
+
+- React Aria: accessible overlays, focus management, menus, and complex controls.
+- Lucide: icons only; icon-only actions require an accessible label.
+- `app/src/components/ui`: application primitives.
+- `app/src/styles/tokens.css`: visual decisions. Do not introduce a second component framework.
+
+## Tokens
+
+Use semantic tokens instead of raw values for new shared UI.
+
+| Need | Token family |
+| --- | --- |
+| Page, surface, selected surface | `--color-page`, `--color-surface*` |
+| Text | `--color-text*` |
+| Borders and focus | `--color-border*`, `--color-focus` |
+| Primary, dangerous, success states | `--color-accent`, `--color-danger`, `--color-success` |
+| Spacing | `--space-1` through `--space-6` |
+| Shape | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl` |
+| Elevation | `--shadow-sm`, `--shadow-md` |
+
+New responsive work uses `--breakpoint-sm`, `--breakpoint-md`, and `--breakpoint-lg` as the design reference. CSS media queries still require literal values until custom-media support is adopted.
+
+## Primitives
+
+| Need | Use |
+| --- | --- |
+| Normal action | `Button` |
+| Icon-only action | `IconButton` |
+| Text entry | `TextInput` |
+| Native choice list | `Select` |
+| Bordered content group | `Surface` or product-specific panel |
+| Modal workflow | `AppModal` + `AppDialog` |
+| Small anchored choice UI | `AppPopover` |
+| Page title and return path | `ScreenHeader` |
+
+`Button` variants:
+
+- `primary`: one main action in a local scope.
+- `secondary`: ordinary supporting action.
+- `ghost`: contextual, low-emphasis action.
+- `danger`: destructive action.
+
+Avoid styling a link as a button unless navigation is the action. Avoid a raw `button` for a generic action.
+
+## Layout contract
+
+1. A screen owns one main scroll region.
+2. Fixed or sticky elements declare their owner and z-index layer.
+3. Headers use `ScreenHeader` unless a task-specific game/editor shell requires richer controls.
+4. One primary action per panel. Secondary actions group together.
+5. Containers represent hierarchy, not decoration. Do not wrap every section in a rounded border.
+
+## Accessibility acceptance
+
+- Keyboard focus visible for every action.
+- Icon-only controls include a translated label.
+- Dialogs use shared modal primitives.
+- Expand/collapse works with keyboard and exposes state.
+- Controls meet 44px touch target where practical.
+- Important status, failure, and loading states remain visible without hover.
+
+## Screen migration checklist
+
+- [ ] No new raw color or radius values in shared UI.
+- [ ] Shared action uses a project primitive.
+- [ ] Title/back behavior uses `ScreenHeader` where appropriate.
+- [ ] One scroll owner verified at desktop, tablet, mobile.
+- [ ] Empty, loading, error, disabled, and focused states checked.
+- [ ] Spanish and English copy reviewed.
+- [ ] Visual review at 640px, 960px, and 1280px.
+
+## Exceptions
+
+Campaign map nodes, block-editor controls, puzzle structures, and drag/drop affordances may use specialised visual components. They still use token colors, visible focus, translated labels, and shared overlays where applicable.
