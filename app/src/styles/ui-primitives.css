@@ -3,7 +3,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--space-2);
-	min-height: 2.75rem;
+	min-height: var(--control-height-md);
 	padding: 0.6rem 1rem;
 	border: 2px solid var(--color-border-strong);
 	border-radius: var(--radius-md);
@@ -14,6 +14,18 @@
 	text-decoration: none;
 	cursor: pointer;
 	transition: background-color var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+}
+
+.ui-button--sm {
+	min-height: var(--control-height-sm);
+	padding: 0.4rem 0.75rem;
+	font-size: var(--font-size-sm);
+}
+
+.ui-button--lg {
+	min-height: var(--control-height-lg);
+	padding: 0.8rem 1.25rem;
+	font-size: var(--font-size-lg);
 }
 
 .ui-button:hover:not(:disabled) {
@@ -76,13 +88,29 @@
 
 .ui-input {
 	width: 100%;
-	min-height: 2.75rem;
+	min-height: var(--control-height-md);
 	padding: 0.6rem 0.8rem;
 	border: 2px solid var(--color-border);
 	border-radius: var(--radius-md);
 	background: var(--color-surface);
 	color: var(--color-text);
 	font: inherit;
+}
+
+.ui-select {
+	width: 100%;
+	min-height: var(--control-height-md);
+	padding: 0.6rem 2.25rem 0.6rem 0.8rem;
+	border: 2px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	color: var(--color-text);
+	font: inherit;
+}
+
+.ui-select:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
 }
 
 .ui-input:focus-visible {
