@@ -237,6 +237,7 @@ test("a code-only invariant displays its localized message during play", async (
 });
 
 test("structure rule controls use Spanish labels and hide unused settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
   await page.addInitScript(() => {
     localStorage.setItem("visual-data-structures-language", "es");
     localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "editor-basics": true } }));
@@ -258,6 +259,7 @@ test("structure rule controls use Spanish labels and hide unused settings", asyn
   await expect(panel.getByText(/override/i)).toHaveCount(0);
   await panel.getByText("Añadir regla", { exact: true }).click();
   await panel.getByRole("button", { name: "Límite de tamaño" }).click();
+  await expect(panel.getByLabel("Tamaño mínimo")).toBeFocused();
   await panel.getByLabel("Tamaño máximo").fill("3");
   await expect(page.locator(".board-size-rule-value")).toContainText("≤3");
   await panel.getByLabel("Tamaño máximo").fill("-1");
@@ -267,4 +269,20 @@ test("structure rule controls use Spanish labels and hide unused settings", asyn
   await panel.getByRole("button", { name: "Quitar Límite de tamaño" }).click();
   await expect(panel.getByLabel("Tamaño máximo")).toHaveCount(0);
   await expect(page.locator(".board-size-rule-value")).toHaveCount(0);
+  await panel.getByText("Añadir regla", { exact: true }).click();
+  const menuOptionBox = await panel.getByRole("button", { name: "Rango de valores" }).boundingBox();
+  const menuPanelBox = await panel.boundingBox();
+  expect(menuOptionBox && menuPanelBox).toBeTruthy();
+  expect(menuOptionBox!.y + menuOptionBox!.height).toBeLessThanOrEqual(menuPanelBox!.y + menuPanelBox!.height);
+  await panel.screenshot({ path: test.info().outputPath("rule-menu.png") });
+  await panel.getByRole("button", { name: "Rango de valores" }).click();
+  const minimum = panel.getByLabel("Valor mínimo permitido");
+  const maximum = panel.getByLabel("Valor máximo permitido");
+  const minBox = await minimum.boundingBox();
+  const maxBox = await maximum.boundingBox();
+  const panelBox = await panel.boundingBox();
+  expect(minBox && maxBox && panelBox).toBeTruthy();
+  expect(minBox!.x + minBox!.width).toBeLessThanOrEqual(maxBox!.x);
+  expect(maxBox!.x + maxBox!.width).toBeLessThanOrEqual(panelBox!.x + panelBox!.width);
+  await panel.screenshot({ path: test.info().outputPath("structure-rule.png") });
 });

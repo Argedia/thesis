@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowDownNarrowWide, ArrowLeft, Hash, Layers3, Trash2 } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Input, Label, TextField, Tooltip, TooltipTrigger } from "react-aria-components";
@@ -360,6 +360,10 @@ export function EditorShell(_props: EditorShellProps) {
   const previewVariables: RuntimeVariableSnapshot[] = [];
   const boardShellRef = useRef<HTMLElement | null>(null);
   const structureConfigOverlayRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const kind = pendingRuleEditors.at(-1);
+    if (kind) structureConfigOverlayRef.current?.querySelector<HTMLInputElement>(`[data-rule-editor="${kind}"] input`)?.focus();
+  }, [pendingRuleEditors]);
   const ignoreNextOutsideCloseRef = useRef(false);
   const [structureConfigAnchor, setStructureConfigAnchor] = useState<{
     clientX: number;
@@ -1333,38 +1337,38 @@ export function EditorShell(_props: EditorShellProps) {
                         </details> : null}
                       </div>
                       {(selectedStructureDraft.minSize || selectedStructureDraft.maxSize || pendingRuleEditors.includes("size")) ? (
-                        <div className="structure-rule">
+                        <div className="structure-rule" data-rule-editor="size">
                           <div className="structure-rule-heading">
-                            <strong>{t("editorShell.ruleSizeBound")}</strong>
-                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleSizeBound") })} onClick={() => {
+                            <div className="structure-rule-title"><span className="structure-rule-icon"><Layers3 size={16} aria-hidden="true" /></span><strong>{t("editorShell.ruleSizeBound")}</strong></div>
+                            <button type="button" className="structure-rule-remove" title={t("editorShell.removeRule")} aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleSizeBound") })} onClick={() => {
                               setPendingRuleEditors((items) => items.filter((item) => item !== "size"));
                               updateStructure(selectedStructureIndex!, { minSize: "", maxSize: "" });
-                            }}>{t("editorShell.removeRule")}</button>
+                            }}><Trash2 size={15} aria-hidden="true" /></button>
                           </div>
-                          <div className="structure-draft-fields">
-                            <label>{t("editorShell.minSize")}<input type="number" min={0} value={selectedStructureDraft.minSize} onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })} placeholder={t("editorShell.noMinimum")} /></label>
-                            <label>{t("editorShell.maxSize")}<input type="number" min={0} value={selectedStructureDraft.maxSize} onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })} placeholder={t("editorShell.noMaximum")} /></label>
+                          <div className="structure-draft-fields structure-rule-fields">
+                            <label>{t("editorShell.ruleMinimum")}<input aria-label={t("editorShell.minSize")} type="number" min={0} value={selectedStructureDraft.minSize} onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })} placeholder={t("editorShell.noMinimum")} /></label>
+                            <label>{t("editorShell.ruleMaximum")}<input aria-label={t("editorShell.maxSize")} type="number" min={0} value={selectedStructureDraft.maxSize} onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })} placeholder={t("editorShell.noMaximum")} /></label>
                           </div>
                           {!selectedStructureDraft.minSize && !selectedStructureDraft.maxSize ? <p>{t("editorShell.sizeRuleEmptyHint")}</p> : null}
                           {invalidSizeRule(selectedStructureDraft) ? <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p> : null}
                         </div>
                       ) : null}
                       {(selectedStructureDraft.overrideValueDomain || pendingRuleEditors.includes("range")) ? (
-                        <div className="structure-rule">
+                        <div className="structure-rule" data-rule-editor="range">
                           <div className="structure-rule-heading">
-                            <strong>{t("editorShell.ruleValueRange")}</strong>
-                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleValueRange") })} onClick={() => {
+                            <div className="structure-rule-title"><span className="structure-rule-icon"><Hash size={16} aria-hidden="true" /></span><strong>{t("editorShell.ruleValueRange")}</strong></div>
+                            <button type="button" className="structure-rule-remove" title={t("editorShell.removeRule")} aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleValueRange") })} onClick={() => {
                               setPendingRuleEditors((items) => items.filter((item) => item !== "range"));
                               updateStructure(selectedStructureIndex!, { overrideValueDomain: false, valueDomainNumericOnly: false, valueDomainMinRaw: "", valueDomainMaxRaw: "" });
-                            }}>{t("editorShell.removeRule")}</button>
+                            }}><Trash2 size={15} aria-hidden="true" /></button>
                           </div>
-                          <div className="switch-line">
+                          <div className="structure-draft-fields structure-rule-fields">
+                            <label>{t("editorShell.ruleMinimum")}<input aria-label={t("editorShell.minValueAllowed")} type="number" value={selectedStructureDraft.valueDomainMinRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMinRaw: event.target.value })} placeholder={t("editorShell.noMin")} /></label>
+                            <label>{t("editorShell.ruleMaximum")}<input aria-label={t("editorShell.maxValueAllowed")} type="number" value={selectedStructureDraft.valueDomainMaxRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMaxRaw: event.target.value })} placeholder={t("editorShell.noMax")} /></label>
+                          </div>
+                          <div className="structure-rule-option switch-line">
                             <span>{t("editorShell.numericOnly")}</span>
                             <ToggleSwitch ariaLabel={t("editorShell.numericOnly")} checked={selectedStructureDraft.valueDomainNumericOnly} onChange={(value) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainNumericOnly: value })} />
-                          </div>
-                          <div className="structure-draft-fields">
-                            <label>{t("editorShell.minValueAllowed")}<input type="number" value={selectedStructureDraft.valueDomainMinRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMinRaw: event.target.value })} placeholder={t("editorShell.noMin")} /></label>
-                            <label>{t("editorShell.maxValueAllowed")}<input type="number" value={selectedStructureDraft.valueDomainMaxRaw} onChange={(event) => updateStructure(selectedStructureIndex!, { overrideValueDomain: true, valueDomainMaxRaw: event.target.value })} placeholder={t("editorShell.noMax")} /></label>
                           </div>
                           {!selectedStructureDraft.valueDomainNumericOnly && !selectedStructureDraft.valueDomainMinRaw && !selectedStructureDraft.valueDomainMaxRaw ? <p>{t("editorShell.rangeRuleEmptyHint")}</p> : null}
                           {invalidValueRule(selectedStructureDraft) ? <p role="alert">{t("editorShell.valueRangeInvalid")}</p> : null}
@@ -1373,8 +1377,8 @@ export function EditorShell(_props: EditorShellProps) {
                       {selectedStructureDraft.kind === "stack" && selectedStructureDraft.noLargerOnSmallerEnabled ? (
                         <div className="structure-rule">
                           <div className="structure-rule-heading">
-                            <strong>{t("editorShell.ruleDescendingStack")}</strong>
-                            <button type="button" className="structure-rule-remove" aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleDescendingStack") })} onClick={() => updateStructure(selectedStructureIndex!, { overrideNoLargerOnSmaller: false, noLargerOnSmallerEnabled: false })}>{t("editorShell.removeRule")}</button>
+                            <div className="structure-rule-title"><span className="structure-rule-icon"><ArrowDownNarrowWide size={16} aria-hidden="true" /></span><strong>{t("editorShell.ruleDescendingStack")}</strong></div>
+                            <button type="button" className="structure-rule-remove" title={t("editorShell.removeRule")} aria-label={t("editorShell.removeRuleNamed", { rule: t("editorShell.ruleDescendingStack") })} onClick={() => updateStructure(selectedStructureIndex!, { overrideNoLargerOnSmaller: false, noLargerOnSmallerEnabled: false })}><Trash2 size={15} aria-hidden="true" /></button>
                           </div>
                           <p>{t("editorShell.descendingRuleHint")}</p>
                         </div>
