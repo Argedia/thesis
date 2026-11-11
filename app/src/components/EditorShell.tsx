@@ -56,6 +56,7 @@ import type {
   StructureDraft
 } from "../features/level-editor-drafts/types";
 import { materializeDraftRules, projectRulesToDrafts } from "../features/level-editor-drafts/rules";
+import { getOperationPolicyGroups } from "../features/level-editor-drafts/operation-policy";
 import { levelToDraftSnapshot, mergeSourceLevel } from "../features/level-editor-drafts/level-document";
 import { parseCommunityLevelText } from "../features/community-levels/import-level";
 import {
@@ -530,6 +531,7 @@ export function EditorShell(_props: EditorShellProps) {
 
   const selectedStructureDraft =
     selectedStructureIndex !== null ? structureDrafts[selectedStructureIndex] ?? null : null;
+  const operationGroups = getOperationPolicyGroups(structureDrafts, operationPolicy);
 
   const createLevelFromCurrentDraft = (id: string, title: string, source = validatorSource): LevelDefinition =>
     buildLevelDefinition({
@@ -1397,30 +1399,30 @@ export function EditorShell(_props: EditorShellProps) {
                   <details className="level-editor-details">
                     <summary>{t("editorShell.operationsPolicy")}</summary>
                     <div className="operation-policy-list">
-                      {LEVEL_OPERATIONS.map((operation) => {
-                        const currentState = operationPolicy[operation];
-                        return (
-                          <div key={operation} className="operation-policy-row">
-                            <span>{translateOperationName(operation as BuilderOperation)}</span>
-                            <div className="operation-policy-state-group">
-                              {(["forbidden", "permitted", "required"] as const).map((state) => (
-                                <button
-                                  key={`${operation}-${state}`}
-                                  type="button"
-                                  className={`operation-policy-state-button${currentState === state ? " is-active" : ""}`}
-                                  onClick={() => setOperationState(operation, state)}
-                                >
-                                  {state === "forbidden"
-                                    ? t("editorShell.policyForbidden")
-                                    : state === "permitted"
-                                      ? t("editorShell.policyPermitted")
-                                      : t("editorShell.policyRequired")}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      {structureDrafts.length === 0 ? <p className="operation-policy-hint">{t("editorShell.policyNoStructures")}</p> : null}
+                      {operationGroups.map((group) => (
+                        <fieldset key={group.kind} className="operation-policy-group">
+                          <legend>{t(`editorShell.policyGroup_${group.kind}`)}</legend>
+                          {group.kind === "shared" ? <p className="operation-policy-hint">{t("editorShell.policySharedHint")}</p> : null}
+                          {group.kind === "unavailable" ? <p className="operation-policy-hint">{t("editorShell.policyUnavailableHint")}</p> : null}
+                          {group.kind === "unavailable" && group.operations.some((operation) => operationPolicy[operation] === "required") ? <p className="operation-policy-warning" role="status">{t("editorShell.policyUnavailableRequired")}</p> : null}
+                          {group.operations.map((operation) => (
+                            <label key={operation} className="operation-policy-row">
+                              <span>{translateOperationName(operation as BuilderOperation)}</span>
+                              <select
+                                value={operationPolicy[operation] ?? "forbidden"}
+                                data-state={operationPolicy[operation] ?? "forbidden"}
+                                aria-label={t("editorShell.policyForOperation", { operation: translateOperationName(operation as BuilderOperation) })}
+                                onChange={(event) => setOperationState(operation, event.target.value as LevelOperationState)}
+                              >
+                                <option value="forbidden">{t("editorShell.policyForbidden")}</option>
+                                <option value="permitted">{t("editorShell.policyPermitted")}</option>
+                                <option value="required">{t("editorShell.policyRequired")}</option>
+                              </select>
+                            </label>
+                          ))}
+                        </fieldset>
+                      ))}
                     </div>
                   </details>
 

@@ -18,7 +18,7 @@ import {
 	type VariableOperationBlockMode
 } from "./shared";
 
-const getStructureCompatibleOperations = (
+export const getStructureCompatibleOperations = (
 	structureKind: StructureKind
 ): import("../types").BuilderOperation[] => {
 	if (structureKind === "stack") {
