@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipTrigger } from "react-aria-components";
+import { RefreshCw, Search } from "lucide-react";
 import { Panel, PuzzleBoard, Screen } from "@thesis/ui-editor";
 import { getPermittedOperationsFromPolicy } from "@thesis/game-system";
 import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
 import { createEditorDraftFromLevel, saveEditorDraftRecord } from "../features/level-editor-drafts/storage";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
+import { AppDialog, AppModal } from "./ui/AppOverlay";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   difficultyOptions,
@@ -23,15 +25,20 @@ export function CommunityLevelsScreen() {
   const navigate = useNavigate();
   const [draftError, setDraftError] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const expandedLevelRef = useRef<HTMLElement | null>(null);
   const [isInitialOpen, setIsInitialOpen] = useState(false);
   const [levelText, setLevelText] = useState("");
   const [isImportingText, setIsImportingText] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const [isConstraintsOpen, setIsConstraintsOpen] = useState(false);
-  const [isSourceOpen, setIsSourceOpen] = useState(true);
-  const [isStructuresOpen, setIsStructuresOpen] = useState(true);
-  const [isDifficultyOpen, setIsDifficultyOpen] = useState(true);
-  const [isCompletionOpen, setIsCompletionOpen] = useState(true);
+  const [isSourceOpen, setIsSourceOpen] = useState(false);
+  const [isStructuresOpen, setIsStructuresOpen] = useState(false);
+  const [isDifficultyOpen, setIsDifficultyOpen] = useState(false);
+  const [isCompletionOpen, setIsCompletionOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isLevelDetailOpen, setIsLevelDetailOpen] = useState(false);
+  const [isImportMenuOpen, setIsImportMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const {
     completedLevelIds,
     completionFilter,
@@ -51,6 +58,7 @@ export function CommunityLevelsScreen() {
     setSourceFilter,
     importLevelFile,
     importLevelText,
+    refreshLevels,
     toggleDifficultyFilter,
     toggleStructureFilter
   } = useCommunityLevelsCatalog();
@@ -117,11 +125,22 @@ export function CommunityLevelsScreen() {
     setIsConstraintsOpen(false);
   }, [selectedLevel?.id]);
 
+  useEffect(() => {
+    if (!isLevelDetailOpen || !selectedLevel) return;
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        expandedLevelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isLevelDetailOpen, selectedLevel?.id]);
+
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     await importLevelFile(file);
     event.target.value = "";
+    setIsImportMenuOpen(false);
   };
 
   const isShowingGoalPreview = isGoalOpen && !isInitialOpen;
@@ -145,53 +164,99 @@ export function CommunityLevelsScreen() {
           eyebrow={t("menu.community")}
           title={t("preview.findFunToPlay")}
           className="community-topbar"
+          actions={(
+            <div className="community-header-actions">
+              <button type="button" aria-haspopup="dialog" onClick={() => setIsImportMenuOpen(true)}>
+                {t("preview.importLevel")}
+              </button>
+              <select
+                className="sort-select"
+                aria-label={t("preview.sortLevels")}
+                value={sortMode}
+                onChange={(event) => setSortMode(event.target.value as SortMode)}
+              >
+                <option value="newest">{t("preview.sortNewest")}</option>
+                <option value="difficulty">{t("preview.sortDifficulty")}</option>
+                <option value="title">{t("preview.sortTitle")}</option>
+              </select>
+              <button
+                type="button"
+                className={isFiltersOpen ? "catalog-filter-trigger is-active" : "catalog-filter-trigger"}
+                aria-expanded={isFiltersOpen}
+                aria-controls="catalog-filters"
+                onClick={() => setIsFiltersOpen((current) => !current)}
+              >
+                {t("preview.filters")}
+              </button>
+            </div>
+          )}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,.levelscript,application/json,text/plain"
+          onChange={(event) => void handleImport(event)}
+          hidden
         />
 
-        <section className="catalog-topbar" {...tutorialAnchorProps("community-topbar")}>
-          <input
-            className="search-input"
-            type="text"
-            placeholder={t("preview.searchLevels")}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <button type="button" onClick={() => fileInputRef.current?.click()}>
-            {t("preview.importLevel")}
-          </button>
-          <select
-            className="sort-select"
-            value={sortMode}
-            onChange={(event) => setSortMode(event.target.value as SortMode)}
-          >
-            <option value="newest">{t("preview.sortNewest")}</option>
-            <option value="difficulty">{t("preview.sortDifficulty")}</option>
-            <option value="title">{t("preview.sortTitle")}</option>
-          </select>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,.levelscript,application/json,text/plain"
-            onChange={(event) => void handleImport(event)}
-            hidden
-          />
-        </section>
+        <AppModal isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} className="community-search-modal">
+          <AppDialog title={t("preview.searchLevels")} className="community-search-dialog">
+            <input
+              autoFocus
+              className="search-input"
+              type="search"
+              placeholder={t("preview.searchLevels")}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <div className="app-dialog-actions">
+              <button type="button" className="app-dialog-button" onClick={() => setIsSearchOpen(false)}>{t("common.ok")}</button>
+            </div>
+          </AppDialog>
+        </AppModal>
 
-        <details className="catalog-text-import">
-          <summary>{t("preview.pasteLevel")}</summary>
-          <label>
-            {t("preview.pasteLevelHint")}
-            <textarea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
-          </label>
-          <button type="button" disabled={!levelText.trim() || isImportingText} onClick={() => {
-            setIsImportingText(true);
-            void importLevelText(levelText).then((imported) => { if (imported) setLevelText(""); }).finally(() => setIsImportingText(false));
-          }}>{t("preview.importLevel")}</button>
-        </details>
+        <AppModal isOpen={isImportMenuOpen} onOpenChange={setIsImportMenuOpen} className="community-import-modal">
+          <AppDialog title={t("preview.importLevel")} className="community-import-dialog">
+            <button type="button" className="community-import-file" onClick={() => fileInputRef.current?.click()}>
+              {t("preview.importFromFile")}
+            </button>
+            <label className="community-import-text">
+              <span>{t("preview.pasteLevel")}</span>
+              <small>{t("preview.pasteLevelHint")}</small>
+              <textarea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
+            </label>
+            <div className="app-dialog-actions">
+              <button type="button" className="app-dialog-button secondary" onClick={() => setIsImportMenuOpen(false)}>
+                {t("common.cancel")}
+              </button>
+              <button type="button" className="app-dialog-button" disabled={!levelText.trim() || isImportingText} onClick={() => {
+              setIsImportingText(true);
+              void importLevelText(levelText).then((imported) => {
+                if (imported) {
+                  setLevelText("");
+                  setIsImportMenuOpen(false);
+                }
+              }).finally(() => setIsImportingText(false));
+              }}>{t("preview.importLevel")}</button>
+            </div>
+          </AppDialog>
+        </AppModal>
 
         {errorMessage || draftError ? <p className="error-banner" role="alert">{errorMessage || draftError}</p> : null}
 
         <section className="catalog-layout catalog-layout--full">
-          <aside className="filters-column" {...tutorialAnchorProps("community-filters")}>
+          <nav className="catalog-action-rail" aria-label={t("menu.community")}>
+            <button type="button" className="catalog-rail-button" onClick={() => setIsSearchOpen(true)} aria-label={t("preview.searchLevels")} title={t("preview.searchLevels")}>
+              <Search size={24} aria-hidden />
+            </button>
+            <button type="button" className="catalog-rail-button" onClick={() => void refreshLevels()} aria-label={t("preview.refreshLevels")} title={t("preview.refreshLevels")}>
+              <RefreshCw size={24} aria-hidden />
+            </button>
+          </nav>
+          {isFiltersOpen ? (
+          <AppModal isOpen={isFiltersOpen} onOpenChange={setIsFiltersOpen} className="community-filter-modal">
+          <AppDialog aria-label={t("preview.filters")} className="community-filter-dialog">
+          <aside id="catalog-filters" className="filters-column" {...tutorialAnchorProps("community-filters")}>
             <div className="filter-card">
               <div className="filter-card-header">
                 <div>
@@ -203,10 +268,6 @@ export function CommunityLevelsScreen() {
                     {t("preview.clearAllFilters")}
                   </button>
                 ) : null}
-              </div>
-
-              <div className="filter-results-summary">
-                <span className="mini-tag">{t("preview.matchingLevels", { count: filteredLevels.length })}</span>
               </div>
 
               {hasActiveFilters ? (
@@ -224,7 +285,7 @@ export function CommunityLevelsScreen() {
             </div>
 
             <div className="filter-card">
-              <button type="button" className="filter-section-header" onClick={() => setIsSourceOpen((current) => !current)}>
+              <button type="button" className="filter-section-header" aria-expanded={isSourceOpen} aria-controls="catalog-source-options" onClick={() => setIsSourceOpen((current) => !current)}>
                 <span>{t("preview.levelSource")}</span>
                 <span className="filter-section-meta">
                   <span className="mini-tag">{sourceFilter === "all" ? t("preview.source.all") : t(`preview.source.${sourceFilter}`)}</span>
@@ -232,11 +293,13 @@ export function CommunityLevelsScreen() {
                 </span>
               </button>
               {isSourceOpen ? (
-                <div className="filter-option-list">
+                <div id="catalog-source-options" className="filter-option-list" role="radiogroup" aria-label={t("preview.levelSource")}>
                   {sourceOptions.map((optionId) => (
                     <button
                       key={optionId}
                       type="button"
+                      role="radio"
+                      aria-checked={sourceFilter === optionId}
                       className={sourceFilter === optionId ? "filter-option-button active" : "filter-option-button"}
                       onClick={() => setSourceFilter(optionId)}
                     >
@@ -254,7 +317,7 @@ export function CommunityLevelsScreen() {
             </div>
 
             <div className="filter-card">
-              <button type="button" className="filter-section-header" onClick={() => setIsStructuresOpen((current) => !current)}>
+              <button type="button" className="filter-section-header" aria-expanded={isStructuresOpen} aria-controls="catalog-structure-options" onClick={() => setIsStructuresOpen((current) => !current)}>
                 <span>{t("preview.structuresUsed")}</span>
                 <span className="filter-section-meta">
                   {structureFilters.length > 0 ? <span className="mini-tag">{structureFilters.length}</span> : null}
@@ -262,11 +325,13 @@ export function CommunityLevelsScreen() {
                 </span>
               </button>
               {isStructuresOpen ? (
-                <div className="filter-option-list">
+                <div id="catalog-structure-options" className="filter-option-list" role="group" aria-label={t("preview.structuresUsed")}>
                   {structureOptions.map((tag) => (
                     <button
                       key={tag}
                       type="button"
+                      role="checkbox"
+                      aria-checked={structureFilters.includes(tag)}
                       className={structureFilters.includes(tag) ? "filter-option-button active" : "filter-option-button"}
                       onClick={() => toggleStructureFilter(tag)}
                     >
@@ -284,7 +349,7 @@ export function CommunityLevelsScreen() {
             </div>
 
             <div className="filter-card">
-              <button type="button" className="filter-section-header" onClick={() => setIsDifficultyOpen((current) => !current)}>
+              <button type="button" className="filter-section-header" aria-expanded={isDifficultyOpen} aria-controls="catalog-difficulty-options" onClick={() => setIsDifficultyOpen((current) => !current)}>
                 <span>{t("preview.difficulty")}</span>
                 <span className="filter-section-meta">
                   {difficultyFilters.length > 0 ? <span className="mini-tag">{difficultyFilters.length}</span> : null}
@@ -292,11 +357,13 @@ export function CommunityLevelsScreen() {
                 </span>
               </button>
               {isDifficultyOpen ? (
-                <div className="filter-option-list">
+                <div id="catalog-difficulty-options" className="filter-option-list" role="group" aria-label={t("preview.difficulty")}>
                   {difficultyOptions.map((difficulty) => (
                     <button
                       key={difficulty.id}
                       type="button"
+                      role="checkbox"
+                      aria-checked={difficultyFilters.includes(difficulty.id)}
                       className={difficultyFilters.includes(difficulty.id) ? "filter-option-button active" : "filter-option-button"}
                       onClick={() => toggleDifficultyFilter(difficulty.id)}
                     >
@@ -314,7 +381,7 @@ export function CommunityLevelsScreen() {
             </div>
 
             <div className="filter-card">
-              <button type="button" className="filter-section-header" onClick={() => setIsCompletionOpen((current) => !current)}>
+              <button type="button" className="filter-section-header" aria-expanded={isCompletionOpen} aria-controls="catalog-completion-options" onClick={() => setIsCompletionOpen((current) => !current)}>
                 <span>{t("preview.completion")}</span>
                 <span className="filter-section-meta">
                   <span className="mini-tag">
@@ -326,7 +393,7 @@ export function CommunityLevelsScreen() {
                 </span>
               </button>
               {isCompletionOpen ? (
-                <div className="filter-option-list">
+                <div id="catalog-completion-options" className="filter-option-list" role="radiogroup" aria-label={t("preview.completion")}>
                   {[
                     ["all", t("preview.completionOption.all")],
                     ["completed", t("preview.completionOption.completed")],
@@ -335,6 +402,8 @@ export function CommunityLevelsScreen() {
                     <button
                       key={id}
                       type="button"
+                      role="radio"
+                      aria-checked={completionFilter === id}
                       className={completionFilter === id ? "filter-option-button active" : "filter-option-button"}
                       onClick={() => setCompletionFilter(id as CompletionFilter)}
                     >
@@ -351,6 +420,9 @@ export function CommunityLevelsScreen() {
               ) : null}
             </div>
           </aside>
+          </AppDialog>
+          </AppModal>
+          ) : null}
 
           <section className="levels-column" {...tutorialAnchorProps("community-level-list")}>
             {filteredLevels.length === 0 ? (
@@ -364,12 +436,55 @@ export function CommunityLevelsScreen() {
                   const isSelected = selectedLevel?.id === level.id;
 
                   return (
-                    <button
+                    <article
                       key={level.id}
-                      type="button"
+                      ref={isLevelDetailOpen && isSelected ? expandedLevelRef : undefined}
                       className={isSelected ? "level-card selected" : "level-card"}
-                      onClick={() => setSelectedLevel(level)}
+                      onClick={isLevelDetailOpen && isSelected ? () => setIsLevelDetailOpen(false) : undefined}
                     >
+                      {isLevelDetailOpen && isSelected ? (
+                        <div className="level-card-expanded">
+                          <div className="level-card-expanded-header">
+                            <div>
+                              <h2>{level.title}</h2>
+                            </div>
+                            <span className="difficulty-pill">
+                              {t("preview.difficulty")}:&nbsp;
+                              {renderDifficultyStars(level.metadata.difficulty)}
+                            </span>
+                          </div>
+                          <p>{level.metadata.description ?? t("preview.communityChallenge")}</p>
+                          <div className="tag-row">
+                            {level.metadata.structuresUsed.map((structure) => (
+                              <span key={structure} className="mini-tag">{t(`structures.${structure}`)}</span>
+                            ))}
+                            <span className="mini-tag">
+                              {t("preview.constraintsSummary", {
+                                steps: level.constraints.maxSteps,
+                                operations: getPermittedOperationsFromPolicy(level.constraints.operationPolicy).length
+                              })}
+                            </span>
+                          </div>
+                          <div className="level-card-expanded-board">
+                            <PuzzleBoard structures={level.initialState} variables={[]} heapObjects={[]} events={[]} isPreview />
+                          </div>
+                          <div className="level-card-expanded-actions">
+                            <Link
+                              className="menu-link preview-play-link"
+                              to={`${APP_ROUTES.play}/${level.id}`}
+                              state={{ returnTo: APP_ROUTES.play }}
+                              onClick={(event) => event.stopPropagation()}
+                              {...tutorialAnchorProps("community-preview-play")}
+                            >
+                              {t("actions.play")}
+                            </Link>
+                          </div>
+                        </div>
+                      ) : (
+                      <button type="button" className="level-card-select" onClick={() => {
+                        setSelectedLevel(level);
+                        setIsLevelDetailOpen(true);
+                      }}>
                       <div className="level-card-header">
                         <span
                           className="difficulty-pill"
@@ -392,19 +507,35 @@ export function CommunityLevelsScreen() {
                           </span>
                         ))}
                       </div>
+                      <span className="level-card-summary">
+                        {t("preview.cardSummary", { steps: level.constraints.maxSteps })}
+                      </span>
                       <span className="author-label">
                         {level.metadata.author ?? t("preview.communityBuilder")}
                       </span>
-                    </button>
+                      </button>
+                      )}
+                    </article>
                   );
                 })}
               </div>
             )}
           </section>
-          <aside className="preview-sheet preview-column" {...tutorialAnchorProps("community-preview")}>
+          {isLevelDetailOpen && selectedLevel ? (
+          <aside className="preview-sheet preview-column legacy-community-preview" {...tutorialAnchorProps("community-preview")}>
+            <div className="preview-drawer-heading">
+              <p className="eyebrow">{t("preview.levelPreview")}</p>
+              <button
+                type="button"
+                className="preview-close-button"
+                onClick={() => setIsLevelDetailOpen(false)}
+                aria-label={t("preview.closePreview")}
+              >
+                ×
+              </button>
+            </div>
             {selectedLevel ? (
               <div className="preview-content">
-                <p className="eyebrow">{t("preview.levelPreview")}</p>
                 <div className="preview-header">
                   <div>
                     <h2>{selectedLevel.title}</h2>
@@ -432,11 +563,20 @@ export function CommunityLevelsScreen() {
                   </span>
                 </div>
 
+                <Link
+                  className="menu-link preview-play-link"
+                  to={`${APP_ROUTES.play}/${selectedLevel.id}`}
+                  state={{ returnTo: APP_ROUTES.play }}
+                  {...tutorialAnchorProps("community-preview-play")}
+                >
+                  {t("actions.play")}
+                </Link>
+
                 <div className="preview-board-shell">
                   <div className="preview-board-toolbar">
-                    <span className="preview-board-toolbar-label">Start and Goal</span>
+                    <span className="preview-board-toolbar-label">{t("preview.startAndGoal")}</span>
                     <TooltipTrigger delay={180} closeDelay={80}>
-                      <div className="preview-state-toggle" aria-label="Preview state selector">
+                      <div className="preview-state-toggle" aria-label={t("preview.startAndGoal")}>
                         <button
                           type="button"
                           className={`preview-state-toggle-option${!isShowingGoalPreview ? " is-active" : ""}`}
@@ -446,7 +586,7 @@ export function CommunityLevelsScreen() {
                             setIsGoalOpen(false);
                           }}
                         >
-                          Initial
+                          {t("preview.initialState")}
                         </button>
                         <button
                           type="button"
@@ -457,7 +597,7 @@ export function CommunityLevelsScreen() {
                             setIsInitialOpen(false);
                           }}
                         >
-                          Goal
+                          {t("preview.goalState")}
                         </button>
                       </div>
                       <Tooltip className="app-tooltip">
@@ -515,22 +655,10 @@ export function CommunityLevelsScreen() {
                     }
                   }}>{t("preview.editAsDraft")}</button>
                 ) : null}
-                <Link
-                  className="menu-link preview-play-link"
-                  to={`${APP_ROUTES.play}/${selectedLevel.id}`}
-                  state={{ returnTo: APP_ROUTES.play }}
-                  {...tutorialAnchorProps("community-preview-play")}
-                >
-                  {t("actions.play")}
-                </Link>
               </div>
-            ) : (
-              <div className="preview-content">
-                <p className="eyebrow">{t("preview.levelPreview")}</p>
-                <p>{t("preview.selectLevelToSeeDetails")}</p>
-              </div>
-            )}
+            ) : null}
           </aside>
+          ) : null}
         </section>
       </div>
     </Screen>
