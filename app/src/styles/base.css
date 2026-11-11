@@ -71,20 +71,20 @@ button:disabled {
 	position: fixed;
 	left: 1rem;
 	bottom: 1rem;
-	z-index: 55;
+	z-index: var(--z-floating);
 	width: 60px;
 	height: 60px;
 	padding: 0;
-	border: 2px solid #b9d4ea;
+	border: 2px solid var(--color-border-interactive);
 	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.96);
-	color: #355070;
+	background: var(--color-surface-glass);
+	color: var(--color-text);
 	font-size: 1.9rem;
 	font-weight: 900;
 	line-height: 1;
 	box-shadow: 0 16px 32px rgba(53, 80, 112, 0.18);
 	backdrop-filter: blur(10px);
-	transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+	transition: transform var(--motion-standard), box-shadow var(--motion-standard), background-color var(--motion-standard);
 }
 
 .app-help-fab:hover {
@@ -96,17 +96,17 @@ button:disabled {
 	position: fixed;
 	right: 1rem;
 	bottom: 1rem;
-	z-index: 55;
+	z-index: var(--z-floating);
 	width: 60px;
 	height: 60px;
 	padding: 0;
-	border: 2px solid #b9d4ea;
+	border: 2px solid var(--color-border-interactive);
 	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.96);
-	color: #355070;
+	background: var(--color-surface-glass);
+	color: var(--color-text);
 	box-shadow: 0 16px 32px rgba(53, 80, 112, 0.18);
 	backdrop-filter: blur(10px);
-	transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+	transition: transform var(--motion-standard), box-shadow var(--motion-standard), background-color var(--motion-standard);
 }
 
 .app-info-fab:hover {
@@ -118,7 +118,7 @@ button:disabled {
 	position: fixed;
 	top: 1rem;
 	left: 1rem;
-	z-index: 40;
+	z-index: var(--z-dock);
 }
 
 .app-language-options {
@@ -126,7 +126,7 @@ button:disabled {
 	gap: 0.35rem;
 	padding: 0.25rem;
 	border: 1px solid rgba(170, 198, 223, 0.9);
-	border-radius: 999px;
+	border-radius: var(--radius-pill);
 	background: rgba(255, 255, 255, 0.7);
 	box-shadow: 0 12px 28px rgba(53, 80, 112, 0.1);
 	backdrop-filter: blur(10px);
@@ -137,16 +137,16 @@ button:disabled {
 	min-height: 2.1rem;
 	padding: 0.3rem 0.75rem;
 	border: 0;
-	border-radius: 999px;
+	border-radius: var(--radius-pill);
 	background: transparent;
-	color: #5a7691;
+	color: var(--color-text-subtle);
 	font-size: 0.84rem;
 	font-weight: 800;
 }
 
 .app-language-button.active {
-	background: #dfeeff;
-	color: #21406b;
+	background: var(--color-surface-selected);
+	color: var(--color-text-strong);
 }
 
 .app-modal-overlay {
@@ -165,7 +165,7 @@ button:disabled {
 }
 
 .app-popover {
-	z-index: 60;
+	z-index: var(--z-popover);
 }
 
 .app-dialog {
