@@ -66,6 +66,11 @@ test("author rules synchronize between code and visual controls", async ({ page 
   await expect(page.getByRole("alert")).toContainText('Unknown structure "Missing"');
   await page.getByLabel("Minimum allowed value").fill("3");
   await expect(source).toHaveValue(invalid);
+  await source.fill("validator Demo { onComplete { for (item of [1, 2]) { assert(item); } } }");
+  await expect(page.getByRole("alert")).toContainText("assert expects a boolean");
+  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeDisabled();
+  await source.fill("validator Demo { onComplete { for (item of [1, 2]) { assert(item > 0); } } }");
+  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeEnabled();
 });
 
 test("pasted LevelScript preserves the starter program and plays visually", async ({ page }) => {

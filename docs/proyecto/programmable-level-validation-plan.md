@@ -96,10 +96,10 @@ visual.
 
 - [x] T1. Añadir bloque `rules` a LevelScript, AST y formatter. Reglas:
       `sizeBound`, `valueRange`, `descendingStack`.
-- [~] T2. Comprobar semántica contra estructuras del nivel: existencia, tipo de
-      pila y rangos válidos; devolver línea/columna. Se comprueban nombres,
-      aridad, tipos estáticos básicos y variables sobre estructuras; los datos
-      dinámicos se siguen comprobando durante la ejecución.
+- [x] T2. Comprobar semántica contra estructuras del nivel: existencia, tipo de
+      pila y rangos válidos; devolver línea/columna. Se infieren tipos para toda
+      la gramática admitida, incluidos arreglos y variables de bucles. Los
+      valores dinámicos se comprueban también durante la ejecución.
 - [x] T3. Convertir AST `rules` a `constraints.rules` al guardar, exportar y
       probar un borrador; rechazar divergencias al importar y al cargar.
 - [x] T4. Sincronizar reglas y controles en ambas direcciones cuando el código

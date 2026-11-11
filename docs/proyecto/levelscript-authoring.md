@@ -47,8 +47,17 @@ The currently supported rules are `sizeBound`, `valueRange`, and
 `afterStep` runs after each visible instruction; `onComplete` runs after the
 base visual goal matches. Available functions: `empty`, `equals`, `descending`,
 `contains`, and `count`. The interpreter is bounded and cannot access host
-APIs. Author diagnostics check syntax, known names, function arity and some
-static types; dynamic values are checked during execution.
+APIs. Author diagnostics check names, properties, function signatures and
+expression types throughout the supported grammar, including loop variables
+and nested arrays. They reject operations whose possible types cannot work.
+Structure values may contain numbers, strings or booleans, so operations on
+mixed or otherwise dynamic values are also checked during execution. A type
+check cannot predict which values the player will insert.
+
+`event` may be `null`; use `if (event != null)` before reading its `type`,
+`structureId` or `value`. The latter two fields may be absent for some events;
+reading an absent property raises a validator error. An operation counter is
+available in `metrics.operationUsage` only after that operation has occurred.
 
 In the visual editor, open **Complete LevelScript** in the board settings to edit
 the whole document. Valid edits update the visual draft; incomplete text remains
