@@ -41,6 +41,8 @@
 	--font-size-md: 1rem;
 	--font-size-lg: 1.25rem;
 	--z-raised: 20;
+	--z-sticky-nested: 19;
+	--z-sticky: 20;
 	--z-dock: 40;
 	--z-floating: 55;
 	--z-popover: 60;

@@ -217,7 +217,7 @@
 .catalog-topbar {
 	position: sticky;
 	top: calc(76px + 0.9rem);
-	z-index: 19;
+	z-index: var(--z-sticky-nested);
 	display: grid;
 	grid-template-columns: auto auto auto;
 	justify-content: end;
@@ -316,7 +316,7 @@
 .community-topbar {
 	position: sticky;
 	top: 0;
-	z-index: 20;
+	z-index: var(--z-sticky);
 	padding: 0.85rem 1rem;
 	margin-bottom: 0;
 	background:
