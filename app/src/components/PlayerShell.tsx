@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   type EngineEvent,
@@ -22,6 +21,7 @@ import {
   type TabBarItem
 } from "@thesis/ui-editor";
 import { APP_ROUTES } from "../types/routes";
+import { ScreenHeader } from "./ui/ScreenHeader";
 import { useUiLayoutStore } from "../store/useUiLayoutStore";
 
 const transferProgram: ProgramDefinition = {
@@ -189,15 +189,12 @@ export function PlayerShell(_props: PlayerShellProps) {
   return (
     <Screen mode="player">
       <div className="player-shell">
-        <header className="topbar">
-          <Link className="back-link" to={APP_ROUTES.home}>
-            {t("common.menu")}
-          </Link>
-          <div>
-            <p className="eyebrow">{t("player.mode")}</p>
-            <h1>{level?.title ?? t("player.status.loading")}</h1>
-          </div>
-        </header>
+        <ScreenHeader
+          backLabel={t("common.menu")}
+          backTo={APP_ROUTES.home}
+          eyebrow={t("player.mode")}
+          title={level?.title ?? t("player.status.loading")}
+        />
 
         <section className="player-status">
           <p>{status}</p>
