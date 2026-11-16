@@ -774,7 +774,7 @@
 	padding: 1rem;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 960px) {
 	.campaign-world-strip {
 		padding: 0.75rem;
 	}

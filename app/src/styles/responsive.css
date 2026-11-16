@@ -1,4 +1,4 @@
-@media (max-width: 1380px) {
+@media (max-width: 1280px) {
 	.catalog-layout--full {
 		grid-template-columns: minmax(0, 1fr);
 	}

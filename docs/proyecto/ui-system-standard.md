@@ -25,7 +25,7 @@ Use semantic tokens instead of raw values for new shared UI.
 | Shape | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl` |
 | Elevation | `--shadow-sm`, `--shadow-md` |
 
-New responsive work uses `--breakpoint-sm`, `--breakpoint-md`, and `--breakpoint-lg` as the design reference. CSS media queries still require literal values until custom-media support is adopted.
+New responsive work uses `--breakpoint-sm` (640px), `--breakpoint-md` (960px), and `--breakpoint-lg` (1280px) as the design reference. CSS media queries still require literal values until custom-media support is adopted. Do not add one-off viewport breakpoints without a documented component constraint.
 
 ## Primitives
 
