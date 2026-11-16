@@ -14,7 +14,13 @@
 
 .community-shell {
 	gap: 0.9rem;
-	overflow: hidden;
+	overflow: auto;
+	scrollbar-gutter: stable;
+}
+
+.settings-shell {
+	overflow: auto;
+	scrollbar-gutter: stable;
 }
 
 .play-shell {
@@ -309,8 +315,8 @@
 .catalog-layout--full {
 	flex: 1 1 auto;
 	grid-template-columns: 68px minmax(0, 1fr);
-	align-items: stretch;
-	min-height: 0;
+	align-items: start;
+	min-height: auto;
 }
 
 .community-topbar {

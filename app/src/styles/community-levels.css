@@ -50,10 +50,7 @@
 }
 
 .levels-column {
-	height: 100%;
-	overflow: auto;
-	padding: 1rem 0.5rem;
-	scroll-padding: 1rem 0;
+	padding: 1rem 0.5rem 2rem;
 }
 
 .legacy-community-preview {
@@ -115,9 +112,7 @@
 	position: relative;
 	order: 4;
 	width: min(860px, 100%);
-	max-height: calc(100dvh - 14rem);
 	margin: 0 auto;
-	overflow: auto;
 	border-radius: 24px;
 	box-shadow: 0 16px 36px rgba(53, 80, 112, 0.14);
 }

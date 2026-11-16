@@ -57,6 +57,17 @@ Avoid styling a link as a button unless navigation is the action. Avoid a raw `b
 4. One primary action per panel. Secondary actions group together.
 5. Containers represent hierarchy, not decoration. Do not wrap every section in a rounded border.
 
+### Scroll ownership
+
+One screen-level owner scrolls normal content. Do not place an independently scrolling list inside a scrolling page merely to keep a header visible.
+
+| Surface | Scroll owner | Exception |
+| --- | --- | --- |
+| Menu, settings, catalog, campaign, draft list | Screen shell | Modal bodies only when content exceeds the viewport. |
+| Level player, editor | Fixed workspace shell | Independent IDE/output panes, logs, and canvases may scroll because they are concurrent work surfaces. |
+
+Sticky headers belong to their screen scroll owner. On mobile, expandable panels grow into the screen scroll region; never cap them with a fixed height that hides controls.
+
 ## Accessibility acceptance
 
 - Keyboard focus visible for every action.

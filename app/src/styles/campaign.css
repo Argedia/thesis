@@ -533,13 +533,13 @@
 }
 
 .campaign-world-sidepanel {
-	min-height: 0;
+	min-height: max-content;
 	border: 2px solid #cfe3f5;
 	border-radius: 30px;
 	background: #f8fbff;
 	overflow: hidden;
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-rows: auto;
 }
 
 .campaign-world-sidepanel.is-disabled {
@@ -669,8 +669,6 @@
 }
 
 .campaign-sidepanel-content {
-	min-height: 0;
-	overflow: auto;
 	padding: 0.85rem;
 	display: grid;
 	gap: 0.85rem;
@@ -813,7 +811,7 @@
 	}
 
 	.campaign-world-sidepanel.open {
-		max-height: 360px;
+		max-height: none;
 	}
 
 }
