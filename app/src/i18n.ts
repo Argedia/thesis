@@ -434,6 +434,7 @@ const resources = {
 			editorShell: {
 				save: "Save",
 				untitledLevel: "Untitled level",
+				defaultDescription: "New level",
 				testDraftName: "Test draft",
 				loadingDraft: "Loading draft...",
 				readyStatus: "Editor ready. Everything disabled by default.",
@@ -1104,6 +1105,7 @@ const resources = {
 			editorShell: {
 				save: "Guardar",
 				untitledLevel: "Nivel sin nombre",
+				defaultDescription: "Nuevo nivel",
 				testDraftName: "Borrador de prueba",
 				loadingDraft: "Cargando borrador...",
 				readyStatus: "Editor listo. Todo desactivado por defecto.",

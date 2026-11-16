@@ -66,9 +66,9 @@ export function EditorDraftsScreen() {
     <Screen mode="editor">
       <main className="editor-drafts-shell">
         <ScreenHeader
-          backLabel="Menu"
+          backLabel={t("common.menu")}
           backTo={APP_ROUTES.home}
-          eyebrow="Editor"
+          eyebrow={t("menu.editor")}
           title={t("drafts.title")}
           className="editor-drafts-topbar"
           tutorialAnchorId="editor-drafts-topbar"

@@ -40,7 +40,7 @@ import type { DataNodeInput, StructureSnapshot } from "@thesis/core-engine";
 import { parseLevelDefinition } from "@thesis/storage";
 import type { RuntimeVariableSnapshot } from "../features/play-session/types";
 import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
-import { translateOperationName } from "../i18n-helpers";
+import { t as translate, translateOperationName } from "../i18n-helpers";
 import { IdePanel } from "../features/play-ui/IdePanel";
 import { BoardPanel } from "../features/play-ui/BoardPanel";
 import { useDialogManager } from "../features/play-ui/useDialogManager";
@@ -278,8 +278,8 @@ const buildLevelDefinition = (options: {
       source: "my-levels",
       structuresUsed,
       difficulty: options.difficulty,
-      author: options.author || "You",
-      description: options.description || "Nuevo nivel"
+      author: options.author || translate("preview.communityBuilder"),
+      description: options.description || translate("editorShell.defaultDescription")
     },
     ...(options.validatorSource.trim().length > 0
       ? {
@@ -1114,7 +1114,7 @@ export function EditorShell(_props: EditorShellProps) {
               onClick={() => navigate(returnTo)}
             />
             <div className="level-editor-title-group">
-              <p className="eyebrow">Editor</p>
+              <p className="eyebrow">{t("menu.editor")}</p>
               <h1>{draftName}</h1>
             </div>
           </div>
@@ -1631,7 +1631,7 @@ export function EditorShell(_props: EditorShellProps) {
                         <input value={author} onChange={(event) => setAuthor(event.target.value)} />
                       </label>
                       <label>
-                        Dificultad
+                        {t("preview.difficulty")}
                         <input
                           type="number"
                           min={0}

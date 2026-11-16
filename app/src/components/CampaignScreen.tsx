@@ -981,9 +981,9 @@ export function CampaignScreen() {
                   </>
                 ) : (
                   <>
-                    <p className="eyebrow">Nodo seleccionado</p>
-                    <h2>Selecciona un nodo</h2>
-                    <p>Haz click en un nivel para mover el avatar y abrir sus detalles.</p>
+                    <p className="eyebrow">{campaignCopy.selectedNodeEyebrow}</p>
+                    <h2>{campaignCopy.noSelectionTitle}</h2>
+                    <p>{campaignCopy.noSelectionBody}</p>
                   </>
                 )}
               </section>

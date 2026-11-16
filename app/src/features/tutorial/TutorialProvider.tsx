@@ -959,7 +959,7 @@ const InlineTutorialCoach = ({
           type="button"
           className="inline-tutorial-overlay-capture"
           onClick={handleOverlayClick}
-          aria-label={state.nextLabel ?? "Continue"}
+          aria-label={state.nextLabel ?? translate("tutorials.common.next")}
         />
       ) : null}
       {blockerStyles ? (
