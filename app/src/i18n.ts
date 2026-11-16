@@ -89,6 +89,8 @@ const resources = {
 			},
 			common: {
 				back: "Back",
+				openHelpGuide: "Open help guide",
+				helpFabTooltip: "Need help? Start the guide.",
 				menu: "Menu",
 				levels: "Levels",
 				loadingLevel: "Loading level",
@@ -760,6 +762,8 @@ const resources = {
 			},
 			common: {
 				back: "Volver",
+				openHelpGuide: "Abrir guía de ayuda",
+				helpFabTooltip: "¿Necesitas ayuda? Inicia la guía.",
 				menu: "Menú",
 				levels: "Niveles",
 				loadingLevel: "Cargando nivel",

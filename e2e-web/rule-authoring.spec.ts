@@ -1,6 +1,47 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+for (const locale of [
+  {
+    language: "en",
+    menuTitle: "Data Structure Tool",
+    helpLabel: "Open help guide",
+    editorEyebrow: "Level Editor",
+    draftsTitle: "My levels",
+    campaignTitle: "Linear data structures"
+  },
+  {
+    language: "es",
+    menuTitle: "Herramienta de Estructuras de Datos",
+    helpLabel: "Abrir guía de ayuda",
+    editorEyebrow: "Editor de Niveles",
+    draftsTitle: "Mis niveles",
+    campaignTitle: "Estructuras de datos lineales"
+  }
+] as const) {
+  test(`core navigation renders in ${locale.language}`, async ({ page }) => {
+    await page.addInitScript((language) => {
+      localStorage.setItem("visual-data-structures-language", language);
+      localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+        "app-home-basics": true,
+        "editor-drafts-basics": true,
+        "campaign-world-basics": true
+      } }));
+    }, locale.language);
+
+    await page.goto("/#/");
+    await expect(page.getByRole("heading", { name: locale.menuTitle })).toBeVisible();
+    await expect(page.getByRole("button", { name: locale.helpLabel })).toBeVisible();
+
+    await page.goto("/#/editor");
+    await expect(page.getByText(locale.editorEyebrow, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: locale.draftsTitle })).toBeVisible();
+
+    await page.goto("/#/campaign");
+    await expect(page.getByRole("heading", { name: locale.campaignTitle })).toBeVisible();
+  });
+}
+
 test("author rules synchronize between code and visual controls", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("visual-data-structures-language", "en");
