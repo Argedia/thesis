@@ -68,6 +68,15 @@ One screen-level owner scrolls normal content. Do not place an independently scr
 
 Sticky headers belong to their screen scroll owner. On mobile, expandable panels grow into the screen scroll region; never cap them with a fixed height that hides controls.
 
+### Editor CSS ownership
+
+| File | Owns |
+| --- | --- |
+| `editor-shell.css` | Editor page header, stage layout, draft list. |
+| `editor-board.css` | Board configuration, structure preview, board-specific controls. |
+| `editor-ide.css` | Program workbench, palettes, blocks, command palette, output. |
+| `editor-authoring.css` | Metadata, restrictions, validation, authoring form controls. |
+
 ## Accessibility acceptance
 
 - Keyboard focus visible for every action.
