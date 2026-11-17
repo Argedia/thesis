@@ -225,7 +225,7 @@ button:disabled {
 	padding-left: 1.2rem;
 	display: grid;
 	gap: 0.45rem;
-	color: #55748b;
+	color: var(--color-text-muted);
 	font-weight: 700;
 	line-height: 1.45;
 }
@@ -284,8 +284,8 @@ button:disabled {
 	padding: 0.75rem 0.9rem;
 	border: 1px solid #c9d6e3;
 	border-radius: 14px;
-	background: #f8fbff;
-	color: #355070;
+	background: var(--color-surface-muted);
+	color: var(--color-text);
 	font: inherit;
 }
 

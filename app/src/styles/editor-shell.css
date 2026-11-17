@@ -55,7 +55,7 @@
 	margin: 0;
 	font-size: clamp(1.25rem, 2vw, 2.05rem);
 	line-height: 1.08;
-	color: #355070;
+	color: var(--color-text);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -68,18 +68,18 @@
 	border-radius: 10px;
 	padding: 0.45rem 0.65rem;
 	font: inherit;
-	color: #355070;
-	background: #ffffff;
+	color: var(--color-text);
+	background: var(--color-surface);
 }
 
 .level-editor-actions button:not(.toggle-switch-ra),
 .structure-draft-card button:not(.toggle-switch-ra),
 .level-editor-side button:not(.toggle-switch-ra) {
-	border: 1px solid #9ec5e5;
+	border: 1px solid var(--color-border-strong);
 	border-radius: 10px;
 	padding: 0.45rem 0.7rem;
-	background: #ffffff;
-	color: #355070;
+	background: var(--color-surface);
+	color: var(--color-text);
 	font-weight: 800;
 }
 
@@ -188,7 +188,7 @@
 .editor-draft-card h2 {
 	margin: 0;
 	font-size: 1.14rem;
-	color: #355070;
+	color: var(--color-text);
 }
 
 .editor-draft-card p {

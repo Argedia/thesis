@@ -19,8 +19,8 @@
 	border-radius: 8px;
 	padding: 0.45rem 0.55rem;
 	font: inherit;
-	color: #355070;
-	background: #ffffff;
+	color: var(--color-text);
+	background: var(--color-surface);
 }
 
 .level-editor-config-body {
@@ -28,7 +28,7 @@
 	display: grid;
 	gap: 0.6rem;
 	overflow: auto;
-	background: #f8fbff;
+	background: var(--color-surface-muted);
 }
 
 .level-editor-config-overlay .level-editor-config-body {
@@ -121,8 +121,8 @@
 	padding: 0.1rem 0.35rem;
 	border: 1px solid #c3daee;
 	border-radius: 7px;
-	background: #ffffff;
-	color: #355070;
+	background: var(--color-surface);
+	color: var(--color-text);
 	font: inherit;
 }
 
@@ -156,5 +156,5 @@
 .editor-shell .board-header-actions .board-preview-action.board-icon-action.is-active {
 	border-color: #8b5b07;
 	background: linear-gradient(180deg, #f0b43e, #d99617);
-	color: #ffffff;
+	color: var(--color-surface);
 }
