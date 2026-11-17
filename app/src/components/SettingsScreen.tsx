@@ -6,6 +6,7 @@ import { APP_ROUTES } from "../types/routes";
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { Button } from "./ui/Button";
 import { TextInput } from "./ui/TextInput";
+import { StatusMessage } from "./ui/StatusMessage";
 import { getRunLineDelayMs, setRunLineDelayMs } from "../features/settings/execution-speed";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
@@ -318,7 +319,7 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        {statusMessage ? <p className="level-editor-status">{statusMessage}</p> : null}
+        {statusMessage ? <StatusMessage className="level-editor-status">{statusMessage}</StatusMessage> : null}
       </div>
     </Screen>
   );

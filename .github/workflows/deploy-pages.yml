@@ -33,6 +33,20 @@ jobs:
       - name: Test workspace
         run: npm run test:run
 
+      - name: Install Chromium for web UI checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Test web UI
+        run: npm run test:web-e2e
+
+      - name: Upload web UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ui-evidence
+          path: test-results
+          if-no-files-found: ignore
+
       - name: Build workspace
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}

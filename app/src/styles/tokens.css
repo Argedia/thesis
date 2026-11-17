@@ -3,6 +3,7 @@
 	--color-surface: #ffffff;
 	--color-surface-muted: #f8fbff;
 	--color-surface-selected: #dfeeff;
+	--color-surface-hover: #f0f8ff;
 	--color-surface-glass: rgba(255, 255, 255, 0.96);
 	--color-text: #355070;
 	--color-text-strong: #21406b;
@@ -11,10 +12,13 @@
 	--color-border: #cfe3f5;
 	--color-border-strong: #9ec5e5;
 	--color-border-interactive: #b9d4ea;
+	--color-border-hover: #6aadd8;
 	--color-focus: rgba(240, 180, 62, 0.6);
 	--color-accent: #ffd36e;
 	--color-accent-border: #e4b951;
 	--color-danger: #8e4b4b;
+	--color-danger-surface: #fff5f5;
+	--color-danger-border: #e8baba;
 	--color-success: #2f8d7f;
 
 	--space-1: 0.25rem;

@@ -175,3 +175,85 @@ test("a code-only invariant displays its localized message during play", async (
   await page.getByRole("button", { name: "Jugar", exact: true }).click();
   await expect(page.getByText("Regla incumplida: Reiniciado. Prueba una secuencia distinta.")).toBeVisible();
 });
+
+test("catalog search, filters, and expanded level details stay usable", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "community-basics": true
+    } }));
+  });
+
+  await page.goto("/#/play");
+  await page.getByRole("button", { name: "Search levels" }).click();
+  const searchDialog = page.getByRole("dialog", { name: "Search levels" });
+  await expect(searchDialog).toBeVisible();
+  await searchDialog.getByRole("searchbox").fill("Hanoi");
+  await searchDialog.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByText("Hanoi", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Filters" }).click();
+  const filtersDialog = page.getByRole("dialog", { name: "Filters" });
+  await expect(filtersDialog).toBeVisible();
+  await filtersDialog.getByRole("button", { name: "Difficulty" }).click();
+  await expect(filtersDialog.getByRole("group", { name: "Difficulty" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(filtersDialog).toBeHidden();
+
+  const hanoiCard = page.locator(".level-card", { has: page.getByRole("heading", { name: "Hanoi", level: 3 }) });
+  await hanoiCard.locator(".level-card-select").click();
+  await expect(page.getByRole("heading", { name: "Hanoi", level: 2 })).toBeVisible();
+  await page.locator(".level-card.selected").click({ position: { x: 12, y: 12 } });
+  await expect(page.locator(".level-card-expanded")).toHaveCount(0);
+});
+
+test("responsive screens fit their viewport", async ({ browser }, testInfo) => {
+  test.slow();
+  const routes = [
+    ["menu", "/#/"],
+    ["catalog", "/#/play"],
+    ["campaign", "/#/campaign"],
+    ["drafts", "/#/editor"],
+    ["play", "/#/play/demo-intro-transfer"]
+  ] as const;
+  const widths = [640, 960, 1280] as const;
+
+  for (const width of widths) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    await context.addInitScript(() => {
+      localStorage.setItem("visual-data-structures-language", "en");
+      localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+        "app-home-basics": true,
+        "community-basics": true,
+        "campaign-world-basics": true,
+        "editor-drafts-basics": true,
+        "editor-basics": true,
+        "campaign-level-basics": true
+      } }));
+    });
+    const page = await context.newPage();
+
+    for (const [name, route] of routes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("#root")).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await testInfo.attach(`${name}-${width}`, {
+        body: await page.screenshot({ fullPage: false }),
+        contentType: "image/png"
+      });
+    }
+
+    await page.goto("/#/editor", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /New level/ }).click();
+    const nameDialog = page.getByRole("dialog", { name: "Level name" });
+    await nameDialog.getByRole("textbox", { name: "Level name" }).fill(`QA ${width}`);
+    await nameDialog.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/#\/editor\//);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await testInfo.attach(`editor-${width}`, {
+      body: await page.screenshot({ fullPage: false }),
+      contentType: "image/png"
+    });
+    await context.close();
+  }
+});

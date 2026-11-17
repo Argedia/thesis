@@ -11,9 +11,11 @@ import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-disp
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { AppDialog, AppModal } from "./ui/AppOverlay";
 import { TextInput } from "./ui/TextInput";
+import { TextArea } from "./ui/TextArea";
 import { Button } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
 import { Select } from "./ui/Select";
+import { StatusMessage } from "./ui/StatusMessage";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   difficultyOptions,
@@ -227,7 +229,7 @@ export function CommunityLevelsScreen() {
             <label className="community-import-text">
               <span>{t("preview.pasteLevel")}</span>
               <small>{t("preview.pasteLevelHint")}</small>
-              <textarea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
+              <TextArea value={levelText} onChange={(event) => setLevelText(event.target.value)} rows={7} spellCheck={false} />
             </label>
             <div className="app-dialog-actions">
               <Button variant="secondary" onClick={() => setIsImportMenuOpen(false)}>
@@ -246,7 +248,7 @@ export function CommunityLevelsScreen() {
           </AppDialog>
         </AppModal>
 
-        {errorMessage || draftError ? <p className="error-banner" role="alert">{errorMessage || draftError}</p> : null}
+        {errorMessage || draftError ? <StatusMessage className="error-banner" tone="error">{errorMessage || draftError}</StatusMessage> : null}
 
         <section className="catalog-layout catalog-layout--full">
           <nav className="catalog-action-rail" aria-label={t("menu.community")}>
@@ -264,9 +266,9 @@ export function CommunityLevelsScreen() {
                   <h3 className="filter-card-title">{t("preview.filterBy")}</h3>
                 </div>
                 {hasActiveFilters ? (
-                  <button type="button" className="filter-clear-button" onClick={clearAllFilters}>
+                  <Button variant="ghost" size="sm" className="filter-clear-button" onClick={clearAllFilters}>
                     {t("preview.clearAllFilters")}
-                  </button>
+                  </Button>
                 ) : null}
               </div>
 

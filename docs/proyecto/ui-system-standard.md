@@ -27,6 +27,8 @@ Use semantic tokens instead of raw values for new shared UI.
 
 New responsive work uses `--breakpoint-sm` (640px), `--breakpoint-md` (960px), and `--breakpoint-lg` (1280px) as the design reference. CSS media queries still require literal values until custom-media support is adopted. Do not add one-off viewport breakpoints without a documented component constraint.
 
+`npm run check:ui-contract` enforces this breakpoint contract. It runs in the production build.
+
 ## Primitives
 
 | Need | Use |
@@ -34,8 +36,10 @@ New responsive work uses `--breakpoint-sm` (640px), `--breakpoint-md` (960px), a
 | Normal action | `Button` |
 | Icon-only action | `IconButton` |
 | Text entry | `TextInput` |
+| Multi-line text entry | `TextArea` |
 | Native choice list | `Select` |
 | Bordered content group | `Surface` or product-specific panel |
+| Loading, success, or failure feedback | `StatusMessage` |
 | Modal workflow | `AppModal` + `AppDialog` |
 | Small anchored choice UI | `AppPopover` |
 | Page title and return path | `ScreenHeader` |
@@ -48,6 +52,8 @@ New responsive work uses `--breakpoint-sm` (640px), `--breakpoint-md` (960px), a
 - `danger`: destructive action.
 
 Avoid styling a link as a button unless navigation is the action. Avoid a raw `button` for a generic action.
+
+Raw buttons remain valid only for specialised controls: map nodes, editor blocks, segmented selections, toggles, drag/drop affordances, and selectable cards. Those controls must expose their semantic state (`aria-pressed`, `aria-checked`, or `aria-expanded`) where applicable.
 
 ## Layout contract
 
@@ -85,6 +91,13 @@ Sticky headers belong to their screen scroll owner. On mobile, expandable panels
 - Expand/collapse works with keyboard and exposes state.
 - Controls meet 44px touch target where practical.
 - Important status, failure, and loading states remain visible without hover.
+
+## State feedback
+
+- Use `StatusMessage` for standalone loading, completion, and failure feedback.
+- Use `tone="error"` for blocking or recoverable failures; it announces with `role="alert"`.
+- Empty states explain the absence and present the next meaningful action. Task-specific canvases may use a specialised empty state when it explains the workspace.
+- Do not rely on color alone for status or completion.
 
 ## Screen migration checklist
 

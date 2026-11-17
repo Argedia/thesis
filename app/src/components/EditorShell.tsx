@@ -5,6 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Button, Input, Label, TextField, Tooltip, TooltipTrigger } from "react-aria-components";
 import { Button as AppButton } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
+import { TextInput } from "./ui/TextInput";
+import { TextArea } from "./ui/TextArea";
+import { StatusMessage } from "./ui/StatusMessage";
 import type { BuilderOperation } from "../features/program-editor-core/types";
 import {
   LEVEL_FORMAT_VERSION,
@@ -1103,7 +1106,7 @@ export function EditorShell(_props: EditorShellProps) {
     <Screen mode="editor">
       <div className="editor-shell">
         {!isBootstrapped ? (
-          <p className="level-editor-status">{t("editorShell.loadingDraft")}</p>
+          <StatusMessage className="level-editor-status">{t("editorShell.loadingDraft")}</StatusMessage>
         ) : null}
         <div className="topbar primary-screen-topbar level-editor-actions">
           <div className="level-editor-actions-left">
@@ -1323,7 +1326,7 @@ export function EditorShell(_props: EditorShellProps) {
                     <div className="structure-draft-fields">
                       <label>
                         {t("editorShell.name")}
-                        <input
+                        <TextInput
                           value={selectedStructureDraft.id}
                           onChange={(event) =>
                             updateStructure(selectedStructureIndex!, { id: event.target.value })
@@ -1332,7 +1335,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.initial")}
-                        <input
+                        <TextInput
                           value={selectedStructureDraft.initialValues}
                           onChange={(event) =>
                             updateStructure(selectedStructureIndex!, {
@@ -1344,7 +1347,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.goal")}
-                        <input
+                        <TextInput
                           value={selectedStructureDraft.goalValues}
                           onChange={(event) =>
                             updateStructure(selectedStructureIndex!, { goalValues: event.target.value })
@@ -1354,7 +1357,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.minSize")}
-                        <input
+                        <TextInput
                           type="number"
                           min={0}
                           value={selectedStructureDraft.minSize ?? ""}
@@ -1364,7 +1367,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.maxSize")}
-                        <input
+                        <TextInput
                           type="number"
                           min={0}
                           value={selectedStructureDraft.maxSize ?? ""}
@@ -1451,7 +1454,7 @@ export function EditorShell(_props: EditorShellProps) {
                               </div>
                               <label>
                                 {t("editorShell.localMin")}
-                                <input
+                                <TextInput
                                   type="number"
                                   value={selectedStructureDraft.valueDomainMinRaw}
                                   onChange={(event) =>
@@ -1464,7 +1467,7 @@ export function EditorShell(_props: EditorShellProps) {
                               </label>
                               <label>
                                 {t("editorShell.localMax")}
-                                <input
+                                <TextInput
                                   type="number"
                                   value={selectedStructureDraft.valueDomainMaxRaw}
                                   onChange={(event) =>
@@ -1541,7 +1544,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </div>
                       <label>
                         {t("editorShell.minValueAllowed")}
-                        <input
+                        <TextInput
                           type="number"
                           value={valueDomainMinRaw}
                           onChange={(event) => { queueVisualRuleSync(); setValueDomainMinRaw(event.target.value); }}
@@ -1550,7 +1553,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.maxValueAllowed")}
-                        <input
+                        <TextInput
                           type="number"
                           value={valueDomainMaxRaw}
                           onChange={(event) => { queueVisualRuleSync(); setValueDomainMaxRaw(event.target.value); }}
@@ -1565,7 +1568,7 @@ export function EditorShell(_props: EditorShellProps) {
                     <div className="details-grid">
                       <label>
                         {t("editorShell.validatorSource")}
-                        <textarea
+                        <TextArea
                           ref={validatorSourceRef}
                           value={validatorSource}
                           onChange={(event) => updateValidatorSource(event.target.value)}
@@ -1576,9 +1579,9 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <p>{t("editorShell.syncVisualRulesHint")}</p>
                       {!parsedValidatorProgram?.hasRulesBlock ? (
-                        <button type="button" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
+                        <AppButton variant="secondary" size="sm" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
                           {t("editorShell.syncVisualRules")}
-                        </button>
+                        </AppButton>
                       ) : null}
                       {parsedValidatorRules.length > 0 ? (
                         <div className="validator-rule-cards" aria-label={t("editorShell.visualRules")}>
@@ -1597,9 +1600,9 @@ export function EditorShell(_props: EditorShellProps) {
                         </div>
                       ) : null}
                       {validatorDiagnostic ? (
-                        <p role="alert">{validatorDiagnostic}</p>
+                        <StatusMessage tone="error">{validatorDiagnostic}</StatusMessage>
                       ) : (
-                        <p>{t("editorShell.validatorReady")}</p>
+                        <StatusMessage>{t("editorShell.validatorReady")}</StatusMessage>
                       )}
                     </div>
                   </details>
@@ -1610,7 +1613,7 @@ export function EditorShell(_props: EditorShellProps) {
                       <p>{t("editorShell.fullLevelSourceHint")}</p>
                       <label>
                         {t("editorShell.fullLevelSourceLabel")}
-                        <textarea
+                        <TextArea
                           rows={16}
                           value={fullLevelSource}
                           onChange={(event) => updateFullLevelSource(event.target.value)}
@@ -1619,7 +1622,7 @@ export function EditorShell(_props: EditorShellProps) {
                           aria-invalid={Boolean(fullLevelDiagnostic)}
                         />
                       </label>
-                      {fullLevelDiagnostic ? <p role="alert">{fullLevelDiagnostic}</p> : null}
+                      {fullLevelDiagnostic ? <StatusMessage tone="error">{fullLevelDiagnostic}</StatusMessage> : null}
                     </div>
                   </details>
 
@@ -1628,11 +1631,11 @@ export function EditorShell(_props: EditorShellProps) {
                     <div className="details-grid">
                       <label>
                         {t("editorShell.author")}
-                        <input value={author} onChange={(event) => setAuthor(event.target.value)} />
+                        <TextInput value={author} onChange={(event) => setAuthor(event.target.value)} />
                       </label>
                       <label>
                         {t("preview.difficulty")}
-                        <input
+                        <TextInput
                           type="number"
                           min={0}
                           max={5}
@@ -1647,7 +1650,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.maxSteps")}
-                        <input
+                        <TextInput
                           type="number"
                           min={0}
                           value={maxSteps}
@@ -1656,7 +1659,7 @@ export function EditorShell(_props: EditorShellProps) {
                       </label>
                       <label>
                         {t("editorShell.description")}
-                        <textarea value={description} onChange={(event) => setDescription(event.target.value)} />
+                        <TextArea value={description} onChange={(event) => setDescription(event.target.value)} />
                       </label>
                     </div>
                   </details>

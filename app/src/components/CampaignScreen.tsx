@@ -13,6 +13,7 @@ import { APP_ROUTES } from "../types/routes";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
 import { Button } from "./ui/Button";
+import { StatusMessage } from "./ui/StatusMessage";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import { getCampaignScreenCopy } from "../features/campaign/campaign-content";
 import { useTutorial } from "../features/tutorial/TutorialProvider";
@@ -716,7 +717,7 @@ export function CampaignScreen() {
             title={campaignCopy.title}
             className="campaign-topbar"
           />
-          <p className="error-banner">{error}</p>
+          <StatusMessage className="error-banner" tone="error">{error}</StatusMessage>
         </div>
       </Screen>
     );
