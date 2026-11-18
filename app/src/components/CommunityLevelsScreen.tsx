@@ -28,6 +28,7 @@ export function CommunityLevelsScreen() {
   const [isImportingText, setIsImportingText] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const [isConstraintsOpen, setIsConstraintsOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(true);
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isStructuresOpen, setIsStructuresOpen] = useState(true);
   const [isDifficultyOpen, setIsDifficultyOpen] = useState(true);
@@ -145,6 +146,19 @@ export function CommunityLevelsScreen() {
           eyebrow={t("menu.community")}
           title={t("preview.findFunToPlay")}
           className="community-topbar"
+          actions={(
+            <div className="community-header-actions">
+              <button type="button" onClick={() => fileInputRef.current?.click()}>{t("preview.importLevel")}</button>
+              <select className="sort-select" value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} aria-label={t("preview.sortNewest")}>
+                <option value="newest">{t("preview.sortNewest")}</option>
+                <option value="difficulty">{t("preview.sortDifficulty")}</option>
+                <option value="title">{t("preview.sortTitle")}</option>
+              </select>
+              <button type="button" onClick={() => setIsFiltersOpen((current) => !current)} aria-expanded={isFiltersOpen} aria-controls="community-filters">
+                {t("preview.filtersLabel")}
+              </button>
+            </div>
+          )}
         />
 
         <section className="catalog-topbar" {...tutorialAnchorProps("community-topbar")}>
@@ -155,18 +169,6 @@ export function CommunityLevelsScreen() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <button type="button" onClick={() => fileInputRef.current?.click()}>
-            {t("preview.importLevel")}
-          </button>
-          <select
-            className="sort-select"
-            value={sortMode}
-            onChange={(event) => setSortMode(event.target.value as SortMode)}
-          >
-            <option value="newest">{t("preview.sortNewest")}</option>
-            <option value="difficulty">{t("preview.sortDifficulty")}</option>
-            <option value="title">{t("preview.sortTitle")}</option>
-          </select>
           <input
             ref={fileInputRef}
             type="file"
@@ -190,8 +192,8 @@ export function CommunityLevelsScreen() {
 
         {errorMessage || draftError ? <p className="error-banner" role="alert">{errorMessage || draftError}</p> : null}
 
-        <section className="catalog-layout catalog-layout--full">
-          <aside className="filters-column" {...tutorialAnchorProps("community-filters")}>
+        <section className={`catalog-layout catalog-layout--full${isFiltersOpen ? "" : " catalog-layout--filters-hidden"}`}>
+          {isFiltersOpen ? <aside id="community-filters" className="filters-column" {...tutorialAnchorProps("community-filters")}>
             <div className="filter-card">
               <div className="filter-card-header">
                 <div>
@@ -350,7 +352,7 @@ export function CommunityLevelsScreen() {
                 </div>
               ) : null}
             </div>
-          </aside>
+          </aside> : null}
 
           <section className="levels-column" {...tutorialAnchorProps("community-level-list")}>
             {filteredLevels.length === 0 ? (
