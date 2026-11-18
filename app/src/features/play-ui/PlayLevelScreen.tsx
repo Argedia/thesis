@@ -1041,16 +1041,20 @@ export function PlayLevelScreen() {
                   className="play-level-instructions-toggle"
                   onClick={() => setIsInstructionsOpen((v) => !v)}
                   aria-label={isInstructionsOpen ? t("editor.collapseInstructions") : t("editor.expandInstructions")}
+                  aria-expanded={isInstructionsOpen}
+                  aria-controls={`play-level-instructions-${level.id}`}
                 >
                   {isInstructionsOpen ? "▸" : "▸"}
                 </button>
                 {isInstructionsOpen ? (
-                  <>
+                  <div id={`play-level-instructions-${level.id}`}>
                     <p className="play-level-instructions-title">{startMessage.title}</p>
                     <p className="play-level-instructions-body">{startMessage.body}</p>
-                  </>
+                  </div>
                 ) : (
-                  <p className="play-level-instructions-title">{startMessage.title}</p>
+                  <div id={`play-level-instructions-${level.id}`}>
+                    <p className="play-level-instructions-title">{startMessage.title}</p>
+                  </div>
                 )}
               </div>
             );

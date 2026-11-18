@@ -173,6 +173,12 @@
 	margin-bottom: 0.35rem;
 }
 
+.routine-tablist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: inherit;
+}
+
 .routine-chip {
 	padding: 0.36rem 0.82rem;
 	border: 2px solid var(--color-border);

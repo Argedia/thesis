@@ -243,13 +243,14 @@ export function SettingsScreen() {
             <Panel title={t("settings.preferences")}>
               <div className="settings-language-group">
                 <p>{t("language")}</p>
-                <div className="app-language-options">
+                <div className="app-language-options" role="group" aria-label={t("language")}>
                   {(["es", "en"] as const).map((language) => (
                     <button
                       key={language}
                       type="button"
                       className={`app-language-button${currentLanguage === language ? " active" : ""}`}
                       aria-label={`${t("language")}: ${t(`languages.${language}`)}`}
+                      aria-pressed={currentLanguage === language}
                       onClick={() => handleLanguageChange(language)}
                     >
                       {language.toUpperCase()}

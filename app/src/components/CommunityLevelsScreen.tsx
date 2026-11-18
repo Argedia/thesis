@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipTrigger } from "react-aria-components";
@@ -25,6 +25,36 @@ import {
   type SortMode
 } from "../features/community-levels/catalog";
 import { useCommunityLevelsCatalog } from "../features/community-levels/useCommunityLevelsCatalog";
+
+const completionOptionIds = ["all", "completed", "not-completed"] as const;
+
+function moveRadioSelection<T extends string>(
+  event: KeyboardEvent<HTMLButtonElement>,
+  options: readonly T[],
+  currentValue: T,
+  onSelect: (value: T) => void
+) {
+  const direction = event.key === "ArrowRight" || event.key === "ArrowDown"
+    ? 1
+    : event.key === "ArrowLeft" || event.key === "ArrowUp"
+      ? -1
+      : 0;
+  const currentIndex = options.indexOf(currentValue);
+  const nextIndex = event.key === "Home"
+    ? 0
+    : event.key === "End"
+      ? options.length - 1
+      : direction === 0
+        ? currentIndex
+        : (currentIndex + direction + options.length) % options.length;
+  if (direction === 0 && event.key !== "Home" && event.key !== "End") return;
+
+  event.preventDefault();
+  const nextValue = options[nextIndex];
+  onSelect(nextValue);
+  const buttons = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? []);
+  buttons[nextIndex]?.focus();
+}
 
 export function CommunityLevelsScreen() {
   const { t } = useTranslation();
@@ -302,8 +332,10 @@ export function CommunityLevelsScreen() {
                       type="button"
                       role="radio"
                       aria-checked={sourceFilter === optionId}
+                      tabIndex={sourceFilter === optionId ? 0 : -1}
                       className={sourceFilter === optionId ? "filter-option-button active" : "filter-option-button"}
                       onClick={() => setSourceFilter(optionId)}
+                      onKeyDown={(event) => moveRadioSelection(event, sourceOptions, sourceFilter, setSourceFilter)}
                     >
                       <span>{t(`preview.source.${optionId}`)}</span>
                       <span className="filter-option-meta">
@@ -396,28 +428,29 @@ export function CommunityLevelsScreen() {
               </button>
               {isCompletionOpen ? (
                 <div id="catalog-completion-options" className="filter-option-list" role="radiogroup" aria-label={t("preview.completion")}>
-                  {[
-                    ["all", t("preview.completionOption.all")],
-                    ["completed", t("preview.completionOption.completed")],
-                    ["not-completed", t("preview.completionOption.notCompleted")]
-                  ].map(([id, label]) => (
+                  {completionOptionIds.map((id) => {
+                    const label = t(`preview.completionOption.${id === "not-completed" ? "notCompleted" : id}`);
+                    return (
                     <button
                       key={id}
                       type="button"
                       role="radio"
                       aria-checked={completionFilter === id}
+                      tabIndex={completionFilter === id ? 0 : -1}
                       className={completionFilter === id ? "filter-option-button active" : "filter-option-button"}
-                      onClick={() => setCompletionFilter(id as CompletionFilter)}
+                      onClick={() => setCompletionFilter(id)}
+                      onKeyDown={(event) => moveRadioSelection(event, completionOptionIds, completionFilter, setCompletionFilter)}
                     >
                       <span>{label}</span>
                       <span className="filter-option-meta">
-                        <span className="filter-option-count">{completionCounts[id as keyof typeof completionCounts]}</span>
+                        <span className="filter-option-count">{completionCounts[id]}</span>
                         <span className="filter-option-indicator" aria-hidden>
                           {completionFilter === id ? "●" : "○"}
                         </span>
                       </span>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : null}
             </div>
@@ -443,9 +476,15 @@ export function CommunityLevelsScreen() {
                       ref={isLevelDetailOpen && isSelected ? expandedLevelRef : undefined}
                       className={isSelected ? "level-card selected" : "level-card"}
                       onClick={isLevelDetailOpen && isSelected ? () => setIsLevelDetailOpen(false) : undefined}
+                      onKeyDown={isLevelDetailOpen && isSelected ? (event) => {
+                        if (event.key === "Escape") {
+                          event.preventDefault();
+                          setIsLevelDetailOpen(false);
+                        }
+                      } : undefined}
                     >
                       {isLevelDetailOpen && isSelected ? (
-                        <div className="level-card-expanded">
+                        <div id={`level-details-${level.id}`} className="level-card-expanded">
                           <div className="level-card-expanded-header">
                             <div>
                               <h2>{level.title}</h2>
@@ -483,7 +522,7 @@ export function CommunityLevelsScreen() {
                           </div>
                         </div>
                       ) : (
-                      <button type="button" className="level-card-select" onClick={() => {
+                      <button type="button" className="level-card-select" aria-expanded={false} aria-controls={`level-details-${level.id}`} onClick={() => {
                         setSelectedLevel(level);
                         setIsLevelDetailOpen(true);
                       }}>

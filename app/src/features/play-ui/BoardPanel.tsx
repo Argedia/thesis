@@ -112,6 +112,7 @@ export function BoardPanel({
             type="button"
             className={`board-preview-action board-icon-action${isShowingGoalPreview ? " is-active" : ""}`}
             aria-label={isShowingGoalPreview ? t("common.hideResult") : t("common.previewResult")}
+            aria-pressed={isShowingGoalPreview}
             title={isShowingGoalPreview ? t("common.hideResult") : t("common.previewResult")}
             {...tutorialAnchorProps("play-preview-goal")}
             onClick={onTogglePreview}
@@ -129,6 +130,8 @@ export function BoardPanel({
                 className={`board-preview-action board-icon-action board-config-action${isConfigOpen ? " is-active" : ""}`}
                 onPress={onToggleConfig}
                 aria-label={configureBoardLabel}
+                aria-expanded={isConfigOpen}
+                aria-controls="editor-board-config-panel"
               >
                 <Settings2 size={15} />
               </Button>

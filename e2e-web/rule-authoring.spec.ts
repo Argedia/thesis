@@ -207,6 +207,37 @@ test("catalog search, filters, and expanded level details stay usable", async ({
   await expect(page.locator(".level-card-expanded")).toHaveCount(0);
 });
 
+test("stateful controls expose selected and expanded states", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "community-basics": true,
+      "campaign-world-basics": true
+    } }));
+  });
+
+  await page.goto("/#/settings");
+  const languageGroup = page.getByRole("group", { name: "Language" });
+  await expect(languageGroup.getByRole("button", { name: "Language: English" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto("/#/play");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const filters = page.getByRole("dialog", { name: "Filters" });
+  await filters.getByRole("button", { name: "Level Source All" }).click();
+  const sourceOptions = filters.getByRole("radiogroup", { name: "Level Source" });
+  const firstSource = sourceOptions.getByRole("radio", { checked: true });
+  await firstSource.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(sourceOptions.getByRole("radio", { checked: true })).toContainText("Community");
+
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto("/#/campaign");
+  const panelToggle = page.locator(".campaign-sidepanel-toggle");
+  await expect(panelToggle).toHaveAttribute("aria-expanded", "false");
+  await panelToggle.click();
+  await expect(panelToggle).toHaveAttribute("aria-expanded", "true");
+});
+
 test("responsive screens fit their viewport", async ({ browser }, testInfo) => {
   test.slow();
   const routes = [

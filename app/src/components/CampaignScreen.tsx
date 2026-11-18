@@ -749,6 +749,7 @@ export function CampaignScreen() {
                   className={`campaign-world-strip-node${worldProgress.unlocked ? " unlocked" : " locked"}${isSelected ? " current" : ""}`}
                   onClick={() => void handleWorldSelect(worldProgress.world.id)}
                   disabled={isAnimating || worldCelebration !== null}
+                  aria-pressed={isSelected}
                 >
                   <b>{campaignCopy.worldLabel(index + 1)}</b>
                   <span>{worldProgress.completed}/{worldProgress.total}</span>
@@ -807,6 +808,9 @@ export function CampaignScreen() {
                   const isEntryNode = isStartNode && !isPlayableNode(node);
                   const isSelectable = selectableNodeIds.has(node.id);
                   const playableIndex = activeWorld?.nodes.filter(isPlayableNode).findIndex((candidate) => candidate.id === node.id) ?? -1;
+                  const nodeLabel = node.titleOverride
+                    ?? (typeof node.levelId === "string" ? levelsById[node.levelId]?.title : undefined)
+                    ?? (isStartNode ? campaignCopy.startBadge : campaignCopy.panelFallbackTitle);
                   return (
                     <button
                       key={node.id}
@@ -815,6 +819,8 @@ export function CampaignScreen() {
                       style={{ left: `${node.x}%`, top: `${node.y}%` }}
                       onClick={() => handleNodeClick(node.id)}
                       disabled={isAnimating || !isSelectable}
+                      aria-label={nodeLabel}
+                      aria-current={isCurrent ? "step" : undefined}
                     >
                       {isStartNode ? <span className="campaign-map-node-badge">{campaignCopy.startBadge}</span> : null}
                       {isPlayableNode(node) ? (
@@ -911,10 +917,12 @@ export function CampaignScreen() {
               type="button"
               className="campaign-sidepanel-toggle"
               onClick={() => setIsMobilePanelOpen((current) => !current)}
+              aria-expanded={isMobilePanelOpen}
+              aria-controls="campaign-level-details"
             >
               {selectedNode?.titleOverride ?? selectedLevel?.title ?? (activeWorld ? formatWorldName(activeWorld.name) : null) ?? campaignCopy.panelFallbackTitle}
             </button>
-            <div className="campaign-sidepanel-content">
+            <div id="campaign-level-details" className="campaign-sidepanel-content">
               <section className="campaign-level-panel">
                 {selectedNode && selectedLevel ? (
                   <>

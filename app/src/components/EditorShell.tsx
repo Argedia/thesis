@@ -1489,6 +1489,7 @@ export function EditorShell(_props: EditorShellProps) {
             ) : null}
             {isConfigOpen ? (
               <aside
+                id="editor-board-config-panel"
                 className="level-editor-config-overlay"
                 {...tutorialAnchorProps("editor-board-config-panel")}
               >
@@ -1501,13 +1502,14 @@ export function EditorShell(_props: EditorShellProps) {
                         return (
                           <div key={operation} className="operation-policy-row">
                             <span>{translateOperationName(operation as BuilderOperation)}</span>
-                            <div className="operation-policy-state-group">
+                            <div className="operation-policy-state-group" role="group" aria-label={translateOperationName(operation as BuilderOperation)}>
                               {(["forbidden", "permitted", "required"] as const).map((state) => (
                                 <button
                                   key={`${operation}-${state}`}
                                   type="button"
                                   className={`operation-policy-state-button${currentState === state ? " is-active" : ""}`}
                                   onClick={() => setOperationState(operation, state)}
+                                  aria-pressed={currentState === state}
                                 >
                                   {state === "forbidden"
                                     ? t("editorShell.policyForbidden")
