@@ -275,7 +275,7 @@ button:disabled {
 .app-text-dialog-label {
 	font-size: 0.82rem;
 	font-weight: 800;
-	color: #5c7388;
+	color: var(--color-text-label);
 }
 
 .app-text-dialog-input {

@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const STYLE_ROOT = fileURLToPath(new URL("../app/src/styles/", import.meta.url));
 const ALLOWED_MAX_WIDTHS = new Set(["640", "960", "1280"]);
+const SHARED_COLOR_FILES = ["base.css", "ui-primitives.css"];
 
 async function cssFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -25,9 +26,17 @@ for (const file of await cssFiles(STYLE_ROOT)) {
   }
 }
 
+for (const name of SHARED_COLOR_FILES) {
+  const file = join(STYLE_ROOT, name);
+  const source = await readFile(file, "utf8");
+  if (/#(?:[\da-f]{3,8})\b/i.test(source)) {
+    violations.push(`${file}: shared styles must use semantic color tokens, not raw hexadecimal values`);
+  }
+}
+
 if (violations.length > 0) {
   console.error("UI responsive contract failed:\n" + violations.join("\n"));
   process.exit(1);
 }
 
-console.log("UI responsive contract passed.");
+console.log("UI responsive and shared-color contracts passed.");
