@@ -25,6 +25,8 @@ import {
   type SortMode
 } from "../features/community-levels/catalog";
 import { useCommunityLevelsCatalog } from "../features/community-levels/useCommunityLevelsCatalog";
+import { getAppLanguage } from "../i18n";
+import { getLocalizedLevelText, getOriginalLevelText } from "../features/localization/level-content";
 
 const completionOptionIds = ["all", "completed", "not-completed"] as const;
 
@@ -75,6 +77,7 @@ export function CommunityLevelsScreen() {
   const [isLevelDetailOpen, setIsLevelDetailOpen] = useState(false);
   const [isImportMenuOpen, setIsImportMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showOriginalLevelText, setShowOriginalLevelText] = useState(false);
   const {
     completedLevelIds,
     completionFilter,
@@ -159,6 +162,7 @@ export function CommunityLevelsScreen() {
     setIsInitialOpen(false);
     setIsGoalOpen(false);
     setIsConstraintsOpen(false);
+    setShowOriginalLevelText(false);
   }, [selectedLevel?.id]);
 
   useEffect(() => {
@@ -471,6 +475,10 @@ export function CommunityLevelsScreen() {
                 {filteredLevels.map((level) => {
                   const isCompleted = completedLevelIds.includes(level.id);
                   const isSelected = selectedLevel?.id === level.id;
+                  const translatedText = getLocalizedLevelText(level, getAppLanguage());
+                  const displayedText = isSelected && showOriginalLevelText
+                    ? getOriginalLevelText(level)
+                    : translatedText;
 
                   return (
                     <article
@@ -489,14 +497,22 @@ export function CommunityLevelsScreen() {
                         <div id={`level-details-${level.id}`} className="level-card-expanded">
                           <div className="level-card-expanded-header">
                             <div>
-                              <h2>{level.title}</h2>
+                              <h2>{displayedText.title}</h2>
                             </div>
                             <span className="difficulty-pill">
                               {t("preview.difficulty")}:&nbsp;
                               {renderDifficultyStars(level.metadata.difficulty)}
                             </span>
                           </div>
-                          <p>{level.metadata.description ?? t("preview.communityChallenge")}</p>
+                          <p>{displayedText.description ?? t("preview.communityChallenge")}</p>
+                          {translatedText.isTranslated ? (
+                            <div className="level-translation-control" onClick={(event) => event.stopPropagation()}>
+                              <span>{t("preview.translatedFrom", { language: t(`languages.${level.metadata.contentLanguage}`) })}</span>
+                              <Button variant="ghost" size="sm" onClick={() => setShowOriginalLevelText((current) => !current)}>
+                                {showOriginalLevelText ? t("preview.showTranslation") : t("preview.showOriginal")}
+                              </Button>
+                            </div>
+                          ) : null}
                           <div className="tag-row">
                             {level.metadata.structuresUsed.map((structure) => (
                               <span key={structure} className="mini-tag">{t(`structures.${structure}`)}</span>
@@ -541,8 +557,8 @@ export function CommunityLevelsScreen() {
                           {isCompleted ? t("preview.completionOption.completed") : t("preview.completionOption.pending")}
                         </span>
                       </div>
-                      <h3>{level.title}</h3>
-                      <p>{level.metadata.description ?? t("preview.communityChallenge")}</p>
+                      <h3>{displayedText.title}</h3>
+                      <p>{displayedText.description ?? t("preview.communityChallenge")}</p>
                       <div className="tag-row">
                         {level.metadata.structuresUsed.map((structure) => (
                           <span key={structure} className="mini-tag">
@@ -581,7 +597,7 @@ export function CommunityLevelsScreen() {
               <div className="preview-content">
                 <div className="preview-header">
                   <div>
-                    <h2>{selectedLevel.title}</h2>
+                    <h2>{showOriginalLevelText ? getOriginalLevelText(selectedLevel).title : getLocalizedLevelText(selectedLevel, getAppLanguage()).title}</h2>
                   </div>
                   <span
                     className="difficulty-pill"
@@ -594,7 +610,7 @@ export function CommunityLevelsScreen() {
                 </div>
 
                 <p className="preview-description">
-                  {selectedLevel.metadata.description ?? t("preview.communityChallenge")}
+                  {(showOriginalLevelText ? getOriginalLevelText(selectedLevel) : getLocalizedLevelText(selectedLevel, getAppLanguage())).description ?? t("preview.communityChallenge")}
                 </p>
 
                 <div className="preview-summary-row">

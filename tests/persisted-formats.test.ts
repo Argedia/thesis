@@ -15,6 +15,8 @@ import {
   serializeProgramDocument
 } from "../app/src/features/program-editor-core/persistence";
 import type { EditorDocument } from "../app/src/features/program-editor-core/types";
+import { getCampaignLevelText } from "../app/src/features/campaign/campaign-content";
+import { getLocalizedLevelText, getOriginalLevelText } from "../app/src/features/localization/level-content";
 
 const readJson = (relativePath: string): unknown =>
   JSON.parse(readFileSync(new URL(relativePath, import.meta.url), "utf8")) as unknown;
@@ -25,6 +27,45 @@ describe("persisted format versions", () => {
 
     expect(levels.length).toBeGreaterThan(0);
     expect(levels.every((level) => level.schemaVersion === LEVEL_FORMAT_VERSION)).toBe(true);
+  });
+
+  it("preserves display-only community translations without touching executable level data", () => {
+    const [level] = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const parsed = parseLevelDefinition({
+      ...level!,
+      metadata: {
+        ...level!.metadata,
+        contentLanguage: "es",
+        translations: {
+          en: {
+            title: "Translated title",
+            description: "Translated description"
+          }
+        }
+      }
+    });
+
+    expect(parsed.metadata.contentLanguage).toBe("es");
+    expect(parsed.metadata.translations?.en).toEqual({
+      title: "Translated title",
+      description: "Translated description"
+    });
+    expect(parsed.validatorProgram).toEqual(level!.validatorProgram);
+    expect(getLocalizedLevelText(parsed, "en")).toMatchObject({
+      title: "Translated title",
+      description: "Translated description",
+      isTranslated: true,
+      originalLanguage: "es"
+    });
+    expect(getOriginalLevelText(parsed).title).toBe(level!.title);
+  });
+
+  it("uses authored campaign copy for both supported interface languages", () => {
+    const levels = parseLevelDefinitions(readJson("../app/public/levels/index.json"));
+    const level = levels.find((candidate) => candidate.id === "campaign-w1-l1-first-contact")!;
+
+    expect(getCampaignLevelText(level, "en").name).toBe("W1-L1 · First contact");
+    expect(getCampaignLevelText(level, "es").name).toBe("W1-L1 · Primer contacto");
   });
 
   it("parses bundled campaign worlds explicitly stored as campaign format v1", () => {

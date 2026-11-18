@@ -258,6 +258,19 @@ const levelTeachingPlanSchema = z.object({
   inf261Reference: z.string().min(1).optional()
 });
 
+const levelTextTranslationSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional()
+});
+
+// A community level normally has one translated target, not every supported locale.
+const levelTranslationsSchema = z.object({
+  en: levelTextTranslationSchema.optional(),
+  es: levelTextTranslationSchema.optional()
+}).refine((translations) => translations.en !== undefined || translations.es !== undefined, {
+  message: "At least one translated locale is required."
+});
+
 const levelCatalogMetadataSchema = z.object({
   catalog: levelCatalogCategorySchema,
   source: levelSourceSchema,
@@ -265,6 +278,8 @@ const levelCatalogMetadataSchema = z.object({
   difficulty: levelDifficultySchema,
   author: z.string().optional(),
   description: z.string().optional(),
+  contentLanguage: z.enum(["en", "es"]).optional(),
+  translations: levelTranslationsSchema.optional(),
   hidden: z.boolean().optional()
 });
 
@@ -365,6 +380,8 @@ const importedLevelCandidateSchema = z.object({
       difficulty: importedDifficultySchema.optional(),
       author: z.string().optional(),
       description: z.string().optional(),
+      contentLanguage: z.enum(["en", "es"]).optional(),
+      translations: levelTranslationsSchema.optional(),
       hidden: z.boolean().optional()
     })
     .optional(),

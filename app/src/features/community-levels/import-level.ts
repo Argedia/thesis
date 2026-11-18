@@ -1,6 +1,7 @@
 import { parseImportedLevelDefinition } from "@thesis/storage";
 import { assertKnownLevelFields, normalizeLevelDocumentObject, parseLevelDocument, parseLevelValidator } from "../level-validation";
 import { deserializeProgramDocument } from "../program-editor-core/persistence";
+import { t } from "../../i18n-helpers";
 
 const validateStarterDocument = (source: string | undefined): void => {
   if (source === undefined) return;
@@ -10,11 +11,11 @@ const validateStarterDocument = (source: string | undefined): void => {
         !("routines" in document) || !Array.isArray(document.routines) || document.routines.length === 0 ||
         !("activeRoutineId" in document) || typeof document.activeRoutineId !== "string" ||
         !document.routines.some((routine: unknown) => !!routine && typeof routine === "object" && "id" in routine && routine.id === document.activeRoutineId)) {
-      throw new Error("Invalid starter document.");
+      throw new Error(t("preview.invalidStarterDocument"));
     }
     deserializeProgramDocument(document as Parameters<typeof deserializeProgramDocument>[0]);
   } catch {
-    throw new Error("Invalid starter program: expected a valid version 3 editor document with an active routine.");
+    throw new Error(t("preview.invalidStarterProgram"));
   }
 };
 

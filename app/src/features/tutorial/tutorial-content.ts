@@ -552,7 +552,7 @@ const TUTORIAL_TEXT_BY_LANGUAGE: Record<SupportedLanguage, TutorialTextMap> = {
         },
         "w3-l3-build-loop-body": {
           title: "Construye una transferencia dentro del ciclo",
-          description: "Dentro del cuerpo del while, coloca las acciones dequeue y enqueue. El ciclo se encargará de repetir esa misma transferencia."
+          description: "Dentro del cuerpo del bloque Mientras, coloca las acciones dequeue y enqueue. El ciclo se encargará de repetir esa misma transferencia."
         }
       }
     },
@@ -561,23 +561,23 @@ const TUTORIAL_TEXT_BY_LANGUAGE: Record<SupportedLanguage, TutorialTextMap> = {
       steps: {
         "w4-l3-intro": {
           title: "Ahora separarás la solución",
-          description: "Este nivel introduce una función helper. La acción reusable debe vivir en otro script, y principal solo debe llamarla. Haz clic en cualquier parte para continuar."
+          description: "Este nivel introduce una función auxiliar. La acción reutilizable debe vivir en otra rutina, y principal solo debe llamarla. Haz clic en cualquier parte para continuar."
         },
         "w4-l3-create-helper": {
-          title: "Crea el script helper",
-          description: "Usa el botón + de pestañas para crear el segundo script. Ese nuevo script contendrá la acción reusable."
+          title: "Crea la rutina auxiliar",
+          description: "Usa el botón + de pestañas para crear la segunda rutina. Esa nueva rutina contendrá la acción reutilizable."
         },
         "w4-l3-place-definition": {
-          title: "Convierte ese script en helper",
-          description: "En el nuevo script, coloca el bloque de definición para que el editor lo trate como una helper invocable."
+          title: "Convierte esa rutina en auxiliar",
+          description: "En la nueva rutina, coloca el bloque de definición para que el editor la trate como una función auxiliar invocable."
         },
         "w4-l3-build-helper-body": {
-          title: "Escribe ahí la acción reusable",
-          description: "Dentro de la helper, coloca las dos acciones de lista que mueven el primer elemento de A hacia B."
+          title: "Escribe allí la acción reutilizable",
+          description: "Dentro de la función auxiliar, coloca las dos acciones de lista que mueven el primer elemento de A hacia B."
         },
         "w4-l3-call-helper-from-main": {
-          title: "Vuelve a principal y llama la helper",
-          description: "Regresa a la pestaña principal, busca a la derecha el bloque de llamada a la helper y colócalo en principal."
+          title: "Vuelve a principal y llama a la función auxiliar",
+          description: "Regresa a la pestaña principal, busca a la derecha el bloque de llamada a la función auxiliar y colócalo en principal."
         }
       }
     },

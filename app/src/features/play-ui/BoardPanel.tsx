@@ -264,9 +264,9 @@ export function BoardPanel({
                     <span className="console-muted">–</span>
                     <span className={`console-badge badge-${getOpSlug(last)}`}>{getOpLabel(last)}</span>
                     {last.value !== undefined ? <span className="board-console-value">({String(last.value)})</span> : null}
-                    <span className="board-console-count">{displayEvents.length} eventos</span>
+                    <span className="board-console-count">{t("board.eventsCount", { count: displayEvents.length })}</span>
                   </>
-                ) : <span className="board-console-empty">— sin eventos —</span>}
+                ) : <span className="board-console-empty">{t("board.noEvents")}</span>}
                 <span className="board-console-toggle">{isConsoleExpanded ? "▾" : "▴"}</span>
               </div>
             </div>

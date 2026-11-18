@@ -15,7 +15,7 @@ import { ScreenHeader } from "./ui/ScreenHeader";
 import { Button } from "./ui/Button";
 import { StatusMessage } from "./ui/StatusMessage";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
-import { getCampaignScreenCopy } from "../features/campaign/campaign-content";
+import { getCampaignLevelText, getCampaignScreenCopy, getCampaignWorldName } from "../features/campaign/campaign-content";
 import { useTutorial } from "../features/tutorial/TutorialProvider";
 import {
   hasSeenTutorial,
@@ -57,7 +57,6 @@ const CAMPAIGN_FIRST_VISIT_KEY = "visual-data-structures-campaign-first-visit-v1
 const CAMPAIGN_POSITION_KEY = "visual-data-structures-campaign-position-v2";
 const CAMPAIGN_ACTIVE_WORLD_KEY = "visual-data-structures-campaign-active-world-v1";
 
-const formatWorldName = (name: string): string => name.replace(/^W\d+\s*·\s*/i, "");
 const easeInOut = (t: number): number => 0.5 - Math.cos(Math.PI * t) / 2;
 const nextFrame = (): Promise<void> =>
   new Promise((resolve) => {
@@ -272,8 +271,9 @@ const getWorldProgress = (
 };
 
 export function CampaignScreen() {
-  const { t } = useTranslation();
-  const campaignCopy = getCampaignScreenCopy();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage?.startsWith("es") ? "es" : "en";
+  const campaignCopy = getCampaignScreenCopy(language);
   const navigate = useNavigate();
   const { startTutorial } = useTutorial();
   const [levelsById, setLevelsById] = useState<Record<string, LevelDefinition>>({});
@@ -464,17 +464,16 @@ export function CampaignScreen() {
       : null;
     const concepts = completedWorld.nodes
       .map((node) => node.levelId ? levelsById[node.levelId] : null)
-      .flatMap((level) => level?.teachingPlan?.introduces ?? [])
-      .map((concept) => concept.trim())
+      .map((level) => level ? getCampaignLevelText(level, language).introduces : "")
       .filter((concept) => concept.length > 0);
 
     setWorldCelebration({
-      completedWorldName: formatWorldName(completedWorld.name),
-      nextWorldName: nextWorld ? formatWorldName(nextWorld.name) : null,
-      concepts: Array.from(new Set(concepts)).slice(0, 3),
+      completedWorldName: getCampaignWorldName(completedWorld.name, language),
+      nextWorldName: nextWorld ? getCampaignWorldName(nextWorld.name, language) : null,
+      concepts: Array.from(new Set(concepts.map((concept) => concept.trim()).filter((concept) => concept.length > 0))).slice(0, 3),
       nextWorldId: pending.nextWorldId
     });
-  }, [activeWorld, currentNodeId, isAnimating, levelsById, nodesById, pendingCompletion, worldCelebration, worlds]);
+  }, [activeWorld, currentNodeId, isAnimating, language, levelsById, nodesById, pendingCompletion, worldCelebration, worlds]);
 
   useEffect(() => {
     if (!activeWorldId) return;
@@ -483,6 +482,7 @@ export function CampaignScreen() {
 
   const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) ?? null : null;
   const selectedLevel = selectedNode?.levelId ? levelsById[selectedNode.levelId] : null;
+  const selectedLevelText = selectedLevel ? getCampaignLevelText(selectedLevel, language) : null;
   const isFirstWorldStartNode =
     Boolean(activeWorld) &&
     worlds[0]?.id === activeWorld?.id &&
@@ -769,7 +769,7 @@ export function CampaignScreen() {
           >
             {activeWorldProgress ? (
               <div className="campaign-world-materials">
-                {formatWorldName(activeWorldProgress.world.name)} · {activeWorldProgress.completed}/{activeWorldProgress.total}
+                {getCampaignWorldName(activeWorldProgress.world.name, language)} · {activeWorldProgress.completed}/{activeWorldProgress.total}
               </div>
             ) : null}
 
@@ -808,9 +808,10 @@ export function CampaignScreen() {
                   const isEntryNode = isStartNode && !isPlayableNode(node);
                   const isSelectable = selectableNodeIds.has(node.id);
                   const playableIndex = activeWorld?.nodes.filter(isPlayableNode).findIndex((candidate) => candidate.id === node.id) ?? -1;
-                  const nodeLabel = node.titleOverride
-                    ?? (typeof node.levelId === "string" ? levelsById[node.levelId]?.title : undefined)
-                    ?? (isStartNode ? campaignCopy.startBadge : campaignCopy.panelFallbackTitle);
+                  const nodeLevel = typeof node.levelId === "string" ? levelsById[node.levelId] : undefined;
+                  const nodeLabel = nodeLevel
+                    ? getCampaignLevelText(nodeLevel, language).name
+                    : (isStartNode ? campaignCopy.startBadge : campaignCopy.panelFallbackTitle);
                   return (
                     <button
                       key={node.id}
@@ -920,16 +921,16 @@ export function CampaignScreen() {
               aria-expanded={isMobilePanelOpen}
               aria-controls="campaign-level-details"
             >
-              {selectedNode?.titleOverride ?? selectedLevel?.title ?? (activeWorld ? formatWorldName(activeWorld.name) : null) ?? campaignCopy.panelFallbackTitle}
+              {selectedLevelText?.name ?? (activeWorld ? getCampaignWorldName(activeWorld.name, language) : null) ?? campaignCopy.panelFallbackTitle}
             </button>
             <div id="campaign-level-details" className="campaign-sidepanel-content">
               <section className="campaign-level-panel">
                 {selectedNode && selectedLevel ? (
                   <>
                     <p className="eyebrow">{campaignCopy.selectedLevelEyebrow}</p>
-                    <h2>{selectedNode.titleOverride ?? selectedLevel.title}</h2>
+                    <h2>{selectedLevelText?.name ?? selectedLevel.title}</h2>
                     <p className="campaign-level-description">
-                      {selectedNode.descriptionOverride ??
+                      {selectedLevelText?.description ??
                         selectedLevel.metadata.description ??
                         campaignCopy.noDescription}
                     </p>
@@ -950,7 +951,7 @@ export function CampaignScreen() {
                     </div>
                     <div className="campaign-next-milestone">
                       <span className="campaign-next-milestone-label">{campaignCopy.introducesLabel}</span>
-                      <p>{selectedLevel.teachingPlan?.introduces.join(", ") ?? campaignCopy.introducesFallback}</p>
+                      <p>{selectedLevelText?.introduces || campaignCopy.introducesFallback}</p>
                     </div>
                     <div className="campaign-node-tags">
                       {selectedLevel.metadata.structuresUsed.map((structure) => (
@@ -982,10 +983,9 @@ export function CampaignScreen() {
                 ) : selectedNode ? (
                   <>
                     <p className="eyebrow">{campaignCopy.selectedNodeEyebrow}</p>
-                    <h2>{selectedNode.titleOverride ?? campaignCopy.startNodeTitle}</h2>
+                    <h2>{campaignCopy.startNodeTitle}</h2>
                     <p className="campaign-level-description">
-                      {selectedNode.descriptionOverride ??
-                        campaignCopy.startNodeBody}
+                      {campaignCopy.startNodeBody}
                     </p>
                   </>
                 ) : (

@@ -17,6 +17,7 @@ import {
   type CompletionFilter,
   type SortMode
 } from "./catalog";
+import { t } from "../../i18n-helpers";
 
 export interface CommunityLevelsCatalogState {
   completedLevelIds: string[];
@@ -126,7 +127,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
       return true;
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "The level could not be imported."
+        error instanceof Error ? error.message : t("preview.importLevelError")
       );
       return false;
     }
@@ -136,7 +137,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
     try {
       await importLevelText(await file.text());
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "The level could not be imported.");
+      setErrorMessage(error instanceof Error ? error.message : t("preview.importLevelError"));
     }
   }, [importLevelText]);
 

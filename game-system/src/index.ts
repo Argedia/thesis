@@ -135,6 +135,13 @@ export interface LevelCatalogMetadata {
   difficulty: LevelDifficulty;
   author?: string;
   description?: string;
+  /** Language used by the author for title and description. */
+  contentLanguage?: "en" | "es";
+  /** Cached, display-only translations. LevelScript and identifiers are never translated. */
+  translations?: Partial<Record<"en" | "es", {
+    title: string;
+    description?: string;
+  }>>;
   hidden?: boolean;
 }
 

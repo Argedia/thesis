@@ -44,6 +44,7 @@ import { parseLevelDefinition } from "@thesis/storage";
 import type { RuntimeVariableSnapshot } from "../features/play-session/types";
 import { APP_ROUTES, buildEditorDraftRoute } from "../types/routes";
 import { t as translate, translateOperationName } from "../i18n-helpers";
+import { getAppLanguage } from "../i18n";
 import { IdePanel } from "../features/play-ui/IdePanel";
 import { BoardPanel } from "../features/play-ui/BoardPanel";
 import { useDialogManager } from "../features/play-ui/useDialogManager";
@@ -283,7 +284,8 @@ const buildLevelDefinition = (options: {
       structuresUsed,
       difficulty: options.difficulty,
       author: options.author || translate("preview.communityBuilder"),
-      description: options.description || translate("editorShell.defaultDescription")
+      description: options.description || translate("editorShell.defaultDescription"),
+      contentLanguage: getAppLanguage()
     },
     ...(options.validatorSource.trim().length > 0
       ? {

@@ -1,4 +1,5 @@
 import { getAppLanguage, type SupportedLanguage } from "../../i18n";
+import type { LevelDefinition } from "@thesis/game-system";
 
 export interface CampaignPlanTemplate {
   id: string;
@@ -9,6 +10,10 @@ export interface CampaignPlanTemplate {
   maxSteps: number;
   description: string;
 }
+
+export type CampaignLevelText = Pick<CampaignPlanTemplate, "name" | "description"> & {
+  introduces: string;
+};
 
 type CampaignScreenCopy = {
   eyebrow: string;
@@ -135,6 +140,7 @@ const CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE: Record<SupportedLanguage, CampaignPla
     { id: "w1-l1", name: "W1-L1 · First contact", worldId: "w1", worldName: "Editor onboarding", difficulty: 1.5, maxSteps: 1, description: "Drag the structure block, pick the only action, and run it." },
     { id: "w1-l2", name: "W1-L2 · Step and reset", worldId: "w1", worldName: "Editor onboarding", difficulty: 1.8, maxSteps: 2, description: "Use step-by-step execution and reset to inspect a short two-action solution." },
     { id: "w1-l3", name: "W1-L3 · Description, blocks, and output", worldId: "w1", worldName: "Editor onboarding", difficulty: 2.1, maxSteps: 2, description: "Read the level description, open the left palette, and use output feedback to finish the level." },
+    { id: "w1-l4", name: "W1-L4 · Onboarding checkpoint", worldId: "w1", worldName: "Editor onboarding", difficulty: 2.2, maxSteps: 2, description: "Put together the editor basics before continuing to data structures." },
     { id: "w2-l1", name: "W2-L1 · Stack top transfer", worldId: "w2", worldName: "Stack Towers", difficulty: 1.8, maxSteps: 2, description: "Introduce LIFO by moving the top value from one stack to another." },
     { id: "w2-l2", name: "W2-L2 · Build target stack", worldId: "w2", worldName: "Stack Towers", difficulty: 2.2, maxSteps: 4, description: "Build a target stack while respecting LIFO order." },
     { id: "w2-l3", name: "W2-L3 · Uncover and restore", worldId: "w2", worldName: "Stack Towers", difficulty: 2.6, maxSteps: 8, description: "Use an auxiliary stack to uncover a hidden value and then restore the main stack." },
@@ -151,8 +157,9 @@ const CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE: Record<SupportedLanguage, CampaignPla
   ],
   es: [
     { id: "w1-l1", name: "W1-L1 · Primer contacto", worldId: "w1", worldName: "Familiarización con el editor", difficulty: 1.5, maxSteps: 1, description: "Arrastra el bloque de estructura, elige la única acción disponible y ejecútala." },
-    { id: "w1-l2", name: "W1-L2 · Step y reset", worldId: "w1", worldName: "Familiarización con el editor", difficulty: 1.8, maxSteps: 2, description: "Usa la ejecución paso a paso y reinicio para inspeccionar una solución corta de dos acciones." },
+    { id: "w1-l2", name: "W1-L2 · Paso y reinicio", worldId: "w1", worldName: "Familiarización con el editor", difficulty: 1.8, maxSteps: 2, description: "Usa la ejecución paso a paso y el reinicio para inspeccionar una solución corta de dos acciones." },
     { id: "w1-l3", name: "W1-L3 · Descripción, bloques y salida", worldId: "w1", worldName: "Familiarización con el editor", difficulty: 2.1, maxSteps: 2, description: "Lee la descripción, abre la paleta izquierda y usa la salida para completar el nivel." },
+    { id: "w1-l4", name: "W1-L4 · Punto de control inicial", worldId: "w1", worldName: "Familiarización con el editor", difficulty: 2.2, maxSteps: 2, description: "Reúne lo básico del editor antes de continuar con las estructuras de datos." },
     { id: "w2-l1", name: "W2-L1 · Transferencia de tope", worldId: "w2", worldName: "Las torres de pila", difficulty: 1.8, maxSteps: 2, description: "Introduce LIFO moviendo el valor superior de una pila a otra." },
     { id: "w2-l2", name: "W2-L2 · Construir pila objetivo", worldId: "w2", worldName: "Las torres de pila", difficulty: 2.2, maxSteps: 4, description: "Construye una pila objetivo respetando el orden LIFO." },
     { id: "w2-l3", name: "W2-L3 · Destapar y restaurar", worldId: "w2", worldName: "Las torres de pila", difficulty: 2.6, maxSteps: 8, description: "Usa una pila auxiliar para destapar un valor interno y luego restaurar la pila principal." },
@@ -161,11 +168,11 @@ const CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE: Record<SupportedLanguage, CampaignPla
     { id: "w3-l2", name: "W3-L2 · Rotar sin invertir", worldId: "w3", worldName: "Las rutas de cola", difficulty: 2.2, maxSteps: 4, description: "Rota una cola moviendo el frente al final sin invertirla." },
     { id: "w3-l3", name: "W3-L3 · Mientras queden elementos", worldId: "w3", worldName: "Las rutas de cola", difficulty: 3.6, maxSteps: 14, description: "Introduce `while` usando el tamaño de una cola como condición de parada." },
     { id: "w3-l4", name: "W3-L4 · Invertir cola con pila auxiliar", worldId: "w3", worldName: "Las rutas de cola", difficulty: 3.8, maxSteps: 12, description: "Combina FIFO y LIFO para invertir una cola usando una pila auxiliar." },
-    { id: "w4-l1", name: "W4-L1 · Construir desde extremos", worldId: "w4", worldName: "El taller de listas", difficulty: 2.4, maxSteps: 6, description: "Introduce append y prepend como ventaja básica de la lista." },
+    { id: "w4-l1", name: "W4-L1 · Construir desde extremos", worldId: "w4", worldName: "El taller de listas", difficulty: 2.4, maxSteps: 6, description: "Introduce insertar al inicio y al final como ventaja básica de una lista." },
     { id: "w4-l2", name: "W4-L2 · Recorte de bordes", worldId: "w4", worldName: "El taller de listas", difficulty: 2.9, maxSteps: 4, description: "Quita el primer y último elemento conservando el interior." },
-    { id: "w4-l3", name: "W4-L3 · Primer helper sobre lista", worldId: "w4", worldName: "El taller de listas", difficulty: 3.4, maxSteps: 8, description: "Introduce una función helper pequeña para mover un valor entre listas." },
-    { id: "w4-l4", name: "W4-L4 · Reusar helper para cerrar", worldId: "w4", worldName: "El taller de listas", difficulty: 4.1, maxSteps: 12, description: "Reutiliza el mismo helper para evitar duplicar la rutina principal." },
-    { id: "w5-l1", name: "W5-L1 · Final boss lineal", worldId: "w5", worldName: "La prueba final de estructuras", difficulty: 4.7, maxSteps: 16, description: "Integra stack, queue y list en un reto final corto." }
+    { id: "w4-l3", name: "W4-L3 · Primera función auxiliar sobre lista", worldId: "w4", worldName: "El taller de listas", difficulty: 3.4, maxSteps: 8, description: "Introduce una función auxiliar pequeña para mover un valor entre listas." },
+    { id: "w4-l4", name: "W4-L4 · Reutilizar la función auxiliar", worldId: "w4", worldName: "El taller de listas", difficulty: 4.1, maxSteps: 12, description: "Reutiliza la misma función auxiliar para evitar duplicar la rutina principal." },
+    { id: "w5-l1", name: "W5-L1 · Desafío final lineal", worldId: "w5", worldName: "La prueba final de estructuras", difficulty: 4.7, maxSteps: 16, description: "Integra pila, cola y lista en un reto final corto." }
   ]
 };
 
@@ -174,3 +181,38 @@ export const getCampaignScreenCopy = (language = getAppLanguage()): CampaignScre
 
 export const getCampaignPlanTemplates = (language = getAppLanguage()): CampaignPlanTemplate[] =>
   CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE[language];
+
+const getCampaignTemplateId = (levelId: string): string | null => {
+  const match = /^campaign-w(\d)-l(\d)-/.exec(levelId);
+  return match ? `w${match[1]}-l${match[2]}` : null;
+};
+
+/** Official campaign copy is authored in both supported interface languages. */
+export const getCampaignLevelText = (
+  level: Pick<LevelDefinition, "id" | "title" | "metadata">,
+  language = getAppLanguage()
+): CampaignLevelText => {
+  const templateId = getCampaignTemplateId(level.id);
+  const template = templateId
+    ? CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE[language].find((candidate) => candidate.id === templateId)
+    : undefined;
+  return template
+    ? {
+        name: template.name,
+        description: template.description,
+        introduces: template.name.replace(/^W\d+-L\d+\s*·\s*/, "")
+      }
+    : {
+        name: level.title,
+        description: level.metadata.description ?? "",
+        introduces: ""
+      };
+};
+
+export const getCampaignWorldName = (worldName: string, language = getAppLanguage()): string => {
+  const worldNumber = /^W(\d+)\s*·/.exec(worldName)?.[1];
+  const template = worldNumber
+    ? CAMPAIGN_PLAN_TEMPLATES_BY_LANGUAGE[language].find((candidate) => candidate.worldId === `w${worldNumber}`)
+    : undefined;
+  return template?.worldName ?? worldName.replace(/^W\d+\s*·\s*/i, "");
+};

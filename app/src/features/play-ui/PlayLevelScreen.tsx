@@ -45,6 +45,7 @@ import {
 } from "../tutorial/storage";
 import { tutorialAnchorProps } from "../tutorial/anchors";
 import { savePendingCampaignCompletion } from "../campaign/completion-flow";
+import { getCampaignLevelText } from "../campaign/campaign-content";
 
 const campaignWorldRepository = new JsonCampaignWorldRepository();
 const GUIDED_W1_L1_LEVEL_ID = "campaign-w1-l1-first-contact";
@@ -404,7 +405,7 @@ const analyzeDocumentTutorialMetrics = (document: EditorDocument): DocumentTutor
 };
 
 export function PlayLevelScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { levelId } = useParams<{ levelId: string }>();
   const location = useLocation();
   const navigate = useNavigate();
@@ -1024,7 +1025,7 @@ export function PlayLevelScreen() {
             />
             <div className="play-level-title-group">
               <p className="eyebrow">{level.id.startsWith("campaign-") ? t("menu.campaign") : t("common.playMode")}</p>
-              <h1>{level.title}</h1>
+              <h1>{level.id.startsWith("campaign-") ? getCampaignLevelText(level, i18n.resolvedLanguage?.startsWith("es") ? "es" : "en").name : level.title}</h1>
             </div>
           </div>
           {(() => {
