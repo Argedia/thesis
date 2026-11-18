@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Panel, Screen } from "@thesis/ui-editor";
+import { Screen } from "@thesis/ui-editor";
+import { Cloud, DatabaseBackup, Languages, MonitorCog, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { getAppLanguage, setAppLanguage, type SupportedLanguage } from "../i18n";
 import { APP_ROUTES } from "../types/routes";
 import { ScreenHeader } from "./ui/ScreenHeader";
@@ -200,9 +201,16 @@ export function SettingsScreen() {
           tutorialAnchorId="settings-topbar"
         />
 
-        <section className="settings-grid">
-          <Panel title={t("settings.accountTitle")}>
-            <div className="settings-action-stack">
+        <section className="settings-layout" aria-label={t("settings.title")}>
+          <section className="settings-section" aria-labelledby="settings-account-title">
+            <div className="settings-section-intro">
+              <Cloud aria-hidden="true" />
+              <div>
+                <h2 id="settings-account-title">{t("settings.accountTitle")}</h2>
+                <p>{t("settings.accountDescription")}</p>
+              </div>
+            </div>
+            <div className="settings-section-content settings-account-content">
               {accountState.status === "authenticated" ? (
                 <>
                   <p className="settings-meta-line">
@@ -237,12 +245,22 @@ export function SettingsScreen() {
                 </>
               )}
             </div>
-          </Panel>
+          </section>
 
           <div {...tutorialAnchorProps("settings-preferences")}>
-            <Panel title={t("settings.preferences")}>
-              <div className="settings-language-group">
-                <p>{t("language")}</p>
+            <section className="settings-section" aria-labelledby="settings-preferences-title">
+              <div className="settings-section-intro">
+                <Languages aria-hidden="true" />
+                <div>
+                  <h2 id="settings-preferences-title">{t("settings.preferences")}</h2>
+                  <p>{t("settings.preferencesDescription")}</p>
+                </div>
+              </div>
+              <div className="settings-section-content">
+                <div className="settings-control-copy">
+                  <h3>{t("language")}</h3>
+                  <p>{t("settings.languageDescription")}</p>
+                </div>
                 <div className="app-language-options" role="group" aria-label={t("language")}>
                   {(["es", "en"] as const).map((language) => (
                     <button
@@ -258,22 +276,44 @@ export function SettingsScreen() {
                   ))}
                 </div>
               </div>
-            </Panel>
+            </section>
           </div>
 
-          <Panel title={t("settings.interface")}>
-            <div className="settings-action-stack">
+          <section className="settings-section" aria-labelledby="settings-interface-title">
+            <div className="settings-section-intro">
+              <MonitorCog aria-hidden="true" />
+              <div>
+                <h2 id="settings-interface-title">{t("settings.interface")}</h2>
+                <p>{t("settings.interfaceDescription")}</p>
+              </div>
+            </div>
+            <div className="settings-section-content">
+              <div className="settings-control-copy">
+                <h3>{t("settings.resetLayout")}</h3>
+                <p>{t("settings.resetLayoutDescription")}</p>
+              </div>
               <Button variant="secondary" onClick={resetUiLayout}>
+                <RotateCcw size={18} aria-hidden="true" />
                 {t("settings.resetLayout")}
               </Button>
             </div>
-          </Panel>
+          </section>
 
           <div {...tutorialAnchorProps("settings-execution")}>
-            <Panel title={t("settings.execution")}>
-              <div className="settings-action-stack">
+            <section className="settings-section" aria-labelledby="settings-execution-title">
+              <div className="settings-section-intro">
+                <SlidersHorizontal aria-hidden="true" />
+                <div>
+                  <h2 id="settings-execution-title">{t("settings.execution")}</h2>
+                  <p>{t("settings.executionDescription")}</p>
+                </div>
+              </div>
+              <div className="settings-section-content settings-execution-content">
+                <div className="settings-control-copy">
+                  <h3>{t("settings.lineDelayMs")}</h3>
+                  <p>{t("settings.lineDelayDescription")}</p>
+                </div>
                 <label className="settings-field">
-                  <span>{t("settings.lineDelayMs")}</span>
                   <TextInput
                     type="number"
                     min={100}
@@ -284,21 +324,26 @@ export function SettingsScreen() {
                   />
                 </label>
               </div>
-            </Panel>
+            </section>
           </div>
 
-          <div {...tutorialAnchorProps("settings-local-data")}>
-            <Panel title={t("settings.localData")}>
-              <div className="settings-action-stack">
+          <div className="settings-section-wrap--data" {...tutorialAnchorProps("settings-local-data")}>
+            <section className="settings-section settings-section--data" aria-labelledby="settings-data-title">
+              <div className="settings-section-intro">
+                <DatabaseBackup aria-hidden="true" />
+                <div>
+                  <h2 id="settings-data-title">{t("settings.localData")}</h2>
+                  <p>{t("settings.localDataDescription")}</p>
+                </div>
+              </div>
+              <div className="settings-section-content settings-data-content">
                 <p className="settings-meta-line">
                   {t("settings.localDataStatus")}: {t("settings.localDataStatusDetail", { drafts: localStorageStats.drafts, progress: localStorageStats.progress, levels: localStorageStats.publishedLevels })}
                 </p>
-                <Button variant="secondary" onClick={exportLocalData}>
-                  {t("settings.exportBackup")}
-                </Button>
-                <Button variant="secondary" onClick={() => importInputRef.current?.click()}>
-                  {t("settings.importBackup")}
-                </Button>
+                <div className="settings-backup-actions">
+                  <Button variant="primary" onClick={exportLocalData}>{t("settings.exportBackup")}</Button>
+                  <Button variant="secondary" onClick={() => importInputRef.current?.click()}>{t("settings.importBackup")}</Button>
+                </div>
                 <input
                   ref={importInputRef}
                   type="file"
@@ -306,17 +351,25 @@ export function SettingsScreen() {
                   onChange={(event) => void importLocalData(event)}
                   hidden
                 />
-                <Button variant="danger" onClick={clearProgress}>
-                  {t("settings.clearProgress")}
-                </Button>
-                <Button variant="danger" onClick={clearDrafts}>
-                  {t("settings.clearDrafts")}
-                </Button>
-                <Button variant="danger" onClick={resetAllLocalData}>
-                  {t("settings.resetAllLocalData")}
-                </Button>
+                <section className="settings-danger-zone" aria-labelledby="settings-danger-title">
+                  <div className="settings-danger-zone__heading">
+                    <Trash2 size={20} aria-hidden="true" />
+                    <div>
+                      <h3 id="settings-danger-title">{t("settings.dangerZone")}</h3>
+                      <p>{t("settings.dangerZoneDescription")}</p>
+                    </div>
+                  </div>
+                  <div className="settings-danger-actions">
+                    <div><h4>{t("settings.clearProgress")}</h4><p>{t("settings.clearProgressDescription")}</p></div>
+                    <Button variant="danger" onClick={clearProgress}>{t("settings.clearProgress")}</Button>
+                    <div><h4>{t("settings.clearDrafts")}</h4><p>{t("settings.clearDraftsDescription")}</p></div>
+                    <Button variant="danger" onClick={clearDrafts}>{t("settings.clearDrafts")}</Button>
+                    <div><h4>{t("settings.resetAllLocalData")}</h4><p>{t("settings.resetAllDescription")}</p></div>
+                    <Button variant="danger" onClick={resetAllLocalData}>{t("settings.resetAllLocalData")}</Button>
+                  </div>
+                </section>
               </div>
-            </Panel>
+            </section>
           </div>
         </section>
 

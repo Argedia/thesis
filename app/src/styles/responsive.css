@@ -34,7 +34,7 @@
 	.play-summary,
 	.play-dual-stage,
 	.editor-middle,
-	.settings-grid {
+	.settings-layout {
 		grid-template-columns: 1fr;
 	}
 
@@ -72,5 +72,38 @@
 
 	.control-grid {
 		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.settings-shell {
+		padding: var(--space-4);
+	}
+
+	.settings-section {
+		padding: var(--space-4);
+		gap: var(--space-4);
+	}
+
+	.settings-section--data {
+		grid-column: auto;
+	}
+
+	.settings-execution-content,
+	.settings-danger-actions {
+		grid-template-columns: 1fr;
+	}
+
+	.settings-execution-content .settings-field,
+	.settings-danger-actions .ui-button {
+		width: 100%;
+	}
+
+	.settings-danger-actions > .ui-button:nth-of-type(n + 2) {
+		margin-top: 0;
+	}
+
+	.settings-danger-actions > div:not(:first-child) {
+		padding-top: var(--space-3);
 	}
 }
