@@ -89,6 +89,8 @@ const resources = {
 			},
 			common: {
 				back: "Back",
+				openHelpGuide: "Open help guide",
+				helpFabTooltip: "Need help? Start the guide.",
 				menu: "Menu",
 				levels: "Levels",
 				loadingLevel: "Loading level",
@@ -224,7 +226,10 @@ const resources = {
 			preview: {
 				findFunToPlay: "Find something fun to play.",
 				searchLevels: "Search levels...",
+				refreshLevels: "Refresh levels",
 				importLevel: "Import Level",
+				importFromFile: "Choose a file",
+				closeImport: "Close import menu",
 				editAsDraft: "Edit as draft",
 				editDraftError: "Could not open this level as a draft.",
 				pasteLevel: "Paste level text",
@@ -232,7 +237,9 @@ const resources = {
 				sortNewest: "Newest",
 				sortDifficulty: "Difficulty",
 				sortTitle: "Title",
+				sortLevels: "Sort levels",
 				filtersLabel: "Catalog filters",
+				filters: "Filters",
 				filterBy: "Filter by",
 				activeFilters: "Active filters",
 				clearAllFilters: "Clear all",
@@ -242,6 +249,7 @@ const resources = {
 				difficulty: "Difficulty",
 				completion: "Completion",
 				levelPreview: "Level Preview",
+				closePreview: "Close level preview",
 				noLevelsFound: "No levels found",
 				communityBuilder: "Community Builder",
 				noLevelsHint: "Try a different search or clear some filters.",
@@ -270,6 +278,10 @@ const resources = {
 				showConstraints: "Show Constraints",
 				hideConstraints: "Hide Constraints",
 				constraintsSummary: "Steps: {{steps}} · Ops: {{operations}}",
+				cardSummary: "Up to {{steps}} steps",
+				startAndGoal: "Initial and goal",
+				initialState: "Initial",
+				goalState: "Goal",
 				selectLevelToSeeDetails: "Select a level to see details."
 			},
 			campaign: {
@@ -425,6 +437,7 @@ const resources = {
 			editorShell: {
 				save: "Save",
 				untitledLevel: "Untitled level",
+				defaultDescription: "New level",
 				testDraftName: "Test draft",
 				loadingDraft: "Loading draft...",
 				readyStatus: "Editor ready. Everything disabled by default.",
@@ -771,6 +784,8 @@ const resources = {
 			},
 			common: {
 				back: "Volver",
+				openHelpGuide: "Abrir guía de ayuda",
+				helpFabTooltip: "¿Necesitas ayuda? Inicia la guía.",
 				menu: "Menú",
 				levels: "Niveles",
 				loadingLevel: "Cargando nivel",
@@ -906,7 +921,10 @@ const resources = {
 			preview: {
 				findFunToPlay: "Encuentra algo divertido para jugar.",
 				searchLevels: "Buscar niveles...",
+				refreshLevels: "Actualizar niveles",
 				importLevel: "Importar nivel",
+				importFromFile: "Elegir un archivo",
+				closeImport: "Cerrar menú de importación",
 				editAsDraft: "Editar como borrador",
 				editDraftError: "No se pudo abrir este nivel como borrador.",
 				pasteLevel: "Pegar texto del nivel",
@@ -914,7 +932,9 @@ const resources = {
 				sortNewest: "Más recientes",
 				sortDifficulty: "Dificultad",
 				sortTitle: "Título",
+				sortLevels: "Ordenar niveles",
 				filtersLabel: "Filtros del catálogo",
+				filters: "Filtros",
 				filterBy: "Filtrar por",
 				activeFilters: "Filtros activos",
 				clearAllFilters: "Limpiar todo",
@@ -924,6 +944,7 @@ const resources = {
 				difficulty: "Dificultad",
 				completion: "Completado",
 				levelPreview: "Vista previa del nivel",
+				closePreview: "Cerrar vista previa del nivel",
 				noLevelsFound: "No se encontraron niveles",
 				communityBuilder: "Creador de la comunidad",
 				noLevelsHint: "Prueba otra búsqueda o limpia algunos filtros.",
@@ -952,6 +973,10 @@ const resources = {
 				showConstraints: "Mostrar restricciones",
 				hideConstraints: "Ocultar restricciones",
 				constraintsSummary: "Pasos: {{steps}} · Ops: {{operations}}",
+				cardSummary: "Hasta {{steps}} pasos",
+				startAndGoal: "Inicial y objetivo",
+				initialState: "Inicial",
+				goalState: "Objetivo",
 				selectLevelToSeeDetails: "Selecciona un nivel para ver detalles."
 			},
 			campaign: {
@@ -1107,6 +1132,7 @@ const resources = {
 			editorShell: {
 				save: "Guardar",
 				untitledLevel: "Nivel sin nombre",
+				defaultDescription: "Nuevo nivel",
 				testDraftName: "Borrador de prueba",
 				loadingDraft: "Cargando borrador...",
 				readyStatus: "Editor listo. Todo desactivado por defecto.",

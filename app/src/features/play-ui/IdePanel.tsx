@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type ComponentType, type ReactNode } from "react";
+import { useRef, useState, useEffect, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Tooltip, TooltipTrigger } from "react-aria-components";
 import { Play, Square, Trash2, type LucideProps } from "lucide-react";
@@ -162,6 +162,28 @@ export function IdePanel({
           ? "yellow"
           : "green";
 
+  const handleRoutineTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    const direction = event.key === "ArrowRight" || event.key === "ArrowDown"
+      ? 1
+      : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        ? -1
+        : 0;
+    const nextIndex = event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? document.routines.length - 1
+        : direction === 0
+          ? currentIndex
+          : (currentIndex + direction + document.routines.length) % document.routines.length;
+    if (direction === 0 && event.key !== "Home" && event.key !== "End") return;
+
+    event.preventDefault();
+    const nextRoutine = document.routines[nextIndex];
+    onSelectRoutine(nextRoutine.id);
+    const tabs = Array.from(routineTabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+    tabs[nextIndex]?.focus();
+  };
+
   return (
     <aside
       className="device-shell terminal-device"
@@ -176,19 +198,27 @@ export function IdePanel({
 
       <div className={`ide-shell${isOutputVisible ? " has-output" : ""}${isOutputVisible && isOutputCollapsed ? " output-collapsed" : ""}`}>
         <div className="ide-topbar">
-          <div ref={routineTabsRef} className="routine-strip ide-tabs ide-topbar-tabs">
-            {document.routines.map((routine) => (
+          <div className="routine-strip ide-tabs ide-topbar-tabs">
+            <div ref={routineTabsRef} className="routine-tablist" role="tablist" aria-label={t("board.programConsole")}>
+            {document.routines.map((routine, index) => (
               <button
                 key={routine.id}
+                id={`routine-tab-${routine.id}`}
                 type="button"
+                role="tab"
+                aria-selected={routine.id === document.activeRoutineId}
+                aria-controls="editor-routine-panel"
+                tabIndex={routine.id === document.activeRoutineId ? 0 : -1}
                 className={`routine-chip${routine.id === document.activeRoutineId ? " active" : ""}`}
                 disabled={runState === "running"}
                 onClick={() => onSelectRoutine(routine.id)}
                 onDoubleClick={() => onRenameRoutine(routine.id, routine.name)}
+                onKeyDown={(event) => handleRoutineTabKeyDown(event, index)}
               >
                 {routine.name}
               </button>
             ))}
+            </div>
             {!disableCreateRoutine && (
               <TooltipTrigger delay={200} closeDelay={80}>
                 <Button
@@ -233,7 +263,13 @@ export function IdePanel({
           </div>
         </div>
 
-        <div className="ide-editor-frame" {...tutorialAnchorProps("play-program-surface")}>
+        <div
+          id="editor-routine-panel"
+          className="ide-editor-frame"
+          role="tabpanel"
+          aria-labelledby={`routine-tab-${document.activeRoutineId}`}
+          {...tutorialAnchorProps("play-program-surface")}
+        >
           <PlayEditorSurface
             structures={structures}
             lockedBlockIds={lockedBlockIds}
@@ -283,6 +319,8 @@ export function IdePanel({
                 <Button
                   className="ide-output-toggle"
                   aria-label={outputToggleLabel}
+                  aria-expanded={!isOutputCollapsed}
+                  aria-controls="ide-output-body"
                   onPress={() => setIsOutputCollapsed((previous) => !previous)}
                 >
                   {isOutputCollapsed ? "▴" : "▾"}
@@ -291,7 +329,7 @@ export function IdePanel({
               </TooltipTrigger>
               {outputMetaControl}
             </div>
-            <div ref={outputBodyRef} className="ide-output-body" hidden={isOutputCollapsed}>
+            <div id="ide-output-body" ref={outputBodyRef} className="ide-output-body" hidden={isOutputCollapsed}>
               {outputMode === "diagnostics" ? (
                 <>
                   <div className="ide-output-line console-status" {...tutorialAnchorProps("play-output-status")}>

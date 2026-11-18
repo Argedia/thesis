@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect, useMemo } from "react";
-import { Button, Tooltip, TooltipTrigger } from "react-aria-components";
+import { Tooltip, TooltipTrigger } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import { useUiPreferencesSync } from "../hooks/useUiPreferencesSync";
 import { APP_ROUTES } from "../types/routes";
@@ -11,6 +11,7 @@ import {
 } from "../features/tutorial/storage";
 import type { TutorialId } from "../features/tutorial/tutorials";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
+import { IconButton } from "./ui/IconButton";
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -70,14 +71,13 @@ export function AppShell() {
       <Outlet />
       {currentTutorialId ? (
         <TooltipTrigger delay={180} closeDelay={80}>
-          <Button
+          <IconButton
             className="app-help-fab"
-            aria-label={t("common.openHelpGuide")}
-            onPress={() => void startTutorial(currentTutorialId)}
+            icon="?"
+            label={t("common.openHelpGuide")}
+            onClick={() => void startTutorial(currentTutorialId)}
             {...tutorialAnchorProps("app-help-fab")}
-          >
-            ?
-          </Button>
+          />
           <Tooltip className="app-tooltip">{t("common.helpFabTooltip")}</Tooltip>
         </TooltipTrigger>
       ) : null}

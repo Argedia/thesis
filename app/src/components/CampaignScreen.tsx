@@ -12,6 +12,8 @@ import { Screen } from "@thesis/ui-editor";
 import { APP_ROUTES } from "../types/routes";
 import { formatDifficultyScore, renderDifficultyStars } from "../difficulty-display";
 import { ScreenHeader } from "./ui/ScreenHeader";
+import { Button } from "./ui/Button";
+import { StatusMessage } from "./ui/StatusMessage";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import { getCampaignScreenCopy } from "../features/campaign/campaign-content";
 import { useTutorial } from "../features/tutorial/TutorialProvider";
@@ -715,7 +717,7 @@ export function CampaignScreen() {
             title={campaignCopy.title}
             className="campaign-topbar"
           />
-          <p className="error-banner">{error}</p>
+          <StatusMessage className="error-banner" tone="error">{error}</StatusMessage>
         </div>
       </Screen>
     );
@@ -747,6 +749,7 @@ export function CampaignScreen() {
                   className={`campaign-world-strip-node${worldProgress.unlocked ? " unlocked" : " locked"}${isSelected ? " current" : ""}`}
                   onClick={() => void handleWorldSelect(worldProgress.world.id)}
                   disabled={isAnimating || worldCelebration !== null}
+                  aria-pressed={isSelected}
                 >
                   <b>{campaignCopy.worldLabel(index + 1)}</b>
                   <span>{worldProgress.completed}/{worldProgress.total}</span>
@@ -805,6 +808,9 @@ export function CampaignScreen() {
                   const isEntryNode = isStartNode && !isPlayableNode(node);
                   const isSelectable = selectableNodeIds.has(node.id);
                   const playableIndex = activeWorld?.nodes.filter(isPlayableNode).findIndex((candidate) => candidate.id === node.id) ?? -1;
+                  const nodeLabel = node.titleOverride
+                    ?? (typeof node.levelId === "string" ? levelsById[node.levelId]?.title : undefined)
+                    ?? (isStartNode ? campaignCopy.startBadge : campaignCopy.panelFallbackTitle);
                   return (
                     <button
                       key={node.id}
@@ -813,6 +819,8 @@ export function CampaignScreen() {
                       style={{ left: `${node.x}%`, top: `${node.y}%` }}
                       onClick={() => handleNodeClick(node.id)}
                       disabled={isAnimating || !isSelectable}
+                      aria-label={nodeLabel}
+                      aria-current={isCurrent ? "step" : undefined}
                     >
                       {isStartNode ? <span className="campaign-map-node-badge">{campaignCopy.startBadge}</span> : null}
                       {isPlayableNode(node) ? (
@@ -888,13 +896,13 @@ export function CampaignScreen() {
                         <p>{campaignCopy.worldCompleteNextLabel}: {worldCelebration.nextWorldName}</p>
                       ) : null}
                     </div>
-                    <button
-                      type="button"
-                      className="menu-link campaign-world-celebration-button"
+                    <Button
+                      variant="primary"
+                      className="campaign-world-celebration-button"
                       onClick={() => void handleWorldCelebrationContinue()}
                     >
                       {campaignCopy.worldCompleteContinue}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -909,10 +917,12 @@ export function CampaignScreen() {
               type="button"
               className="campaign-sidepanel-toggle"
               onClick={() => setIsMobilePanelOpen((current) => !current)}
+              aria-expanded={isMobilePanelOpen}
+              aria-controls="campaign-level-details"
             >
               {selectedNode?.titleOverride ?? selectedLevel?.title ?? (activeWorld ? formatWorldName(activeWorld.name) : null) ?? campaignCopy.panelFallbackTitle}
             </button>
-            <div className="campaign-sidepanel-content">
+            <div id="campaign-level-details" className="campaign-sidepanel-content">
               <section className="campaign-level-panel">
                 {selectedNode && selectedLevel ? (
                   <>
@@ -980,9 +990,9 @@ export function CampaignScreen() {
                   </>
                 ) : (
                   <>
-                    <p className="eyebrow">Nodo seleccionado</p>
-                    <h2>Selecciona un nodo</h2>
-                    <p>Haz click en un nivel para mover el avatar y abrir sus detalles.</p>
+                    <p className="eyebrow">{campaignCopy.selectedNodeEyebrow}</p>
+                    <h2>{campaignCopy.noSelectionTitle}</h2>
+                    <p>{campaignCopy.noSelectionBody}</p>
                   </>
                 )}
               </section>

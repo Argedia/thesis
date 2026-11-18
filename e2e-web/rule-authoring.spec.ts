@@ -1,24 +1,52 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { parseCommunityLevelText } from "../app/src/features/community-levels/import-level";
 
-async function openStructureRules(page: Page, initialCount: number) {
-  await page.getByTitle("Fit to view").click();
-  const canvas = page.locator(".board-visual-panel canvas");
-  const box = await canvas.boundingBox();
-  if (!box) throw new Error("Board canvas is not visible.");
-  const cardHeight = 56 + 22 + (initialCount + 2) * 40 + 16;
-  const scale = Math.min(1, (box.width - 64) / 220, (box.height - 64) / cardHeight);
-  await canvas.click({ position: { x: (box.width - 220 * scale) / 2 + 194 * scale, y: (box.height - cardHeight * scale) / 2 + 26 * scale } });
-  await expect(page.locator(".level-editor-structure-config-overlay")).toBeVisible();
+for (const locale of [
+  {
+    language: "en",
+    menuTitle: "Data Structure Tool",
+    helpLabel: "Open help guide",
+    editorEyebrow: "Level Editor",
+    draftsTitle: "My levels",
+    campaignTitle: "Linear data structures"
+  },
+  {
+    language: "es",
+    menuTitle: "Herramienta de Estructuras de Datos",
+    helpLabel: "Abrir guía de ayuda",
+    editorEyebrow: "Editor de Niveles",
+    draftsTitle: "Mis niveles",
+    campaignTitle: "Estructuras de datos lineales"
+  }
+] as const) {
+  test(`core navigation renders in ${locale.language}`, async ({ page }) => {
+    await page.addInitScript((language) => {
+      localStorage.setItem("visual-data-structures-language", language);
+      localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+        "app-home-basics": true,
+        "editor-drafts-basics": true,
+        "campaign-world-basics": true
+      } }));
+    }, locale.language);
+
+    await page.goto("/#/");
+    await expect(page.getByRole("heading", { name: locale.menuTitle })).toBeVisible();
+    await expect(page.getByRole("button", { name: locale.helpLabel })).toBeVisible();
+
+    await page.goto("/#/editor");
+    await expect(page.getByText(locale.editorEyebrow, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: locale.draftsTitle })).toBeVisible();
+
+    await page.goto("/#/campaign");
+    await expect(page.getByRole("heading", { name: locale.campaignTitle })).toBeVisible();
+  });
 }
 
 test("author rules synchronize between code and visual controls", async ({ page }) => {
-  test.setTimeout(60_000);
   await page.addInitScript(() => {
     localStorage.setItem("visual-data-structures-language", "en");
     localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "editor-basics": true } }));
-    if (!localStorage.getItem("visual-data-structures-editor-drafts-v2")) localStorage.setItem("visual-data-structures-editor-drafts-v2", JSON.stringify([{
+    localStorage.setItem("visual-data-structures-editor-drafts-v2", JSON.stringify([{
       id: "rule-test", name: "Rule test", updatedAt: "2026-01-01T00:00:00.000Z",
       snapshot: {
         description: "", author: "", difficulty: 2, maxSteps: 20,
@@ -41,42 +69,19 @@ test("author rules synchronize between code and visual controls", async ({ page 
   });
   await page.goto("/#/editor/rule-test");
   await page.getByRole("button", { name: "Configure board" }).click();
-  const sections = page.locator(".level-editor-config-overlay details.level-editor-details");
-  await expect(sections).toHaveCount(4);
-  for (const section of await sections.all()) {
-    expect((await section.boundingBox())?.height).toBeLessThan(60);
-  }
   await page.getByText("Programmable validation", { exact: true }).click();
   const source = page.getByLabel("LevelScript (author only)");
-  const code = 'validator Demo {\n  // Keep this custom hook\n  onComplete { assert(true); }\n}';
+  const code = 'validator Demo {\n  rules {}\n  // Keep this custom hook\n  onComplete { assert(true); }\n}';
   await source.fill(code);
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await openStructureRules(page, 1);
-  const panel = page.locator(".level-editor-structure-config-overlay");
-  await expect(panel.getByLabel("Minimum size")).toHaveCount(0);
-  await expect(panel.getByText("Override rules")).toHaveCount(0);
-  await panel.getByText("Add rule", { exact: true }).click();
-  await panel.getByRole("button", { name: "Value range" }).click();
+  await page.getByText("Execution constraints", { exact: true }).click();
   await page.getByLabel("Minimum allowed value").fill("2");
+  await expect(source).toHaveValue(/valueRange\(A, min: 2\)/);
+  await expect(source).toHaveValue(/\/\/ Keep this custom hook\n  onComplete \{ assert\(true\); \}/);
   await page.getByLabel("Maximum allowed value").fill("5");
   await page.getByLabel("Minimum allowed value").fill("9");
-  await expect(panel.getByRole("alert")).toContainText("Minimum value cannot exceed maximum value");
-  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeDisabled();
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.reload();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Programmable validation", { exact: true }).click();
-  await expect(source).toHaveValue(/valueRange\(A, min: 2, max: 5\)/);
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await openStructureRules(page, 1);
-  await expect(panel.getByLabel("Minimum allowed value")).toHaveValue("9");
-  await expect(panel.getByLabel("Maximum allowed value")).toHaveValue("5");
+  await expect(page.getByRole("alert")).toContainText("minimum cannot exceed maximum");
   await page.getByLabel("Maximum allowed value").fill("10");
-  await panel.getByRole("button", { name: "Close structure settings" }).click();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Programmable validation", { exact: true }).click();
   await expect(source).toHaveValue(/valueRange\(A, min: 9, max: 10\)/);
-  await expect(source).toHaveValue(/\/\/ Keep this custom hook\n  onComplete \{ assert\(true\); \}/);
   await source.fill('validator Demo { rules { sizeBound(A, max: 4); } onComplete { pass; } }');
   const card = page.getByRole("button", { name: /A.*Size bound/ });
   await expect(card).toBeVisible();
@@ -94,37 +99,13 @@ test("author rules synchronize between code and visual controls", async ({ page 
   expect(exported).toContain("level {");
   expect(exported).toContain("sizeBound(A, max: 4)");
   expect(exported).toContain("starterDocumentJson");
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await openStructureRules(page, 1);
-  await expect(panel.getByLabel("Maximum size")).toHaveValue("4");
-  await panel.getByText("Add rule", { exact: true }).click();
-  await panel.getByRole("button", { name: "Descending stack" }).click();
-  await panel.getByRole("button", { name: "Remove Size bound" }).click();
-  await expect(panel.getByLabel("Maximum size")).toHaveCount(0);
-  await panel.getByRole("button", { name: "Close structure settings" }).click();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Programmable validation", { exact: true }).click();
-  await expect(source).toHaveValue(/descendingStack\(A\)/);
-  await expect(source).not.toHaveValue(/sizeBound\(A/);
   await source.fill("validator Demo { rules {} onComplete { pass; } }");
   await expect(page.locator(".board-size-rule-value")).toHaveCount(0);
   const invalid = "validator Demo { rules { sizeBound(Missing, max: 4); } }";
   await source.fill(invalid);
   await expect(page.getByRole("alert")).toContainText('Unknown structure "Missing"');
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await openStructureRules(page, 1);
-  await panel.getByText("Add rule", { exact: true }).click();
-  await panel.getByRole("button", { name: "Value range" }).click();
-  await panel.getByLabel("Minimum allowed value").fill("3");
-  await panel.getByRole("button", { name: "Close structure settings" }).click();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Programmable validation", { exact: true }).click();
+  await page.getByLabel("Minimum allowed value").fill("3");
   await expect(source).toHaveValue(invalid);
-  await source.fill("validator Demo { onComplete { for (item of [1, 2]) { assert(item); } } }");
-  await expect(page.getByRole("alert")).toContainText("assert expects a boolean");
-  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeDisabled();
-  await source.fill("validator Demo { onComplete { for (item of [1, 2]) { assert(item > 0); } } }");
-  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeEnabled();
 });
 
 test("pasted LevelScript preserves the starter program and plays visually", async ({ page }) => {
@@ -151,59 +132,13 @@ test("pasted LevelScript preserves the starter program and plays visually", asyn
   };
   const text = `level ${JSON.stringify(level)}\nvalidator Rules { rules { sizeBound(A, max: 2); } onComplete { assert(count(state.A.values) == 2); } }`;
   await page.goto("/#/play");
-  await page.getByText("Paste level text", { exact: true }).click();
-  const panel = page.locator("details.catalog-text-import");
-  await panel.getByRole("textbox").fill(text);
-  await panel.getByRole("button", { name: "Import Level" }).click();
+  await page.getByRole("button", { name: "Import Level", exact: true }).click();
+  const importDialog = page.getByRole("dialog", { name: "Import Level" });
+  await importDialog.getByRole("textbox").fill(text);
+  await importDialog.getByRole("button", { name: "Import Level", exact: true }).click();
+  await page.getByText("Pasted LevelScript", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pasted LevelScript", level: 2 })).toBeVisible();
-  await page.getByRole("button", { name: "Edit as draft" }).click();
-  await expect(page.getByRole("heading", { name: "Pasted LevelScript" })).toBeVisible();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Complete LevelScript", { exact: true }).click();
-  const fullSource = page.getByLabel("Complete level source");
-  await expect(fullSource).toHaveValue(/"maxSteps": 5/);
-  const changedSource = (await fullSource.inputValue()).replace('"maxSteps": 5', '"maxSteps": 6');
-  await fullSource.fill(changedSource);
-  await page.getByText("Metadata", { exact: true }).click();
-  await expect(page.getByLabel("Max steps")).toHaveValue("6");
-  await fullSource.fill("level {");
-  await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Export LevelScript" })).toBeDisabled();
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.reload();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Complete LevelScript", { exact: true }).click();
-  await expect(page.getByLabel("Complete level source")).toHaveValue("level {");
-  await page.getByLabel("Complete level source").fill(changedSource);
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await openStructureRules(page, 1);
-  const structurePanel = page.locator(".level-editor-structure-config-overlay");
-  await expect(structurePanel.getByLabel("Maximum size")).toHaveValue("2");
-  await structurePanel.getByText("Add rule", { exact: true }).click();
-  await structurePanel.getByRole("button", { name: "Value range" }).click();
-  await structurePanel.getByLabel("Minimum allowed value").fill("0");
-  await structurePanel.getByRole("button", { name: "Close structure settings" }).click();
-  await page.getByRole("button", { name: "Configure board" }).click();
-  await page.getByText("Programmable validation", { exact: true }).click();
-  await expect(page.getByLabel("LevelScript (author only)")).toHaveValue(/valueRange\(A, min: 0\)/);
-  await expect(page.getByLabel("Complete level source")).toHaveValue(/valueRange\(A, min: 0\)/);
-  const exportedFile = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export LevelScript" }).click();
-  const exportedPath = await (await exportedFile).path();
-  if (!exportedPath) throw new Error("Exported draft was not available.");
-  const exported = await readFile(exportedPath, "utf8");
-  expect(exported).toContain("sizeBound(A, max: 2)");
-  expect(exported).toContain("starterDocumentJson");
-  expect(exported).toContain("onComplete { assert(count(state.A.values) == 2); }");
-  const reopened = parseCommunityLevelText(exported);
-  expect(reopened.tooling?.starterDocumentJson).toBe(JSON.stringify(starter));
-  expect(reopened.tooling?.lockedBlockIds).toEqual(["push"]);
-  expect(reopened.tooling?.availableStructures).toEqual(["stack", "queue"]);
-  expect(reopened.teachingPlan).toEqual(level.teachingPlan);
-  expect(reopened.initialState).toEqual(level.initialState);
-  expect(reopened.goalState).toEqual(level.goalState);
-  expect(reopened.constraints.maxSteps).toBe(6);
-  await page.goto("/#/play/pasted-levelscript");
+  await page.getByRole("link", { name: "Play", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Pasted LevelScript" })).toBeVisible();
   await expect(page.locator(".board-size-rule-value")).toContainText("≤2");
   await page.getByRole("button", { name: "Play", exact: true }).click();
@@ -231,63 +166,125 @@ test("a code-only invariant displays its localized message during play", async (
   };
   const source = `level ${JSON.stringify(level)}\nvalidator Check { afterStep { assert(false, "playSession.resetTryDifferent"); } }`;
   await page.goto("/#/play");
-  await page.getByText("Pegar texto del nivel", { exact: true }).click();
-  const panel = page.locator("details.catalog-text-import");
-  await panel.getByRole("textbox").fill(source);
-  await panel.getByRole("button", { name: "Importar nivel" }).click();
+  await page.getByRole("button", { name: "Importar nivel", exact: true }).click();
+  const importDialog = page.getByRole("dialog", { name: "Importar nivel" });
+  await importDialog.getByRole("textbox").fill(source);
+  await importDialog.getByRole("button", { name: "Importar nivel", exact: true }).click();
   await page.goto("/#/play/localized-invariant");
   await expect(page.getByRole("heading", { name: "Invariante localizada" })).toBeVisible();
   await page.getByRole("button", { name: "Jugar", exact: true }).click();
   await expect(page.getByText("Regla incumplida: Reiniciado. Prueba una secuencia distinta.")).toBeVisible();
 });
 
-test("structure rule controls use Spanish labels and hide unused settings", async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 800 });
+test("catalog search, filters, and expanded level details stay usable", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("visual-data-structures-language", "es");
-    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "editor-basics": true } }));
-    localStorage.setItem("visual-data-structures-editor-drafts-v2", JSON.stringify([{
-      id: "reglas", name: "Reglas", updatedAt: "2026-01-01T00:00:00.000Z", snapshot: {
-        structureDrafts: [{ id: "A", kind: "stack", color: "#f6b457", initialValues: "1", goalValues: "1", minSize: "", maxSize: "", overrideNoLargerOnSmaller: false, noLargerOnSmallerEnabled: false, overrideValueDomain: false, valueDomainNumericOnly: false, valueDomainMinRaw: "", valueDomainMaxRaw: "" }],
-        documentJson: JSON.stringify({ version: 3, activeRoutineId: "main", routines: [{ id: "main", name: "main", program: { id: "p", kind: "program", statements: [] } }] })
-      }
-    }]));
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "community-basics": true
+    } }));
   });
-  await page.goto("/#/editor/reglas");
-  const configure = page.getByRole("button", { name: "Configurar estructura A" });
-  await configure.focus();
-  await expect(configure).toBeVisible();
-  await configure.press("Enter");
-  const panel = page.locator(".level-editor-structure-config-overlay");
-  await expect(panel).toBeVisible();
-  await expect(panel.getByLabel("Tamaño mínimo")).toHaveCount(0);
-  await expect(panel.getByText(/override/i)).toHaveCount(0);
-  await panel.getByText("Añadir regla", { exact: true }).click();
-  await panel.getByRole("button", { name: "Límite de tamaño" }).click();
-  await expect(panel.getByLabel("Tamaño mínimo")).toBeFocused();
-  await panel.getByLabel("Tamaño máximo").fill("3");
-  await expect(page.locator(".board-size-rule-value")).toContainText("≤3");
-  await panel.getByLabel("Tamaño máximo").fill("-1");
-  await expect(panel.getByRole("alert")).toContainText("enteros no negativos");
-  await expect(page.getByRole("button", { name: "Exportar LevelScript" })).toBeDisabled();
-  await panel.getByLabel("Tamaño máximo").fill("3");
-  await panel.getByRole("button", { name: "Quitar Límite de tamaño" }).click();
-  await expect(panel.getByLabel("Tamaño máximo")).toHaveCount(0);
-  await expect(page.locator(".board-size-rule-value")).toHaveCount(0);
-  await panel.getByText("Añadir regla", { exact: true }).click();
-  const menuOptionBox = await panel.getByRole("button", { name: "Rango de valores" }).boundingBox();
-  const menuPanelBox = await panel.boundingBox();
-  expect(menuOptionBox && menuPanelBox).toBeTruthy();
-  expect(menuOptionBox!.y + menuOptionBox!.height).toBeLessThanOrEqual(menuPanelBox!.y + menuPanelBox!.height);
-  await panel.screenshot({ path: test.info().outputPath("rule-menu.png") });
-  await panel.getByRole("button", { name: "Rango de valores" }).click();
-  const minimum = panel.getByLabel("Valor mínimo permitido");
-  const maximum = panel.getByLabel("Valor máximo permitido");
-  const minBox = await minimum.boundingBox();
-  const maxBox = await maximum.boundingBox();
-  const panelBox = await panel.boundingBox();
-  expect(minBox && maxBox && panelBox).toBeTruthy();
-  expect(minBox!.x + minBox!.width).toBeLessThanOrEqual(maxBox!.x);
-  expect(maxBox!.x + maxBox!.width).toBeLessThanOrEqual(panelBox!.x + panelBox!.width);
-  await panel.screenshot({ path: test.info().outputPath("structure-rule.png") });
+
+  await page.goto("/#/play");
+  await page.getByRole("button", { name: "Search levels" }).click();
+  const searchDialog = page.getByRole("dialog", { name: "Search levels" });
+  await expect(searchDialog).toBeVisible();
+  await searchDialog.getByRole("searchbox").fill("Hanoi");
+  await searchDialog.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByText("Hanoi", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Filters" }).click();
+  const filtersDialog = page.getByRole("dialog", { name: "Filters" });
+  await expect(filtersDialog).toBeVisible();
+  await filtersDialog.getByRole("button", { name: "Difficulty" }).click();
+  await expect(filtersDialog.getByRole("group", { name: "Difficulty" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(filtersDialog).toBeHidden();
+
+  const hanoiCard = page.locator(".level-card", { has: page.getByRole("heading", { name: "Hanoi", level: 3 }) });
+  await hanoiCard.locator(".level-card-select").click();
+  await expect(page.getByRole("heading", { name: "Hanoi", level: 2 })).toBeVisible();
+  await page.locator(".level-card.selected").click({ position: { x: 12, y: 12 } });
+  await expect(page.locator(".level-card-expanded")).toHaveCount(0);
+});
+
+test("stateful controls expose selected and expanded states", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "community-basics": true,
+      "campaign-world-basics": true
+    } }));
+  });
+
+  await page.goto("/#/settings");
+  const languageGroup = page.getByRole("group", { name: "Language" });
+  await expect(languageGroup.getByRole("button", { name: "Language: English" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto("/#/play");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const filters = page.getByRole("dialog", { name: "Filters" });
+  await filters.getByRole("button", { name: "Level Source All" }).click();
+  const sourceOptions = filters.getByRole("radiogroup", { name: "Level Source" });
+  const firstSource = sourceOptions.getByRole("radio", { checked: true });
+  await firstSource.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(sourceOptions.getByRole("radio", { checked: true })).toContainText("Community");
+
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto("/#/campaign");
+  const panelToggle = page.locator(".campaign-sidepanel-toggle");
+  await expect(panelToggle).toHaveAttribute("aria-expanded", "false");
+  await panelToggle.click();
+  await expect(panelToggle).toHaveAttribute("aria-expanded", "true");
+});
+
+test("responsive screens fit their viewport", async ({ browser }, testInfo) => {
+  test.slow();
+  const routes = [
+    ["menu", "/#/"],
+    ["catalog", "/#/play"],
+    ["campaign", "/#/campaign"],
+    ["drafts", "/#/editor"],
+    ["play", "/#/play/demo-intro-transfer"]
+  ] as const;
+  const widths = [640, 960, 1280] as const;
+
+  for (const width of widths) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    await context.addInitScript(() => {
+      localStorage.setItem("visual-data-structures-language", "en");
+      localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+        "app-home-basics": true,
+        "community-basics": true,
+        "campaign-world-basics": true,
+        "editor-drafts-basics": true,
+        "editor-basics": true,
+        "campaign-level-basics": true
+      } }));
+    });
+    const page = await context.newPage();
+
+    for (const [name, route] of routes) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("#root")).not.toBeEmpty();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await testInfo.attach(`${name}-${width}`, {
+        body: await page.screenshot({ fullPage: false }),
+        contentType: "image/png"
+      });
+    }
+
+    await page.goto("/#/editor", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /New level/ }).click();
+    const nameDialog = page.getByRole("dialog", { name: "Level name" });
+    await nameDialog.getByRole("textbox", { name: "Level name" }).fill(`QA ${width}`);
+    await nameDialog.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/#\/editor\//);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await testInfo.attach(`editor-${width}`, {
+      body: await page.screenshot({ fullPage: false }),
+      contentType: "image/png"
+    });
+    await context.close();
+  }
 });

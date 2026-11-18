@@ -1,6 +1,8 @@
-import { Button, Input, Label, TextField } from "react-aria-components";
+import { Input, Label, TextField } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import { AppDialog, AppModal } from "../../components/ui/AppOverlay";
+import { Button } from "../../components/ui/Button";
+import { Select } from "../../components/ui/Select";
 import type { DialogManager } from "./useDialogManager";
 
 interface AppDialogsProps {
@@ -21,8 +23,8 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
           </TextField>
           {dialogError ? <p className="app-dialog-error">{dialogError}</p> : null}
           <div className="app-dialog-actions">
-            <Button className="app-dialog-button secondary" onPress={dismissDialog}>{t("common.cancel")}</Button>
-            <Button className="app-dialog-button" onPress={handleDialogSubmit}>{t("common.save")}</Button>
+            <Button variant="secondary" onClick={dismissDialog}>{t("common.cancel")}</Button>
+            <Button variant="primary" onClick={handleDialogSubmit}>{t("common.save")}</Button>
           </div>
         </AppDialog>
       ) : null}
@@ -31,7 +33,7 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
         <AppDialog title={dialogState.title}>
           <p className="app-dialog-message">{dialogState.message}</p>
           <div className="app-dialog-actions">
-            <Button className="app-dialog-button" onPress={handleDialogSubmit}>
+            <Button variant="primary" onClick={handleDialogSubmit}>
               {dialogState.confirmLabel ?? t("common.ok")}
             </Button>
           </div>
@@ -43,22 +45,22 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
           <p className="app-dialog-message">{dialogState.message}</p>
           <div className="app-dialog-actions">
             <Button
-              className="app-dialog-button secondary"
-              onPress={() => { dialogState.resolve("levels"); dismissDialog(); }}
+              variant="secondary"
+              onClick={() => { dialogState.resolve("levels"); dismissDialog(); }}
             >
               {t("common.levels")}
             </Button>
             {dialogState.nextLevelId ? (
               <Button
-                className="app-dialog-button"
-                onPress={() => { dialogState.resolve("next"); dismissDialog(); }}
+                variant="primary"
+                onClick={() => { dialogState.resolve("next"); dismissDialog(); }}
               >
                 {t("common.nextLevel")}
               </Button>
             ) : (
               <Button
-                className="app-dialog-button"
-                onPress={() => { dialogState.resolve("levels"); dismissDialog(); }}
+                variant="primary"
+                onClick={() => { dialogState.resolve("levels"); dismissDialog(); }}
               >
                 {t("common.levels")}
               </Button>
@@ -70,7 +72,7 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
       {dialogState?.kind === "select" ? (
         <AppDialog title={dialogState.title} className="app-dialog--compact app-dialog--select">
           <label className="app-text-dialog-label" htmlFor="app-select-dialog-input">{dialogState.title}</label>
-          <select
+          <Select
             id="app-select-dialog-input"
             className="app-text-dialog-input"
             value={dialogValue}
@@ -80,11 +82,11 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
             {dialogState.options.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </Select>
           {dialogError ? <p className="app-dialog-error">{dialogError}</p> : null}
           <div className="app-dialog-actions">
-            <Button className="app-dialog-button secondary" onPress={dismissDialog}>{t("common.cancel")}</Button>
-            <Button className="app-dialog-button" onPress={handleDialogSubmit}>{t("common.save")}</Button>
+            <Button variant="secondary" onClick={dismissDialog}>{t("common.cancel")}</Button>
+            <Button variant="primary" onClick={handleDialogSubmit}>{t("common.save")}</Button>
           </div>
         </AppDialog>
       ) : null}
@@ -92,7 +94,7 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
       {dialogState?.kind === "declaration" ? (
         <AppDialog title={dialogState.title}>
           <label className="app-text-dialog-label" htmlFor="app-declaration-type-input">{dialogState.typeTitle}</label>
-          <select
+          <Select
             id="app-declaration-type-input"
             className="app-text-dialog-input"
             value={dialogSecondaryValue}
@@ -101,15 +103,15 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
             {dialogState.options.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </Select>
           <TextField autoFocus className="app-text-dialog-field" value={dialogValue} onChange={setDialogValue}>
             <Label className="app-text-dialog-label">{dialogState.nameTitle}</Label>
             <Input className="app-text-dialog-input" />
           </TextField>
           {dialogError ? <p className="app-dialog-error">{dialogError}</p> : null}
           <div className="app-dialog-actions">
-            <Button className="app-dialog-button secondary" onPress={dismissDialog}>{t("common.cancel")}</Button>
-            <Button className="app-dialog-button" onPress={handleDialogSubmit}>{t("common.save")}</Button>
+            <Button variant="secondary" onClick={dismissDialog}>{t("common.cancel")}</Button>
+            <Button variant="primary" onClick={handleDialogSubmit}>{t("common.save")}</Button>
           </div>
         </AppDialog>
       ) : null}

@@ -1,0 +1,456 @@
+/* Authoring forms, rules, and editable-control states. */
+.structure-draft-list {
+	display: grid;
+	gap: 0.8rem;
+}
+
+.structure-draft-empty {
+	border: 1px dashed #b9d1e7;
+	border-radius: 12px;
+	padding: 0.8rem;
+	color: var(--color-text-secondary);
+	background: #f8fcff;
+}
+
+.structure-draft-card {
+	border: 1px solid #d6e6f5;
+	border-radius: 12px;
+	padding: 0.75rem;
+	background: #fcfeff;
+}
+
+.validator-rule-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.validator-rule-card {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.55rem;
+	border: 1px solid var(--color-border-strong);
+	border-radius: 999px;
+	background: #f3f9ff;
+	color: #244866;
+	font-size: 0.78rem;
+}
+
+.validator-rule-card:hover,
+.validator-rule-card:focus-visible,
+.validator-rule-card[aria-pressed="true"] {
+	border-color: #397ba9;
+	background: #dff1ff;
+}
+
+.structure-draft-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.6rem;
+	gap: 0.5rem;
+}
+
+.level-editor-inline-actions {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.icon-only-button {
+	min-width: 2.2rem;
+	padding: 0.35rem 0.5rem;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.icon-only-button-danger {
+	border-color: #e59696;
+	background: #fff1f1;
+	color: #9d1f1f;
+}
+
+.icon-only-button-danger:hover,
+.icon-only-button-danger:focus-visible {
+	border-color: #db4a4a;
+	background: #db4a4a;
+	color: var(--color-surface);
+}
+
+.structure-draft-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.55rem;
+}
+
+.structure-draft-fields label,
+.details-grid label {
+	display: grid;
+	gap: 0.28rem;
+	font-size: 0.85rem;
+	color: var(--color-text-secondary);
+	font-weight: 700;
+}
+
+.structure-draft-fields input,
+.structure-draft-fields select,
+.details-grid input,
+.details-grid select,
+.details-grid textarea {
+	border: 1px solid var(--color-border-field);
+	border-radius: 8px;
+	padding: 0.42rem 0.5rem;
+	font: inherit;
+	color: var(--color-text);
+	background: var(--color-surface);
+}
+
+.details-grid textarea {
+	min-height: 72px;
+	resize: vertical;
+}
+
+.level-board-preview {
+	margin-top: 0.9rem;
+}
+
+.level-board-preview h3 {
+	margin: 0 0 0.45rem;
+	font-size: 0.95rem;
+	color: var(--color-text);
+}
+
+.level-json-preview {
+	margin: 0;
+	max-height: 360px;
+	overflow: auto;
+	background: #0f172a;
+	color: #d8e6ff;
+	border-radius: 12px;
+	padding: 0.8rem;
+	font-size: 0.76rem;
+}
+
+.level-editor-side {
+	display: grid;
+	gap: 1rem;
+}
+
+.level-editor-note {
+	margin: 0 0 0.65rem;
+	color: var(--color-text-secondary);
+	font-size: 0.86rem;
+}
+
+.permissions-section {
+	border: 1px solid #d6e6f5;
+	border-radius: 12px;
+	padding: 0.55rem 0.65rem;
+	background: #fbfdff;
+	margin-bottom: 0.6rem;
+}
+
+.permissions-section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+.permissions-section-header small {
+	display: block;
+	color: #6f86a0;
+}
+
+.permissions-block-list {
+	display: grid;
+	gap: 0.42rem;
+}
+
+.permissions-block-list > label:not(.switch-line) {
+	display: grid;
+	gap: 0.28rem;
+	font-size: 0.85rem;
+	color: var(--color-text-secondary);
+	font-weight: 700;
+}
+
+.permissions-block-list input[type="text"],
+.permissions-block-list input[type="number"] {
+	border: 1px solid var(--color-border-field);
+	border-radius: 8px;
+	padding: 0.42rem 0.5rem;
+	font: inherit;
+	color: var(--color-text);
+	background: var(--color-surface);
+}
+
+.switch-line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	font-size: 0.9rem;
+	color: var(--color-text);
+}
+
+.switch-line input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+}
+
+.toggle-switch-ra {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-start;
+	width: 38px;
+	height: 22px;
+	border-radius: 999px;
+	border: 1px solid var(--color-border-strong);
+	background: #dbe7f3;
+	position: relative;
+	cursor: pointer;
+	transition: background 0.16s ease, border-color 0.16s ease;
+	padding: 2px;
+	box-sizing: border-box;
+	flex: 0 0 auto;
+}
+
+.toggle-switch-ra:focus-visible {
+	outline: 2px solid var(--color-control-active);
+	outline-offset: 2px;
+}
+
+.toggle-switch-ra-indicator {
+	display: block;
+	width: 16px;
+	height: 16px;
+	border-radius: 999px;
+	background: var(--color-surface);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform 0.16s ease;
+	pointer-events: none;
+}
+
+.toggle-switch-ra.is-selected {
+	background: var(--color-control-active);
+	border-color: var(--color-control-active);
+}
+
+.toggle-switch-ra[aria-checked="true"] {
+	background: var(--color-control-active);
+	border-color: var(--color-control-active);
+}
+
+.toggle-switch-ra.is-selected .toggle-switch-ra-indicator {
+	transform: translateX(16px);
+}
+
+.toggle-switch-ra[aria-checked="true"] .toggle-switch-ra-indicator {
+	transform: translateX(16px);
+}
+
+.operation-policy-list {
+	display: grid;
+	gap: 0.45rem;
+}
+
+.operation-policy-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.35rem;
+	padding: 0.45rem;
+	border: 1px solid #d6e6f5;
+	border-radius: 10px;
+	background: var(--color-surface);
+}
+
+.operation-policy-row > span {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--color-text);
+}
+
+.operation-policy-state-group {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.3rem;
+}
+
+.operation-policy-state-button {
+	border: 1px solid #b6d2ea;
+	border-radius: 8px;
+	padding: 0.3rem 0.4rem;
+	background: var(--color-surface-muted);
+	color: var(--color-text-secondary);
+	font-size: 0.74rem;
+	font-weight: 800;
+}
+
+.operation-policy-state-button.is-active {
+	border-color: var(--color-control-active);
+	background: #e8f4ff;
+	color: #1f4f7a;
+}
+
+.constraint-operation-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin-top: 0.7rem;
+}
+
+.constraint-operation-grid strong {
+	display: block;
+	margin-bottom: 0.4rem;
+	font-size: 0.85rem;
+	color: var(--color-text);
+}
+
+.level-editor-details {
+	border: 1px solid #d6e6f5;
+	border-radius: 12px;
+	padding: 0.5rem 0.65rem;
+	background: var(--color-surface);
+}
+
+.level-editor-details summary {
+	cursor: pointer;
+	font-weight: 800;
+	color: var(--color-text);
+}
+
+.details-grid {
+	display: grid;
+	gap: 0.6rem;
+	margin-top: 0.6rem;
+}
+
+/* Editor mode: make editable controls visually obvious */
+.editor-shell .level-editor-actions-right > button:not(:disabled),
+.editor-shell .script-limit-inline-field input,
+.editor-shell .script-limit-inline-toggle .toggle-switch-ra,
+.editor-shell .permissions-block-list input[type="text"],
+.editor-shell .permissions-block-list input[type="number"],
+.editor-shell .structure-draft-fields input,
+.editor-shell .structure-draft-fields select,
+.editor-shell .details-grid input,
+.editor-shell .details-grid select,
+.editor-shell .details-grid textarea,
+.editor-shell .operation-policy-state-button,
+.editor-shell .board-preview-action.board-icon-action,
+.editor-shell .ide-output-toggle,
+.editor-shell .routine-chip.routine-chip-add {
+	border-color: var(--editor-control-accent);
+	background: var(--editor-control-soft);
+	box-shadow: inset 0 0 0 1px rgba(240, 180, 62, 0.14);
+}
+
+.editor-shell .level-editor-actions-right > button:not(:disabled):hover,
+.editor-shell .operation-policy-state-button:hover,
+.editor-shell .board-preview-action.board-icon-action:hover,
+.editor-shell .ide-output-toggle:hover,
+.editor-shell .routine-chip.routine-chip-add:hover,
+.editor-shell .script-limit-inline-field input:hover,
+.editor-shell .permissions-block-list input[type="text"]:hover,
+.editor-shell .permissions-block-list input[type="number"]:hover,
+.editor-shell .structure-draft-fields input:hover,
+.editor-shell .structure-draft-fields select:hover,
+.editor-shell .details-grid input:hover,
+.editor-shell .details-grid select:hover,
+.editor-shell .details-grid textarea:hover {
+	border-color: var(--editor-control-accent-strong);
+}
+
+.editor-shell .level-editor-actions-right > button:not(:disabled):focus-visible,
+.editor-shell .operation-policy-state-button:focus-visible,
+.editor-shell .board-preview-action.board-icon-action:focus-visible,
+.editor-shell .ide-output-toggle:focus-visible,
+.editor-shell .routine-chip.routine-chip-add:focus-visible,
+.editor-shell .script-limit-inline-field input:focus-visible,
+.editor-shell .permissions-block-list input[type="text"]:focus-visible,
+.editor-shell .permissions-block-list input[type="number"]:focus-visible,
+.editor-shell .structure-draft-fields input:focus-visible,
+.editor-shell .structure-draft-fields select:focus-visible,
+.editor-shell .details-grid input:focus-visible,
+.editor-shell .details-grid select:focus-visible,
+.editor-shell .details-grid textarea:focus-visible {
+	outline: 2px solid var(--editor-control-accent);
+	outline-offset: 1px;
+	box-shadow: 0 0 0 3px var(--editor-control-focus);
+}
+
+.editor-shell .toggle-switch-ra.is-selected {
+	background: #f6c861;
+	border-color: var(--editor-control-accent-strong);
+}
+
+.editor-shell .board-config-action {
+	color: #2f4c72;
+	border-color: #6d84ad;
+	background: #e8f2ff;
+}
+
+.editor-icon-action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid var(--color-border-strong);
+	border-radius: 10px;
+	background: var(--color-surface);
+	color: var(--color-text);
+	cursor: pointer;
+	transition: background 0.1s, border-color 0.1s;
+}
+
+.editor-icon-action:hover:not([data-disabled]) {
+	background: var(--color-surface-hover);
+	border-color: var(--color-border-hover);
+}
+
+.editor-icon-action[data-disabled] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.editor-shell .editor-icon-action {
+	border-color: var(--editor-control-accent);
+	background: var(--editor-control-soft);
+	box-shadow: inset 0 0 0 1px rgba(240, 180, 62, 0.14);
+}
+
+.editor-shell .editor-icon-action:hover:not([data-disabled]) {
+	border-color: var(--editor-control-accent-strong);
+}
+
+.editor-shell .editor-icon-action:focus-visible {
+	outline: 2px solid var(--editor-control-accent);
+	outline-offset: 1px;
+	box-shadow: 0 0 0 3px var(--editor-control-focus);
+}
+
+.editor-icon-action--primary {
+	background: var(--color-text);
+	border-color: var(--color-text);
+	color: var(--color-surface);
+}
+
+.editor-icon-action--primary:hover:not([data-disabled]) {
+	background: #2a4060;
+	border-color: #2a4060;
+}
+
+.editor-shell .editor-icon-action--primary {
+	background: var(--editor-control-accent);
+	border-color: var(--editor-control-accent-strong);
+	color: #fff;
+}
+
+.editor-shell .editor-icon-action--primary:hover:not([data-disabled]) {
+	background: var(--editor-control-accent-strong);
+}

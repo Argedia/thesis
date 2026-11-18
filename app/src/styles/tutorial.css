@@ -11,7 +11,7 @@
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 24px 48px rgba(16, 35, 61, 0.2);
-  color: #355070;
+  color: var(--color-text);
   z-index: 1000000000;
 }
 
@@ -63,10 +63,10 @@
   justify-content: center;
   min-height: 38px;
   padding: 0.55rem 0.9rem;
-  border: 1px solid #c9d6e3;
+  border: 1px solid var(--color-border-overlay);
   border-radius: 12px;
-  background: #ffffff;
-  color: #355070;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
@@ -154,7 +154,7 @@
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 24px 48px rgba(16, 35, 61, 0.2);
-  color: #355070;
+  color: var(--color-text);
   pointer-events: auto;
 }
 

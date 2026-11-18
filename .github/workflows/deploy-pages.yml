@@ -30,8 +30,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache Chromium
+        id: chromium-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Test workspace
         run: npm run test:run
+
+      - name: Install Chromium for web UI checks
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.chromium-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Test web UI
+        run: npm run test:web-e2e
+
+      - name: Upload web UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ui-evidence
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build workspace
         env:

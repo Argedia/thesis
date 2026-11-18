@@ -1,7 +1,7 @@
 :root {
 	font-family: "Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
-	color: #355070;
-	background: #eef6ff;
+	color: var(--color-text);
+	background: var(--color-page);
 	--editor-row-height: 54px;
 	--editor-block-height: 50px;
 	--editor-slot-height: 46px;
@@ -22,7 +22,7 @@ body,
 
 body {
 	margin: 0;
-	background: #eef6ff;
+	background: var(--color-page);
 }
 
 * {
@@ -30,11 +30,11 @@ body {
 }
 
 button {
-	border: 2px solid #9ec5e5;
-	border-radius: 18px;
+	border: 2px solid var(--color-border-strong);
+	border-radius: var(--radius-lg);
 	padding: 1rem 1.5rem;
-	background: #ffffff;
-	color: #355070;
+	background: var(--color-surface);
+	color: var(--color-text);
 	font-size: 1.05rem;
 	font-weight: 900;
 	cursor: pointer;
@@ -43,6 +43,22 @@ button {
 button:disabled {
 	opacity: 0.6;
 	cursor: default;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+	}
 }
 
 .app-shell {
@@ -55,20 +71,20 @@ button:disabled {
 	position: fixed;
 	left: 1rem;
 	bottom: 1rem;
-	z-index: 55;
+	z-index: var(--z-floating);
 	width: 60px;
 	height: 60px;
 	padding: 0;
-	border: 2px solid #b9d4ea;
+	border: 2px solid var(--color-border-interactive);
 	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.96);
-	color: #355070;
+	background: var(--color-surface-glass);
+	color: var(--color-text);
 	font-size: 1.9rem;
 	font-weight: 900;
 	line-height: 1;
 	box-shadow: 0 16px 32px rgba(53, 80, 112, 0.18);
 	backdrop-filter: blur(10px);
-	transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+	transition: transform var(--motion-standard), box-shadow var(--motion-standard), background-color var(--motion-standard);
 }
 
 .app-help-fab:hover {
@@ -80,17 +96,17 @@ button:disabled {
 	position: fixed;
 	right: 1rem;
 	bottom: 1rem;
-	z-index: 55;
+	z-index: var(--z-floating);
 	width: 60px;
 	height: 60px;
 	padding: 0;
-	border: 2px solid #b9d4ea;
+	border: 2px solid var(--color-border-interactive);
 	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.96);
-	color: #355070;
+	background: var(--color-surface-glass);
+	color: var(--color-text);
 	box-shadow: 0 16px 32px rgba(53, 80, 112, 0.18);
 	backdrop-filter: blur(10px);
-	transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+	transition: transform var(--motion-standard), box-shadow var(--motion-standard), background-color var(--motion-standard);
 }
 
 .app-info-fab:hover {
@@ -102,7 +118,7 @@ button:disabled {
 	position: fixed;
 	top: 1rem;
 	left: 1rem;
-	z-index: 40;
+	z-index: var(--z-dock);
 }
 
 .app-language-options {
@@ -110,7 +126,7 @@ button:disabled {
 	gap: 0.35rem;
 	padding: 0.25rem;
 	border: 1px solid rgba(170, 198, 223, 0.9);
-	border-radius: 999px;
+	border-radius: var(--radius-pill);
 	background: rgba(255, 255, 255, 0.7);
 	box-shadow: 0 12px 28px rgba(53, 80, 112, 0.1);
 	backdrop-filter: blur(10px);
@@ -121,22 +137,22 @@ button:disabled {
 	min-height: 2.1rem;
 	padding: 0.3rem 0.75rem;
 	border: 0;
-	border-radius: 999px;
+	border-radius: var(--radius-pill);
 	background: transparent;
-	color: #5a7691;
+	color: var(--color-text-subtle);
 	font-size: 0.84rem;
 	font-weight: 800;
 }
 
 .app-language-button.active {
-	background: #dfeeff;
-	color: #21406b;
+	background: var(--color-surface-selected);
+	color: var(--color-text-strong);
 }
 
 .app-modal-overlay {
 	position: fixed;
 	inset: 0;
-	z-index: 70;
+	z-index: var(--z-overlay);
 	display: grid;
 	place-items: center;
 	padding: 1.5rem;
@@ -149,18 +165,18 @@ button:disabled {
 }
 
 .app-popover {
-	z-index: 60;
+	z-index: var(--z-popover);
 }
 
 .app-dialog {
 	display: grid;
 	gap: 0.9rem;
 	padding: 1rem;
-	border: 1px solid #cfe0f0;
-	border-radius: 20px;
-	background: rgba(255, 255, 255, 0.98);
-	box-shadow: 0 22px 44px rgba(53, 80, 112, 0.16);
-	color: #355070;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--color-surface) 98%, transparent);
+	box-shadow: var(--shadow-md);
+	color: var(--color-text);
 }
 
 .app-dialog--compact {
@@ -194,7 +210,7 @@ button:disabled {
 .app-dialog-message {
 	margin: 0;
 	line-height: 1.5;
-	color: #55748b;
+	color: var(--color-text-muted);
 	font-weight: 700;
 }
 
@@ -209,7 +225,7 @@ button:disabled {
 	padding-left: 1.2rem;
 	display: grid;
 	gap: 0.45rem;
-	color: #55748b;
+	color: var(--color-text-muted);
 	font-weight: 700;
 	line-height: 1.45;
 }
@@ -228,23 +244,23 @@ button:disabled {
 }
 
 .app-dialog-button.secondary {
-	background: #f2f7fc;
-	color: #5f7690;
+	background: var(--color-surface-muted);
+	color: var(--color-text-muted);
 }
 
 .app-dialog-error {
 	margin: 0;
-	color: #a24f4f;
+	color: var(--color-danger);
 	font-size: 0.88rem;
 	font-weight: 800;
 }
 
 .app-tooltip {
 	padding: 0.35rem 0.55rem;
-	border: 1px solid #c9d6e3;
+	border: 1px solid var(--color-border-overlay);
 	border-radius: 8px;
-	background: rgba(255, 255, 255, 0.98);
-	color: #355070;
+	background: color-mix(in srgb, var(--color-surface) 98%, transparent);
+	color: var(--color-text);
 	font-size: 0.75rem;
 	font-weight: 800;
 	box-shadow: 0 8px 20px rgba(53, 80, 112, 0.14);
@@ -259,17 +275,17 @@ button:disabled {
 .app-text-dialog-label {
 	font-size: 0.82rem;
 	font-weight: 800;
-	color: #5c7388;
+	color: var(--color-text-label);
 }
 
 .app-text-dialog-input {
 	width: 100%;
 	min-height: 46px;
 	padding: 0.75rem 0.9rem;
-	border: 1px solid #c9d6e3;
+	border: 1px solid var(--color-border-overlay);
 	border-radius: 14px;
-	background: #f8fbff;
-	color: #355070;
+	background: var(--color-surface-muted);
+	color: var(--color-text);
 	font: inherit;
 }
 

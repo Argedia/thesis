@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button } from "react-aria-components";
 import { ArrowLeft } from "lucide-react";
 import { JsonCampaignWorldRepository } from "@thesis/storage";
 import { Screen } from "@thesis/ui-editor";
@@ -26,6 +25,8 @@ import {
 import { APP_ROUTES } from "../../types/routes";
 import { t as translate } from "../../i18n-helpers";
 import { AppDialog, AppModal } from "../../components/ui/AppOverlay";
+import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
 import { useDialogManager } from "./useDialogManager";
 import { usePanelResize } from "./usePanelResize";
 import { AppDialogs } from "./AppDialogs";
@@ -843,15 +844,12 @@ export function PlayLevelScreen() {
       <Screen mode="player">
         <div className="settings-shell">
           <header className="topbar">
-            <button
-              type="button"
+            <IconButton
               className="back-link back-link--icon"
+              icon={<ArrowLeft size={20} aria-hidden="true" />}
+              label={t("common.back")}
               onClick={() => handleBack(APP_ROUTES.play)}
-              aria-label={t("common.back")}
-              title={t("common.back")}
-            >
-              <ArrowLeft size={20} aria-hidden="true" />
-            </button>
+            />
             <div>
               <p className="eyebrow">{t("common.playMode")}</p>
               <h1>{t("common.loadingLevel")}</h1>
@@ -1017,16 +1015,13 @@ export function PlayLevelScreen() {
       <div className="play-shell">
         <div className="topbar primary-screen-topbar play-level-topbar">
           <div className="play-level-topbar-left">
-            <button
-              type="button"
+            <IconButton
               className="back-link back-link--icon"
+              icon={<ArrowLeft size={20} aria-hidden="true" />}
+              label={t("common.levels")}
               onClick={() => handleBack(APP_ROUTES.campaign)}
-              aria-label={t("common.levels")}
-              title={t("common.levels")}
               {...tutorialAnchorProps("play-back-button")}
-            >
-              <ArrowLeft size={20} aria-hidden="true" />
-            </button>
+            />
             <div className="play-level-title-group">
               <p className="eyebrow">{level.id.startsWith("campaign-") ? t("menu.campaign") : t("common.playMode")}</p>
               <h1>{level.title}</h1>
@@ -1046,16 +1041,20 @@ export function PlayLevelScreen() {
                   className="play-level-instructions-toggle"
                   onClick={() => setIsInstructionsOpen((v) => !v)}
                   aria-label={isInstructionsOpen ? t("editor.collapseInstructions") : t("editor.expandInstructions")}
+                  aria-expanded={isInstructionsOpen}
+                  aria-controls={`play-level-instructions-${level.id}`}
                 >
                   {isInstructionsOpen ? "▸" : "▸"}
                 </button>
                 {isInstructionsOpen ? (
-                  <>
+                  <div id={`play-level-instructions-${level.id}`}>
                     <p className="play-level-instructions-title">{startMessage.title}</p>
                     <p className="play-level-instructions-body">{startMessage.body}</p>
-                  </>
+                  </div>
                 ) : (
-                  <p className="play-level-instructions-title">{startMessage.title}</p>
+                  <div id={`play-level-instructions-${level.id}`}>
+                    <p className="play-level-instructions-title">{startMessage.title}</p>
+                  </div>
                 )}
               </div>
             );
@@ -1084,7 +1083,7 @@ export function PlayLevelScreen() {
                 </div>
               ) : null}
               <div className="app-dialog-actions">
-                <Button className="app-dialog-button" onPress={() => setActiveTeachingMessage(null)}>
+                <Button className="app-dialog-button" onClick={() => setActiveTeachingMessage(null)}>
                   Continue
                 </Button>
               </div>

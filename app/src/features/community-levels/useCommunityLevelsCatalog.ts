@@ -37,6 +37,7 @@ export interface CommunityLevelsCatalogState {
   setSourceFilter: (value: LevelSource | "all") => void;
   importLevelFile: (file: File) => Promise<void>;
   importLevelText: (text: string) => Promise<boolean>;
+  refreshLevels: () => Promise<void>;
   toggleDifficultyFilter: (difficulty: DifficultyRangeId) => void;
   toggleStructureFilter: (tag: StructureTag) => void;
 }
@@ -158,6 +159,7 @@ export const useCommunityLevelsCatalog = (): CommunityLevelsCatalogState => {
     setSourceFilter,
     importLevelFile,
     importLevelText,
+    refreshLevels: loadData,
     toggleDifficultyFilter,
     toggleStructureFilter
   };

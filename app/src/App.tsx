@@ -1,16 +1,25 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
-import { CampaignScreen } from "./components/CampaignScreen";
-import { CommunityLevelsScreen } from "./components/CommunityLevelsScreen";
-import { EditorDraftsScreen } from "./components/EditorDraftsScreen";
-import { EditorShell } from "./components/EditorShell";
-import { MainMenuScreen } from "./components/MainMenuScreen";
-import { SettingsScreen } from "./components/SettingsScreen";
-import { PlayLevelScreen } from "./features/play-ui/PlayLevelScreen";
+import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "./types/routes";
+
+const CampaignScreen = lazy(() => import("./components/CampaignScreen").then(({ CampaignScreen }) => ({ default: CampaignScreen })));
+const CommunityLevelsScreen = lazy(() => import("./components/CommunityLevelsScreen").then(({ CommunityLevelsScreen }) => ({ default: CommunityLevelsScreen })));
+const EditorDraftsScreen = lazy(() => import("./components/EditorDraftsScreen").then(({ EditorDraftsScreen }) => ({ default: EditorDraftsScreen })));
+const EditorShell = lazy(() => import("./components/EditorShell").then(({ EditorShell }) => ({ default: EditorShell })));
+const MainMenuScreen = lazy(() => import("./components/MainMenuScreen").then(({ MainMenuScreen }) => ({ default: MainMenuScreen })));
+const SettingsScreen = lazy(() => import("./components/SettingsScreen").then(({ SettingsScreen }) => ({ default: SettingsScreen })));
+const PlayLevelScreen = lazy(() => import("./features/play-ui/PlayLevelScreen").then(({ PlayLevelScreen }) => ({ default: PlayLevelScreen })));
+
+function RouteFallback() {
+	const { t } = useTranslation();
+	return <main className="app-route-loading" role="status">{t("common.loadingLevel")}</main>;
+}
 
 export function App() {
 	return (
+		<Suspense fallback={<RouteFallback />}>
 		<Routes>
 			<Route element={<AppShell />}>
 				<Route path={APP_ROUTES.home} element={<MainMenuScreen />} />
@@ -23,5 +32,6 @@ export function App() {
 				<Route path="*" element={<Navigate to={APP_ROUTES.home} replace />} />
 			</Route>
 		</Routes>
+		</Suspense>
 	);
 }

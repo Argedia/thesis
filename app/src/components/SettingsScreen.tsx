@@ -4,6 +4,9 @@ import { Panel, Screen } from "@thesis/ui-editor";
 import { getAppLanguage, setAppLanguage, type SupportedLanguage } from "../i18n";
 import { APP_ROUTES } from "../types/routes";
 import { ScreenHeader } from "./ui/ScreenHeader";
+import { Button } from "./ui/Button";
+import { TextInput } from "./ui/TextInput";
+import { StatusMessage } from "./ui/StatusMessage";
 import { getRunLineDelayMs, setRunLineDelayMs } from "../features/settings/execution-speed";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
@@ -205,9 +208,9 @@ export function SettingsScreen() {
                   <p className="settings-meta-line">
                     {t("settings.accountSignedInAs", { email: accountState.email })}
                   </p>
-                  <button type="button" className="menu-link" disabled={accountBusy} onClick={() => void signOut()}>
+                  <Button variant="secondary" disabled={accountBusy} onClick={() => void signOut()}>
                     {t("settings.accountSignOut")}
-                  </button>
+                  </Button>
                 </>
               ) : accountState.status === "unavailable" ? (
                 <p className="settings-meta-line">{t("settings.accountUnavailable")}</p>
@@ -216,22 +219,21 @@ export function SettingsScreen() {
                   <p className="settings-meta-line">{t("settings.accountOptional")}</p>
                   <label className="settings-field">
                     <span>{t("settings.accountEmail")}</span>
-                    <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+                    <TextInput type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
                   </label>
                   {otpRequested ? (
                     <label className="settings-field">
                       <span>{t("settings.accountOtp")}</span>
-                      <input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value)} />
+                      <TextInput inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value)} />
                     </label>
                   ) : null}
-                  <button
-                    type="button"
-                    className="menu-link"
+                  <Button
+                    variant="primary"
                     disabled={accountBusy || !email.trim() || (otpRequested && !otp.trim())}
                     onClick={() => void (otpRequested ? verifyOtp() : requestOtp())}
                   >
                     {otpRequested ? t("settings.accountVerify") : t("settings.accountRequestOtp")}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -241,13 +243,14 @@ export function SettingsScreen() {
             <Panel title={t("settings.preferences")}>
               <div className="settings-language-group">
                 <p>{t("language")}</p>
-                <div className="app-language-options">
+                <div className="app-language-options" role="group" aria-label={t("language")}>
                   {(["es", "en"] as const).map((language) => (
                     <button
                       key={language}
                       type="button"
                       className={`app-language-button${currentLanguage === language ? " active" : ""}`}
                       aria-label={`${t("language")}: ${t(`languages.${language}`)}`}
+                      aria-pressed={currentLanguage === language}
                       onClick={() => handleLanguageChange(language)}
                     >
                       {language.toUpperCase()}
@@ -260,9 +263,9 @@ export function SettingsScreen() {
 
           <Panel title={t("settings.interface")}>
             <div className="settings-action-stack">
-              <button type="button" className="menu-link" onClick={resetUiLayout}>
+              <Button variant="secondary" onClick={resetUiLayout}>
                 {t("settings.resetLayout")}
-              </button>
+              </Button>
             </div>
           </Panel>
 
@@ -271,7 +274,7 @@ export function SettingsScreen() {
               <div className="settings-action-stack">
                 <label className="settings-field">
                   <span>{t("settings.lineDelayMs")}</span>
-                  <input
+                  <TextInput
                     type="number"
                     min={100}
                     max={5000}
@@ -290,12 +293,12 @@ export function SettingsScreen() {
                 <p className="settings-meta-line">
                   {t("settings.localDataStatus")}: {t("settings.localDataStatusDetail", { drafts: localStorageStats.drafts, progress: localStorageStats.progress, levels: localStorageStats.publishedLevels })}
                 </p>
-                <button type="button" className="menu-link" onClick={exportLocalData}>
+                <Button variant="secondary" onClick={exportLocalData}>
                   {t("settings.exportBackup")}
-                </button>
-                <button type="button" className="menu-link" onClick={() => importInputRef.current?.click()}>
+                </Button>
+                <Button variant="secondary" onClick={() => importInputRef.current?.click()}>
                   {t("settings.importBackup")}
-                </button>
+                </Button>
                 <input
                   ref={importInputRef}
                   type="file"
@@ -303,21 +306,21 @@ export function SettingsScreen() {
                   onChange={(event) => void importLocalData(event)}
                   hidden
                 />
-                <button type="button" className="menu-link danger" onClick={clearProgress}>
+                <Button variant="danger" onClick={clearProgress}>
                   {t("settings.clearProgress")}
-                </button>
-                <button type="button" className="menu-link danger" onClick={clearDrafts}>
+                </Button>
+                <Button variant="danger" onClick={clearDrafts}>
                   {t("settings.clearDrafts")}
-                </button>
-                <button type="button" className="menu-link danger" onClick={resetAllLocalData}>
+                </Button>
+                <Button variant="danger" onClick={resetAllLocalData}>
                   {t("settings.resetAllLocalData")}
-                </button>
+                </Button>
               </div>
             </Panel>
           </div>
         </section>
 
-        {statusMessage ? <p className="level-editor-status">{statusMessage}</p> : null}
+        {statusMessage ? <StatusMessage className="level-editor-status">{statusMessage}</StatusMessage> : null}
       </div>
     </Screen>
   );

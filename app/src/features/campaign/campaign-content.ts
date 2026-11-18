@@ -26,6 +26,8 @@ type CampaignScreenCopy = {
   panelFallbackTitle: string;
   selectedLevelEyebrow: string;
   selectedNodeEyebrow: string;
+  noSelectionTitle: string;
+  noSelectionBody: string;
   noDescription: string;
   introducesLabel: string;
   introducesFallback: string;
@@ -65,6 +67,8 @@ const CAMPAIGN_SCREEN_COPY: Record<SupportedLanguage, CampaignScreenCopy> = {
     panelFallbackTitle: "Campaign",
     selectedLevelEyebrow: "Selected level",
     selectedNodeEyebrow: "Selected node",
+    noSelectionTitle: "Select a level",
+    noSelectionBody: "Select a level to move the avatar and open its details.",
     noDescription: "No description.",
     introducesLabel: "Introduces",
     introducesFallback: "Concept not declared.",
@@ -102,6 +106,8 @@ const CAMPAIGN_SCREEN_COPY: Record<SupportedLanguage, CampaignScreenCopy> = {
     panelFallbackTitle: "Campaña",
     selectedLevelEyebrow: "Nivel seleccionado",
     selectedNodeEyebrow: "Nodo seleccionado",
+    noSelectionTitle: "Selecciona un nivel",
+    noSelectionBody: "Selecciona un nivel para mover el avatar y abrir sus detalles.",
     noDescription: "Sin descripción.",
     introducesLabel: "Introduce",
     introducesFallback: "Concepto no declarado.",
