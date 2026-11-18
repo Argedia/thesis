@@ -63,7 +63,7 @@
   justify-content: center;
   min-height: 38px;
   padding: 0.55rem 0.9rem;
-  border: 1px solid #c9d6e3;
+  border: 1px solid var(--color-border-overlay);
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-text);

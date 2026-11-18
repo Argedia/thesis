@@ -8,7 +8,7 @@
 	border: 1px dashed #b9d1e7;
 	border-radius: 12px;
 	padding: 0.8rem;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	background: #f8fcff;
 }
 
@@ -90,7 +90,7 @@
 	display: grid;
 	gap: 0.28rem;
 	font-size: 0.85rem;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-weight: 700;
 }
 
@@ -99,7 +99,7 @@
 .details-grid input,
 .details-grid select,
 .details-grid textarea {
-	border: 1px solid #c3daee;
+	border: 1px solid var(--color-border-field);
 	border-radius: 8px;
 	padding: 0.42rem 0.5rem;
 	font: inherit;
@@ -140,7 +140,7 @@
 
 .level-editor-note {
 	margin: 0 0 0.65rem;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-size: 0.86rem;
 }
 
@@ -174,13 +174,13 @@
 	display: grid;
 	gap: 0.28rem;
 	font-size: 0.85rem;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-weight: 700;
 }
 
 .permissions-block-list input[type="text"],
 .permissions-block-list input[type="number"] {
-	border: 1px solid #c3daee;
+	border: 1px solid var(--color-border-field);
 	border-radius: 8px;
 	padding: 0.42rem 0.5rem;
 	font: inherit;
@@ -220,7 +220,7 @@
 }
 
 .toggle-switch-ra:focus-visible {
-	outline: 2px solid #6ea6d4;
+	outline: 2px solid var(--color-control-active);
 	outline-offset: 2px;
 }
 
@@ -236,13 +236,13 @@
 }
 
 .toggle-switch-ra.is-selected {
-	background: #6ea6d4;
-	border-color: #6ea6d4;
+	background: var(--color-control-active);
+	border-color: var(--color-control-active);
 }
 
 .toggle-switch-ra[aria-checked="true"] {
-	background: #6ea6d4;
-	border-color: #6ea6d4;
+	background: var(--color-control-active);
+	border-color: var(--color-control-active);
 }
 
 .toggle-switch-ra.is-selected .toggle-switch-ra-indicator {
@@ -285,13 +285,13 @@
 	border-radius: 8px;
 	padding: 0.3rem 0.4rem;
 	background: var(--color-surface-muted);
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-size: 0.74rem;
 	font-weight: 800;
 }
 
 .operation-policy-state-button.is-active {
-	border-color: #6ea6d4;
+	border-color: var(--color-control-active);
 	background: #e8f4ff;
 	color: #1f4f7a;
 }

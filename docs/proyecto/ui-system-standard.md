@@ -15,6 +15,8 @@ Keep visual-data-structures-editor recognisable, accessible, and maintainable wh
 
 Use semantic tokens instead of raw values for new shared UI.
 
+Color ownership and permitted scoped palettes: [ui-color-system.md](ui-color-system.md).
+
 | Need | Token family |
 | --- | --- |
 | Page, surface, selected surface | `--color-page`, `--color-surface*` |

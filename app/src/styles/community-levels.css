@@ -202,7 +202,7 @@
 
 .filter-clear-button {
 	padding: 0.4rem 0.7rem;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 999px;
 	background: var(--color-surface-muted);
 	color: var(--color-text);
@@ -366,7 +366,7 @@
 .community-import-text textarea {
 	width: 100%;
 	resize: vertical;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 14px;
 	padding: 0.75rem;
 	font: inherit;
@@ -431,7 +431,7 @@
 .level-card-expanded-board {
 	height: 260px;
 	overflow: hidden;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 18px;
 	background: #eaf5ff;
 }
@@ -563,7 +563,7 @@
 	min-height: 36px;
 	padding: 0;
 	border-radius: 12px;
-	border-color: #d8e7f7;
+	border-color: var(--color-border-subtle);
 	background: var(--color-surface-muted);
 	font-size: 1.45rem;
 	font-weight: 500;
@@ -613,14 +613,14 @@
 }
 
 .preview-board-toolbar-label {
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-size: 0.82rem;
 	font-weight: 900;
 }
 
 .preview-board-canvas {
 	height: 220px;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 18px;
 	background: #eaf5ff;
 	overflow: hidden;
@@ -630,7 +630,7 @@
 	width: 100%;
 	min-height: 40px;
 	padding: 0.5rem 0.8rem;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 12px;
 	background: var(--color-surface-muted);
 	color: var(--color-text);
@@ -648,7 +648,7 @@
 	display: inline-grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	padding: 0.25rem;
-	border: 2px solid #d8e7f7;
+	border: 2px solid var(--color-border-subtle);
 	border-radius: 16px;
 	background: var(--color-surface-muted);
 }

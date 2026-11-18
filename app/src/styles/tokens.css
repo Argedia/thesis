@@ -8,11 +8,17 @@
 	--color-text: #355070;
 	--color-text-strong: #21406b;
 	--color-text-muted: #55748b;
+	--color-text-secondary: #4b6380;
 	--color-text-subtle: #5a7691;
 	--color-border: #cfe3f5;
 	--color-border-strong: #9ec5e5;
 	--color-border-interactive: #b9d4ea;
 	--color-border-hover: #6aadd8;
+	--color-border-subtle: #d8e7f7;
+	--color-border-field: #c3daee;
+	--color-border-quiet: #d8e2ee;
+	--color-control-active: #6ea6d4;
+	--color-border-overlay: #c9d6e3;
 	--color-focus: rgba(240, 180, 62, 0.6);
 	--color-accent: #ffd36e;
 	--color-accent-border: #e4b951;

@@ -64,7 +64,7 @@
 
 .level-editor-actions input {
 	min-height: 38px;
-	border: 1px solid #c3daee;
+	border: 1px solid var(--color-border-field);
 	border-radius: 10px;
 	padding: 0.45rem 0.65rem;
 	font: inherit;
@@ -104,7 +104,7 @@
 
 .level-editor-status {
 	margin: 0 0 0.8rem;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-weight: 700;
 }
 
@@ -174,7 +174,7 @@
 }
 
 .editor-draft-card {
-	border: 1px solid #c3daee;
+	border: 1px solid var(--color-border-field);
 	border-radius: 1.35rem;
 	background:
 		linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 249, 255, 0.98)),
@@ -193,7 +193,7 @@
 
 .editor-draft-card p {
 	margin: 0;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-size: 0.97rem;
 }
 

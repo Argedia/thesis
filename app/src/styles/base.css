@@ -257,7 +257,7 @@ button:disabled {
 
 .app-tooltip {
 	padding: 0.35rem 0.55rem;
-	border: 1px solid #c9d6e3;
+	border: 1px solid var(--color-border-overlay);
 	border-radius: 8px;
 	background: color-mix(in srgb, var(--color-surface) 98%, transparent);
 	color: var(--color-text);
@@ -282,7 +282,7 @@ button:disabled {
 	width: 100%;
 	min-height: 46px;
 	padding: 0.75rem 0.9rem;
-	border: 1px solid #c9d6e3;
+	border: 1px solid var(--color-border-overlay);
 	border-radius: 14px;
 	background: var(--color-surface-muted);
 	color: var(--color-text);

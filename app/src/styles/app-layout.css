@@ -85,7 +85,7 @@
 .settings-language-group p {
 	margin: 0;
 	font-weight: 800;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 }
 
 .settings-grid {
@@ -104,7 +104,7 @@
 	display: grid;
 	gap: 0.35rem;
 	font-weight: 800;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 }
 
 .settings-field input {
@@ -349,7 +349,7 @@
 	margin: 0 0 0.15rem;
 	font-size: 0.9rem;
 	font-weight: 800;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 }
 
 .screen-header {
@@ -514,7 +514,7 @@
 
 .play-level-instructions-title {
 	margin: 0;
-	color: #4b6380;
+	color: var(--color-text-secondary);
 	font-size: 0.7rem;
 	font-weight: 900;
 	letter-spacing: 0.05em;
