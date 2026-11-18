@@ -200,6 +200,12 @@ export function CommunityLevelsScreen() {
           eyebrow={t("menu.community")}
           title={t("preview.findFunToPlay")}
           className="community-topbar"
+          leadingActions={(
+            <nav className="catalog-action-rail" aria-label={t("menu.community")}>
+              <IconButton className="catalog-rail-button" icon={<Search size={20} aria-hidden />} label={t("preview.searchLevels")} onClick={() => setIsSearchOpen(true)} />
+              <IconButton className="catalog-rail-button" icon={<RefreshCw size={20} aria-hidden />} label={t("preview.refreshLevels")} onClick={() => void refreshLevels()} />
+            </nav>
+          )}
           actions={(
             <div className="community-header-actions">
               <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsImportMenuOpen(true)}>
@@ -281,10 +287,6 @@ export function CommunityLevelsScreen() {
         {errorMessage || draftError ? <StatusMessage className="error-banner" tone="error">{errorMessage || draftError}</StatusMessage> : null}
 
         <section className="catalog-layout catalog-layout--full">
-          <nav className="catalog-action-rail" aria-label={t("menu.community")}>
-            <IconButton className="catalog-rail-button" icon={<Search size={24} aria-hidden />} label={t("preview.searchLevels")} onClick={() => setIsSearchOpen(true)} />
-            <IconButton className="catalog-rail-button" icon={<RefreshCw size={24} aria-hidden />} label={t("preview.refreshLevels")} onClick={() => void refreshLevels()} />
-          </nav>
           {isFiltersOpen ? (
           <AppModal isOpen={isFiltersOpen} onOpenChange={setIsFiltersOpen} className="community-filter-modal">
           <AppDialog aria-label={t("preview.filters")} className="community-filter-dialog">

@@ -314,7 +314,7 @@
 
 .catalog-layout--full {
 	flex: 1 1 auto;
-	grid-template-columns: 68px minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
 	align-content: start;
 	align-items: start;
 	min-height: auto;
@@ -357,6 +357,12 @@
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 1rem;
+}
+
+.screen-header-navigation {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 .screen-header-copy {

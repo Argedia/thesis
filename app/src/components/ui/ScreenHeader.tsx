@@ -10,6 +10,7 @@ interface ScreenHeaderProps {
   eyebrow: string;
   title: string;
   description?: string;
+  leadingActions?: ReactNode;
   actions?: ReactNode;
   className?: string;
   tutorialAnchorId?: string;
@@ -21,6 +22,7 @@ export function ScreenHeader({
   eyebrow,
   title,
   description,
+  leadingActions,
   actions,
   className = "",
   tutorialAnchorId
@@ -42,7 +44,10 @@ export function ScreenHeader({
 
   return (
     <header className={rootClassName} {...(tutorialAnchorId ? tutorialAnchorProps(tutorialAnchorId) : {})}>
-      <IconButton className="back-link" icon={<ArrowLeft size={20} aria-hidden="true" />} label={backLabel} onClick={handleBack} />
+      <div className="screen-header-navigation">
+        <IconButton className="back-link" icon={<ArrowLeft size={20} aria-hidden="true" />} label={backLabel} onClick={handleBack} />
+        {leadingActions}
+      </div>
       <div className="screen-header-copy">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>

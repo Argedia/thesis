@@ -184,13 +184,18 @@ test("catalog search, filters, and expanded level details stay usable", async ({
     } }));
   });
 
+  await page.setViewportSize({ width: 1440, height: 520 });
   await page.goto("/#/play");
+  const searchButton = page.getByRole("button", { name: "Search levels" });
+  await page.evaluate(() => window.scrollTo({ top: 420 }));
+  await expect.poll(async () => Math.round((await searchButton.boundingBox())?.y ?? -1)).toBeLessThan(120);
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
   await page.getByRole("button", { name: "Search levels" }).click();
   const searchDialog = page.getByRole("dialog", { name: "Search levels" });
   await expect(searchDialog).toBeVisible();
   await searchDialog.getByRole("searchbox").fill("Hanoi");
   await searchDialog.getByRole("button", { name: "OK" }).click();
-  await expect(page.getByText("Hanoi", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hanoi" }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Filters" }).click();
   const filtersDialog = page.getByRole("dialog", { name: "Filters" });
