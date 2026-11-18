@@ -90,8 +90,14 @@
 	}
 
 	.settings-execution-content,
-	.settings-danger-actions {
+	.settings-danger-actions,
+	.settings-option-row {
 		grid-template-columns: 1fr;
+	}
+
+	.settings-option-row {
+		display: grid;
+		justify-content: stretch;
 	}
 
 	.settings-execution-content .settings-field,

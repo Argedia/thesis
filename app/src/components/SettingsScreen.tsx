@@ -207,7 +207,6 @@ export function SettingsScreen() {
               <Cloud aria-hidden="true" />
               <div>
                 <h2 id="settings-account-title">{t("settings.accountTitle")}</h2>
-                <p>{t("settings.accountDescription")}</p>
               </div>
             </div>
             <div className="settings-section-content settings-account-content">
@@ -253,13 +252,11 @@ export function SettingsScreen() {
                 <Languages aria-hidden="true" />
                 <div>
                   <h2 id="settings-preferences-title">{t("settings.preferences")}</h2>
-                  <p>{t("settings.preferencesDescription")}</p>
                 </div>
               </div>
-              <div className="settings-section-content">
+              <div className="settings-option-row">
                 <div className="settings-control-copy">
                   <h3>{t("language")}</h3>
-                  <p>{t("settings.languageDescription")}</p>
                 </div>
                 <div className="app-language-options" role="group" aria-label={t("language")}>
                   {(["es", "en"] as const).map((language) => (
@@ -284,13 +281,11 @@ export function SettingsScreen() {
               <MonitorCog aria-hidden="true" />
               <div>
                 <h2 id="settings-interface-title">{t("settings.interface")}</h2>
-                <p>{t("settings.interfaceDescription")}</p>
               </div>
             </div>
-            <div className="settings-section-content">
+            <div className="settings-option-row">
               <div className="settings-control-copy">
                 <h3>{t("settings.resetLayout")}</h3>
-                <p>{t("settings.resetLayoutDescription")}</p>
               </div>
               <Button variant="secondary" onClick={resetUiLayout}>
                 <RotateCcw size={18} aria-hidden="true" />
@@ -305,13 +300,11 @@ export function SettingsScreen() {
                 <SlidersHorizontal aria-hidden="true" />
                 <div>
                   <h2 id="settings-execution-title">{t("settings.execution")}</h2>
-                  <p>{t("settings.executionDescription")}</p>
                 </div>
               </div>
-              <div className="settings-section-content settings-execution-content">
+              <div className="settings-option-row settings-execution-content">
                 <div className="settings-control-copy">
                   <h3>{t("settings.lineDelayMs")}</h3>
-                  <p>{t("settings.lineDelayDescription")}</p>
                 </div>
                 <label className="settings-field">
                   <TextInput
@@ -333,42 +326,38 @@ export function SettingsScreen() {
                 <DatabaseBackup aria-hidden="true" />
                 <div>
                   <h2 id="settings-data-title">{t("settings.localData")}</h2>
-                  <p>{t("settings.localDataDescription")}</p>
                 </div>
               </div>
-              <div className="settings-section-content settings-data-content">
-                <p className="settings-meta-line">
-                  {t("settings.localDataStatus")}: {t("settings.localDataStatusDetail", { drafts: localStorageStats.drafts, progress: localStorageStats.progress, levels: localStorageStats.publishedLevels })}
-                </p>
-                <div className="settings-backup-actions">
-                  <Button variant="primary" onClick={exportLocalData}>{t("settings.exportBackup")}</Button>
-                  <Button variant="secondary" onClick={() => importInputRef.current?.click()}>{t("settings.importBackup")}</Button>
-                </div>
-                <input
-                  ref={importInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={(event) => void importLocalData(event)}
-                  hidden
-                />
-                <section className="settings-danger-zone" aria-labelledby="settings-danger-title">
-                  <div className="settings-danger-zone__heading">
-                    <Trash2 size={20} aria-hidden="true" />
-                    <div>
-                      <h3 id="settings-danger-title">{t("settings.dangerZone")}</h3>
-                      <p>{t("settings.dangerZoneDescription")}</p>
+              <details className="settings-disclosure">
+                <summary>{t("settings.manageLocalData")}</summary>
+                <div className="settings-section-content settings-data-content">
+                  <p className="settings-meta-line">
+                    {t("settings.localDataStatus")}: {t("settings.localDataStatusDetail", { drafts: localStorageStats.drafts, progress: localStorageStats.progress, levels: localStorageStats.publishedLevels })}
+                  </p>
+                  <div className="settings-backup-actions">
+                    <Button variant="primary" onClick={exportLocalData}>{t("settings.exportBackup")}</Button>
+                    <Button variant="secondary" onClick={() => importInputRef.current?.click()}>{t("settings.importBackup")}</Button>
+                  </div>
+                  <input ref={importInputRef} type="file" accept=".json,application/json" onChange={(event) => void importLocalData(event)} hidden />
+                  <section className="settings-danger-zone" aria-labelledby="settings-danger-title">
+                    <div className="settings-danger-zone__heading">
+                      <Trash2 size={20} aria-hidden="true" />
+                      <div>
+                        <h3 id="settings-danger-title">{t("settings.dangerZone")}</h3>
+                        <p>{t("settings.dangerZoneDescription")}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="settings-danger-actions">
-                    <div><h4>{t("settings.clearProgress")}</h4><p>{t("settings.clearProgressDescription")}</p></div>
-                    <Button variant="danger" onClick={clearProgress}>{t("settings.clearProgress")}</Button>
-                    <div><h4>{t("settings.clearDrafts")}</h4><p>{t("settings.clearDraftsDescription")}</p></div>
-                    <Button variant="danger" onClick={clearDrafts}>{t("settings.clearDrafts")}</Button>
-                    <div><h4>{t("settings.resetAllLocalData")}</h4><p>{t("settings.resetAllDescription")}</p></div>
-                    <Button variant="danger" onClick={resetAllLocalData}>{t("settings.resetAllLocalData")}</Button>
-                  </div>
-                </section>
-              </div>
+                    <div className="settings-danger-actions">
+                      <div><h4>{t("settings.clearProgress")}</h4><p>{t("settings.clearProgressDescription")}</p></div>
+                      <Button variant="danger" onClick={clearProgress}>{t("settings.clearProgress")}</Button>
+                      <div><h4>{t("settings.clearDrafts")}</h4><p>{t("settings.clearDraftsDescription")}</p></div>
+                      <Button variant="danger" onClick={clearDrafts}>{t("settings.clearDrafts")}</Button>
+                      <div><h4>{t("settings.resetAllLocalData")}</h4><p>{t("settings.resetAllDescription")}</p></div>
+                      <Button variant="danger" onClick={resetAllLocalData}>{t("settings.resetAllLocalData")}</Button>
+                    </div>
+                  </section>
+                </div>
+              </details>
             </section>
           </div>
         </section>
