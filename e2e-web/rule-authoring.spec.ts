@@ -212,6 +212,18 @@ test("catalog search, filters, and expanded level details stay usable", async ({
   await expect(page.locator(".level-card-expanded")).toHaveCount(0);
 });
 
+test("catalog header keeps its size while catalog data loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "community-basics": true
+    } }));
+  });
+
+  await page.goto("/#/play");
+  await expect(page.locator(".community-topbar")).toHaveCSS("flex-shrink", "0");
+});
+
 test("stateful controls expose selected and expanded states", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("visual-data-structures-language", "en");
