@@ -45,10 +45,10 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
           <p className="app-dialog-message">{dialogState.message}</p>
           <div className="app-dialog-actions">
             <Button
-              variant="secondary"
-              onClick={() => { dialogState.resolve("levels"); dismissDialog(); }}
+              variant={dialogState.nextLevelId ? "secondary" : "primary"}
+              onClick={() => { dialogState.resolve("back"); dismissDialog(); }}
             >
-              {t("common.levels")}
+              {dialogState.backLabel}
             </Button>
             {dialogState.nextLevelId ? (
               <Button
@@ -57,14 +57,7 @@ export function AppDialogs({ dialog }: AppDialogsProps) {
               >
                 {t("common.nextLevel")}
               </Button>
-            ) : (
-              <Button
-                variant="primary"
-                onClick={() => { dialogState.resolve("levels"); dismissDialog(); }}
-              >
-                {t("common.levels")}
-              </Button>
-            )}
+            ) : null}
           </div>
         </AppDialog>
       ) : null}

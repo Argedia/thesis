@@ -426,11 +426,12 @@ export function PlayLevelScreen() {
   const tutorialEventStateRef = useRef<GuidedTutorialProgressState>(createGuidedTutorialProgressState());
   const levelWasCompletedOnEntryRef = useRef(false);
   const { activeTutorialId, activeStepId, startTutorial, notifyTutorialEvent } = useTutorial();
+  const returnTo =
+    typeof (location.state as { returnTo?: unknown } | null)?.returnTo === "string"
+      ? (location.state as { returnTo: string }).returnTo
+      : null;
+  const isEditorPlaytest = returnTo?.startsWith(`${APP_ROUTES.editor}/`) === true;
   const handleBack = (fallbackRoute: string) => {
-    const returnTo =
-      typeof (location.state as { returnTo?: unknown } | null)?.returnTo === "string"
-        ? (location.state as { returnTo: string }).returnTo
-        : null;
     if (returnTo) {
       navigate(returnTo);
       return;
@@ -563,15 +564,18 @@ export function PlayLevelScreen() {
           return;
         }
 
+        // Leaving goes back to where the level was opened from, like the header's back
+        // button, so a playtest started in the level editor returns to that draft.
         const action = await dialog.showLevelComplete({
           title: t("messages.levelSolvedTitle"),
           message: t("messages.levelSolvedBody", { level: currentLevel.title }),
-          nextLevelId
+          nextLevelId,
+          backLabel: isEditorPlaytest ? t("editorShell.backToEditor") : t("common.levels")
         });
         if (action === "next" && nextLevelId) {
           navigate(`${APP_ROUTES.play}/${nextLevelId}`);
         } else {
-          navigate(APP_ROUTES.campaign);
+          handleBack(APP_ROUTES.campaign);
         }
       })();
     }

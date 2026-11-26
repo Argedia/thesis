@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+/** "next" opens the following level; "back" leaves to wherever the player came from. */
+export type LevelCompleteAction = "next" | "back";
+
+export interface LevelCompleteOptions {
+  title: string;
+  message: string;
+  nextLevelId: string | null;
+  backLabel: string;
+}
+
 export type DialogState =
   | null
   | {
@@ -22,7 +32,9 @@ export type DialogState =
       title: string;
       message: string;
       nextLevelId: string | null;
-      resolve: (action: "next" | "levels") => void;
+      /** Label for leaving the level, e.g. back to the levels list or to the editor. */
+      backLabel: string;
+      resolve: (action: LevelCompleteAction) => void;
     }
   | {
       kind: "select";
@@ -68,7 +80,7 @@ export interface DialogManager {
     options: Array<{ value: string; label: string }>;
   }) => Promise<{ name: string; typeValue: string } | null>;
   showAlert: (options: { title?: string; message: string; confirmLabel?: string }) => Promise<void>;
-  showLevelComplete: (options: { title: string; message: string; nextLevelId: string | null }) => Promise<"next" | "levels">;
+  showLevelComplete: (options: LevelCompleteOptions) => Promise<LevelCompleteAction>;
   setDialogValue: (value: string) => void;
   setDialogSecondaryValue: (value: string) => void;
 }
@@ -90,7 +102,7 @@ export const useDialogManager = (): DialogManager => {
   const dismissDialog = () => {
     if (!dialogState) return;
     if (dialogState.kind === "alert") dialogState.resolve();
-    else if (dialogState.kind === "level-complete") dialogState.resolve("levels");
+    else if (dialogState.kind === "level-complete") dialogState.resolve("back");
     else dialogState.resolve(null);
     closeDialog();
   };
@@ -146,8 +158,8 @@ export const useDialogManager = (): DialogManager => {
       });
     });
 
-  const showLevelComplete = (options: { title: string; message: string; nextLevelId: string | null }) =>
-    new Promise<"next" | "levels">((resolve) => {
+  const showLevelComplete = (options: LevelCompleteOptions) =>
+    new Promise<LevelCompleteAction>((resolve) => {
       setDialogValue("");
       setDialogError("");
       setDialogState({ kind: "level-complete", ...options, resolve });
@@ -178,7 +190,7 @@ export const useDialogManager = (): DialogManager => {
     }
 
     if (dialogState.kind === "level-complete") {
-      dialogState.resolve("levels");
+      dialogState.resolve("back");
       closeDialog();
       return;
     }
