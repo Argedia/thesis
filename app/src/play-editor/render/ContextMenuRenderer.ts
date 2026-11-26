@@ -1,5 +1,6 @@
 import type { EditorBlock } from "../model";
 import type { ContextMenuAction } from "../SelectionState";
+import { keepInViewport } from "./keepInViewport";
 
 export class ContextMenuRenderer {
   private menuEl: HTMLElement | null = null;
@@ -35,13 +36,10 @@ export class ContextMenuRenderer {
       menu.appendChild(item);
     }
 
-    // Position — keep within viewport
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
     document.body.appendChild(menu);
-    const rect = menu.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    menu.style.left = `${Math.min(x, vw - rect.width - 8)}px`;
-    menu.style.top = `${Math.min(y, vh - rect.height - 8)}px`;
+    keepInViewport(menu);
 
     this.menuEl = menu;
 

@@ -858,6 +858,11 @@
 	border-bottom: 0;
 }
 
+/* The body's display rule would otherwise override the collapsed panel's `hidden`. */
+.ide-output-body[hidden] {
+	display: none;
+}
+
 .palette-lane-rail {
 	display: grid;
 	align-content: start;
@@ -2559,6 +2564,10 @@
 	}
 
 	/* With both palettes closed, the drawer shrinks to two horizontal headers. */
+	.ide-editor-frame .scratch-workbench.palette-left-collapsed.palette-right-collapsed {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
 	.ide-editor-frame .scratch-workbench.palette-left-collapsed.palette-right-collapsed .scratch-palette {
 		width: auto;
 	}

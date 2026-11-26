@@ -1,5 +1,6 @@
 import type { WheelOption, WheelState } from "../contracts/types";
 import { t } from "../../i18n-helpers";
+import { keepInViewport } from "./keepInViewport";
 
 type OpGroupKey = "insert" | "extract" | "query" | "mutate";
 
@@ -211,6 +212,7 @@ export class PaletteOverlayRenderer {
     };
 
     document.body.appendChild(overlay);
+    keepInViewport(overlay);
     requestAnimationFrame(() => overlay.focus());
   }
 

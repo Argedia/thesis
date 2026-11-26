@@ -20,10 +20,12 @@ import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import {
   TUTORIAL_ANCHOR_ATTRIBUTE,
+  bringTutorialTargetIntoView,
   resolveTutorialTarget,
   waitForTutorialTarget
 } from "./anchors";
 import { getTutorial, type TutorialId } from "./tutorials";
+import { computeInlineCardPosition } from "./card-placement";
 import type {
   TutorialDefinition,
   TutorialInlineStepMode,
@@ -197,7 +199,7 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
         ),
         arrowTargetRect,
         blockOutsideInteraction: step.blockOutsideInteraction === true,
-        cardStyle: computeInlineTutorialCardStyle(targetRect, step),
+        cardStyle: computeInlineTutorialCardStyle(targetRect, arrowTargetRect, step),
         mode: step.inlineMode ?? "interactive",
         hideCard: step.hideCard === true,
         captureAnywhereClick: step.advanceOn === "anywhereClick"
@@ -271,6 +273,7 @@ export function TutorialProvider({ children }: { children: ReactNode }) {
         onNext={() => void goToInlineStep("next")}
         onPrevious={() => void goToInlineStep("previous")}
         onStop={stopTutorial}
+        onCardResize={refreshInlineStep}
       />
     </TutorialContext.Provider>
   );
@@ -537,6 +540,7 @@ const showInlineStep = async (options: {
   targetCleanupRef.current = null;
   pendingAdvanceRef.current = null;
 
+  bringTutorialTargetIntoView(target);
   const targetRect = target.getBoundingClientRect();
   const arrowTarget = step.arrowTarget ? resolveTutorialTarget(step.arrowTarget) : null;
   const arrowTargetRect = arrowTarget?.getBoundingClientRect() ?? null;
@@ -559,7 +563,7 @@ const showInlineStep = async (options: {
     arrowTargetRect,
     highlightPadding: Math.max(10, tutorial.stagePadding ?? 12),
     blockOutsideInteraction: step.blockOutsideInteraction === true,
-    cardStyle: computeInlineTutorialCardStyle(targetRect, step),
+    cardStyle: computeInlineTutorialCardStyle(targetRect, arrowTargetRect, step),
     canGoBack: false,
     canGoNext:
       step.advanceOn !== "event" &&
@@ -851,71 +855,42 @@ const applyTutorialPopoverStyles = (
 
 const computeInlineTutorialCardStyle = (
   targetRect: DOMRect,
+  arrowTargetRect: DOMRect | null,
   step: TutorialStepDefinition
-): CSSProperties => {
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
-  const cardWidth = Math.min(360, viewportWidth - 32);
-  const gap = 18;
-  const side = step.side ?? "bottom";
-  const align = step.align ?? "start";
-
-  const centeredLeft = targetRect.left + targetRect.width / 2 - cardWidth / 2;
-  const alignedLeft =
-    align === "center"
-      ? centeredLeft
-      : align === "end"
-        ? targetRect.right - cardWidth
-        : targetRect.left;
-  const horizontalLeft = clamp(alignedLeft, 16, Math.max(16, viewportWidth - cardWidth - 16));
-
-  const cardHeightGuess = 220;
-  const centeredTop = targetRect.top + targetRect.height / 2 - cardHeightGuess / 2;
-  const verticalTop = clamp(centeredTop, 16, Math.max(16, viewportHeight - cardHeightGuess - 16));
-
-  if (side === "left") {
-    const left = targetRect.left - cardWidth - gap;
-    return {
-      top: verticalTop,
-      left: left >= 16 ? left : clamp(targetRect.right + gap, 16, Math.max(16, viewportWidth - cardWidth - 16))
-    };
-  }
-
-  if (side === "right") {
-    const left = targetRect.right + gap;
-    return {
-      top: verticalTop,
-      left: left + cardWidth <= viewportWidth - 16 ? left : clamp(targetRect.left - cardWidth - gap, 16, Math.max(16, viewportWidth - cardWidth - 16))
-    };
-  }
-
-  if (side === "top") {
-    const top = targetRect.top - cardHeightGuess - gap;
-    return {
-      top: top >= 16 ? top : clamp(targetRect.bottom + gap, 16, Math.max(16, viewportHeight - cardHeightGuess - 16)),
-      left: horizontalLeft
-    };
-  }
-
-  return {
-    top: targetRect.bottom + gap + cardHeightGuess <= viewportHeight - 16
-      ? targetRect.bottom + gap
-      : clamp(targetRect.top - cardHeightGuess - gap, 16, Math.max(16, viewportHeight - cardHeightGuess - 16)),
-    left: horizontalLeft
-  };
-};
+): CSSProperties =>
+  computeInlineCardPosition({
+    targetRect,
+    secondaryRect: arrowTargetRect,
+    cardHeight: document.querySelector<HTMLElement>(".inline-tutorial-card")?.offsetHeight || undefined,
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    side: step.side,
+    align: step.align
+  });
 
 const InlineTutorialCoach = ({
   state,
   onNext,
   onPrevious,
-  onStop
+  onStop,
+  onCardResize
 }: {
   state: InlineTutorialRenderState | null;
   onNext: () => void;
   onPrevious: () => void;
   onStop: () => void;
+  /** Card placement depends on the card's real size, so a size change repositions it. */
+  onCardResize: () => void;
 }) => {
+  const cardObserverRef = useRef<ResizeObserver | null>(null);
+  const observeCardSize = useCallback((card: HTMLElement | null) => {
+    cardObserverRef.current?.disconnect();
+    cardObserverRef.current = null;
+    if (!card) return;
+    const observer = new ResizeObserver(() => onCardResize());
+    observer.observe(card);
+    cardObserverRef.current = observer;
+  }, [onCardResize]);
+
   if (!state) {
     return null;
   }
@@ -999,7 +974,7 @@ const InlineTutorialCoach = ({
         </svg>
       ) : null}
       {state.hideCard ? null : (
-        <section className="inline-tutorial-card" style={state.cardStyle}>
+        <section ref={observeCardSize} className="inline-tutorial-card" style={state.cardStyle}>
           <div className="inline-tutorial-header">
             {state.canGoBack ? (
               <IconButton

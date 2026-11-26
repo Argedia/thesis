@@ -36,6 +36,37 @@ const isRenderableTutorialTarget = (element: Element | null): element is Element
   ) && rect.width > 0 && rect.height > 0;
 };
 
+const isScrollContainer = (element: Element): boolean => {
+  const { overflowX, overflowY } = getComputedStyle(element);
+  const scrollsY = /auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight;
+  const scrollsX = /auto|scroll/.test(overflowX) && element.scrollWidth > element.clientWidth;
+  return scrollsY || scrollsX;
+};
+
+/**
+ * Scrolls every scrollable ancestor just enough to show the target, so a step
+ * never highlights an element clipped inside a panel (e.g. a palette drawer on
+ * a phone). Containers with `overflow: hidden` are layout frames, not
+ * scrollers, and are left alone.
+ */
+export const bringTutorialTargetIntoView = (target: Element): void => {
+  for (let container = target.parentElement; container; container = container.parentElement) {
+    if (!isScrollContainer(container)) continue;
+    const targetRect = target.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    if (targetRect.top < containerRect.top) {
+      container.scrollTop -= containerRect.top - targetRect.top;
+    } else if (targetRect.bottom > containerRect.bottom) {
+      container.scrollTop += Math.min(targetRect.bottom - containerRect.bottom, targetRect.top - containerRect.top);
+    }
+    if (targetRect.left < containerRect.left) {
+      container.scrollLeft -= containerRect.left - targetRect.left;
+    } else if (targetRect.right > containerRect.right) {
+      container.scrollLeft += Math.min(targetRect.right - containerRect.right, targetRect.left - containerRect.left);
+    }
+  }
+};
+
 export const waitForTutorialTarget = (
   target: TutorialTarget,
   timeoutMs = 4000
