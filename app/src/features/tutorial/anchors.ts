@@ -1,3 +1,5 @@
+import { requestReveal } from "../../layout/reveal";
+
 export const TUTORIAL_ANCHOR_ATTRIBUTE = "data-tutorial-anchor";
 
 export type TutorialTarget = string | (() => Element | null);
@@ -43,6 +45,10 @@ export const waitForTutorialTarget = (
     if (isRenderableTutorialTarget(immediate)) {
       resolve(immediate);
       return;
+    }
+    // The target may live in a pane a responsive layout is currently hiding.
+    if (immediate) {
+      requestReveal(immediate);
     }
 
     const observer = new MutationObserver(() => {

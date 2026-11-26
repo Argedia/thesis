@@ -2119,7 +2119,18 @@ export function StructuresBoard({
 		redrawRef.current = draw;
 		draw();
 
-		const resizeObserver = new ResizeObserver(() => { draw(); });
+		// Fit once the board has a real size; it may mount inside a hidden pane.
+		const autoFitWhenMeasurable = () => {
+			if (hasAutoFittedRef.current || host.clientWidth === 0 || host.clientHeight === 0) return;
+			fitToView();
+			hasAutoFittedRef.current = true;
+		};
+
+		// Draw first so card hitboxes reflect the new size before fitting to them.
+		const resizeObserver = new ResizeObserver(() => {
+			draw();
+			autoFitWhenMeasurable();
+		});
 		resizeObserver.observe(host);
 
 		const handleViewportResize = () => { draw(); };
@@ -2159,7 +2170,50 @@ export function StructuresBoard({
 			}
 		};
 
+		const MIN_SCALE = 0.2;
+		const MAX_SCALE = 4;
+		// Rescales the board while keeping the canvas point (cx, cy) fixed on screen.
+		const zoomAt = (cx: number, cy: number, nextScale: number) => {
+			const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+			const ratio = clamped / scaleRef.current;
+			panRef.current = {
+				x: cx - ratio * (cx - panRef.current.x),
+				y: cy - ratio * (cy - panRef.current.y)
+			};
+			scaleRef.current = clamped;
+		};
+
+		// Two-finger pinch zooms around the fingers' midpoint and pans with it.
+		const activeTouches = new Map<number, { x: number; y: number }>();
+		let pinch: { distance: number; midX: number; midY: number } | null = null;
+		const touchGeometry = () => {
+			const [a, b] = [...activeTouches.values()];
+			const rect = canvas.getBoundingClientRect();
+			return {
+				distance: Math.hypot(b.x - a.x, b.y - a.y),
+				midX: (a.x + b.x) / 2 - rect.left,
+				midY: (a.y + b.y) / 2 - rect.top
+			};
+		};
+		const cancelSingleTouchGestures = () => {
+			cardDragRef.current = null;
+			cardResizeRef.current = null;
+			isPanningRef.current = false;
+		};
+
 		const handlePointerDown = (event: PointerEvent) => {
+			if (event.pointerType === "touch") {
+				activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+				canvas.setPointerCapture(event.pointerId);
+				if (activeTouches.size === 2) {
+					cancelSingleTouchGestures();
+					pinch = touchGeometry();
+					event.preventDefault();
+					return;
+				}
+				if (activeTouches.size > 2) return;
+			}
+
 			const rect = canvas.getBoundingClientRect();
 			const px = event.clientX - rect.left;
 			const py = event.clientY - rect.top;
@@ -2208,6 +2262,21 @@ export function StructuresBoard({
 		};
 
 		const handlePointerMove = (event: PointerEvent) => {
+			if (activeTouches.has(event.pointerId)) {
+				activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+			}
+			if (pinch && activeTouches.size === 2) {
+				const next = touchGeometry();
+				panRef.current = {
+					x: panRef.current.x + (next.midX - pinch.midX),
+					y: panRef.current.y + (next.midY - pinch.midY)
+				};
+				zoomAt(next.midX, next.midY, scaleRef.current * (next.distance / Math.max(pinch.distance, 1)));
+				pinch = next;
+				draw();
+				return;
+			}
+
 			// card resize
 			if (cardResizeRef.current) {
 				const { cx, cy } = toContent(event.clientX, event.clientY);
@@ -2267,6 +2336,12 @@ export function StructuresBoard({
 		};
 
 		const handlePointerUp = (event: PointerEvent) => {
+			if (activeTouches.delete(event.pointerId) && pinch) {
+				// Lifting one finger ends the pinch; the other does not start a pan.
+				if (activeTouches.size < 2) pinch = null;
+				if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+				return;
+			}
 			if (cardResizeRef.current) {
 				cardResizeRef.current = null;
 				saveLayout();
@@ -2299,13 +2374,7 @@ export function StructuresBoard({
 			const cx = event.clientX - rect.left;
 			const cy = event.clientY - rect.top;
 			const delta = event.deltaY > 0 ? 0.9 : 1 / 0.9;
-			const nextScale = Math.max(0.2, Math.min(4, scaleRef.current * delta));
-			const ratio = nextScale / scaleRef.current;
-			panRef.current = {
-				x: cx - ratio * (cx - panRef.current.x),
-				y: cy - ratio * (cy - panRef.current.y)
-			};
-			scaleRef.current = nextScale;
+			zoomAt(cx, cy, scaleRef.current * delta);
 			draw();
 		};
 
@@ -2314,14 +2383,14 @@ export function StructuresBoard({
 		canvas.addEventListener("pointerdown", handlePointerDown);
 		canvas.addEventListener("pointermove", handlePointerMove);
 		canvas.addEventListener("pointerup", handlePointerUp);
+		canvas.addEventListener("pointercancel", handlePointerUp);
 		canvas.addEventListener("pointerleave", handlePointerLeave);
 		canvas.addEventListener("wheel", handleWheel, { passive: false });
 		canvas.style.cursor = "grab";
+		// The board handles its own panning and pinch zoom on touch screens.
+		canvas.style.touchAction = "none";
 
-		if (!hasAutoFittedRef.current) {
-			fitToView();
-			hasAutoFittedRef.current = true;
-		}
+		autoFitWhenMeasurable();
 
 		let animationFrame = 0;
 		if (shouldAnimateListPointers) {
@@ -2341,6 +2410,7 @@ export function StructuresBoard({
 			canvas.removeEventListener("pointerdown", handlePointerDown);
 			canvas.removeEventListener("pointermove", handlePointerMove);
 			canvas.removeEventListener("pointerup", handlePointerUp);
+			canvas.removeEventListener("pointercancel", handlePointerUp);
 			canvas.removeEventListener("pointerleave", handlePointerLeave);
 			canvas.removeEventListener("wheel", handleWheel);
 			canvas.style.cursor = "default";
@@ -2432,7 +2502,7 @@ const screenStyle: CSSProperties = {
 	width: "100%",
 	height: "100dvh",
 	minHeight: 0,
-	padding: "1rem",
+	padding: "var(--screen-frame-padding, 1rem)",
 	overflow: "hidden"
 };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Code2, LayoutGrid } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Input, Label, TextField, Tooltip, TooltipTrigger } from "react-aria-components";
@@ -49,7 +49,7 @@ import { IdePanel } from "../features/play-ui/IdePanel";
 import { BoardPanel } from "../features/play-ui/BoardPanel";
 import { useDialogManager } from "../features/play-ui/useDialogManager";
 import { AppDialogs } from "../features/play-ui/AppDialogs";
-import { usePanelResize } from "../features/play-ui/usePanelResize";
+import { Workspace } from "../layout/Workspace";
 import { tutorialAnchorProps } from "../features/tutorial/anchors";
 import {
   createDefaultBlockLimits,
@@ -395,14 +395,6 @@ export function EditorShell(_props: EditorShellProps) {
     left: number;
     top: number;
   } | null>(null);
-  const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1280
-  );
-  const isCompactLayout = viewportWidth <= 640;
-  const { dualStageRef, dualStageStyle, isResizingPanels, startPanelResize } = usePanelResize(
-    isCompactLayout,
-    viewportWidth
-  );
 
   const applySnapshot = (snapshot: LevelEditorDraftSnapshot, preserveFullSource = false) => {
     setSourceLevel(snapshot.sourceLevel);
@@ -692,12 +684,6 @@ export function EditorShell(_props: EditorShellProps) {
       window.removeEventListener("pointerdown", onPointerDown);
     };
   }, [selectedStructureIndex]);
-
-  useEffect(() => {
-    const handleResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     setMaxBlocksByRoutine((previous) => {
@@ -1158,528 +1144,533 @@ export function EditorShell(_props: EditorShellProps) {
           </div>
         </div>
 
-        <section
-          ref={dualStageRef}
-          className={`play-dual-stage level-editor-stage${isResizingPanels ? " is-resizing" : ""}`}
-          style={dualStageStyle}
-        >
-          <IdePanel
-            document={document}
-            activeRoutineCompiled={activeRoutineCompiled}
-            runState="idle"
-            highlightedNodeId={null}
-            breakpointNodeIds={breakpointNodeIds}
-            events={[]}
-            structures={draftLevel.initialState}
-            allowedOperations={[...LEVEL_OPERATIONS]}
-            blockLimits={blockLimits}
-            onSetBlockLimit={(limitKey, nextValue) => {
-              const normalized = Math.max(0, Math.floor(nextValue));
-              setBlockLimits((previous) => ({ ...previous, [limitKey as BlockLimitKey]: normalized }));
-            }}
-            maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
-            maxBlocksForDisplay={effectiveDisplayBlockLimit}
-            outputMode={outputMode}
-            visibleRoutineOperations={visibleRoutineOperations}
-            dialog={dialog}
-            status={statusMessage}
-            onToggleBreakpoint={toggleBreakpoint}
-            onChange={(nextDocument) => setDocument(nextDocument)}
-            onStatus={(msg) => setStatusMessage(msg)}
-            onSelectRoutine={(routineId) =>
-              setDocument((previous) => setActiveRoutineId(previous, routineId))
-            }
-            onRenameRoutine={handleRenameRoutine}
-            onCreateRoutine={handleCreateRoutine}
-            disableCreateRoutine={!canCreateMoreRoutinesInEditor}
-            hideRunActions
-            disabledRunButtons
-            onRun={() => setStatusMessage(t("editorShell.runHint"))}
-            onStep={() => setStatusMessage(t("editorShell.stepHint"))}
-            onPause={() => setStatusMessage(t("editorShell.pauseHint"))}
-            onReset={() => {
-              setDocument(createEditorDocument());
-              setBreakpointNodeIds([]);
-              setStatusMessage(t("editorShell.resetStatus"));
-            }}
-            onClear={() => {
-              setDocument(createEditorDocument());
-              setBreakpointNodeIds([]);
-              setStatusMessage(t("editorShell.programCleared"));
-            }}
-            translateDiagnostic={(diagnostic) => diagnostic}
-            hideOutputBlocksCounter
-            topbarControls={
-              <div className="script-limit-controls-inline">
-                <div className="script-limit-inline-toggle">
-                  <span>{t("editorShell.freeScripts")}</span>
-                  <ToggleSwitch
-                    ariaLabel={t("editorShell.allowAdditionalRoutinesAriaLabel")}
-                    checked={allowAdditionalRoutines}
-                    onChange={setAllowAdditionalRoutines}
-                  />
-                </div>
-                {allowAdditionalRoutines ? (
-                  <TextField className="script-limit-inline-field">
-                    <Label>{t("editorShell.maxScripts")}</Label>
-                    <Input
-                      type="number"
-                      min={1}
-                      value={maxRoutineCount}
-                      onChange={(event) =>
-                        setMaxRoutineCount(Math.max(1, Number(event.target.value) || 1))
-                      }
-                    />
-                  </TextField>
-                ) : null}
-                <div className="script-limit-inline-toggle">
-                  <span>{t("editorShell.lockStarterBlocks")}</span>
-                  <ToggleSwitch
-                    ariaLabel={t("editorShell.lockStarterBlocksAriaLabel")}
-                    checked={lockStarterBlocks}
-                    onChange={setLockStarterBlocks}
-                  />
-                </div>
-              </div>
-            }
-            outputMetaControl={
-              allowAdditionalRoutines ? (
-                <TextField className="script-limit-inline-field script-limit-output-field">
-                  <Label>{t("editorShell.globalBlocks")}</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={maxBlocksGlobal}
-                    onChange={(event) =>
-                      setMaxBlocksGlobal(Math.max(0, Number(event.target.value) || 0))
-                    }
-                  />
-                </TextField>
-              ) : (
-                <TextField className="script-limit-inline-field script-limit-output-field">
-                  <Label>{t("editorShell.scriptBlocks")}</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={activeRoutineLimit}
-                    onChange={(event) => {
-                      const nextValue = Math.max(0, Number(event.target.value) || 0);
-                      setMaxBlocksByRoutine((previous) => ({
-                        ...previous,
-                        [document.activeRoutineId]: nextValue
-                      }));
-                    }}
-                  />
-                </TextField>
-              )
-            }
-          />
-
-          {!isCompactLayout ? (
-            <div
-              className="play-stage-divider level-editor-stage-divider"
-              role="separator"
-              aria-orientation="vertical"
-              onPointerDown={startPanelResize}
-            />
-          ) : null}
-
-          <section className="level-editor-board-shell" ref={boardShellRef}>
-            <BoardPanel
-              levelId={draftLevel.id}
-              isCompleted={false}
-              isShowingGoalPreview={isGoalPreview}
-              onTogglePreview={() => setIsGoalPreview((previous) => !previous)}
-              structures={draftLevel.initialState}
-              goalState={draftLevel.goalState}
-              variableSnapshots={isGoalPreview ? [] : previewVariables}
-              heapSnapshots={[]}
-              showStructureConfigActions
-              onStructureConfigClick={handleStructureConfigClick}
-              onAddStructure={() => void addStructure()}
-              isConfigOpen={isConfigOpen}
-              onToggleConfig={() => setIsConfigOpen((previous) => !previous)}
-              constraints={draftLevel.constraints}
-            />
-            {selectedStructureDraft ? (
-              <aside
-                className="level-editor-structure-config-overlay"
-                ref={structureConfigOverlayRef}
-                style={{
-                  left: `${structureConfigOverlayPosition?.left ?? 12}px`,
-                  top: `${structureConfigOverlayPosition?.top ?? 12}px`
-                }}
-              >
-                <div className="level-editor-config-body">
-                  <div className="structure-draft-card">
-                    <div className="structure-draft-header">
-                      <strong>{selectedStructureDraft.id || t("editorShell.structureDefaultName", { index: selectedStructureIndex! + 1 })}</strong>
-                      <div className="level-editor-inline-actions">
-                        <TooltipTrigger delay={200} closeDelay={80}>
-                          <Button
-                            className="icon-only-button icon-only-button-danger"
-                            aria-label={t("editorShell.deleteStructure")}
-                            onPress={() => removeStructure(selectedStructureIndex!)}
-                          >
-                            🗑
-                          </Button>
-                          <Tooltip className="app-tooltip">{t("editorShell.deleteStructure")}</Tooltip>
-                        </TooltipTrigger>
-                      </div>
-                    </div>
-                    <div className="structure-draft-fields">
-                      <label>
-                        {t("editorShell.name")}
-                        <TextInput
-                          value={selectedStructureDraft.id}
-                          onChange={(event) =>
-                            updateStructure(selectedStructureIndex!, { id: event.target.value })
-                          }
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.initial")}
-                        <TextInput
-                          value={selectedStructureDraft.initialValues}
-                          onChange={(event) =>
-                            updateStructure(selectedStructureIndex!, {
-                              initialValues: event.target.value
-                            })
-                          }
-                          placeholder="1,2,3"
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.goal")}
-                        <TextInput
-                          value={selectedStructureDraft.goalValues}
-                          onChange={(event) =>
-                            updateStructure(selectedStructureIndex!, { goalValues: event.target.value })
-                          }
-                          placeholder="3,2,1"
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.minSize")}
-                        <TextInput
-                          type="number"
-                          min={0}
-                          value={selectedStructureDraft.minSize ?? ""}
-                          onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })}
-                          placeholder={t("editorShell.noMinimum")}
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.maxSize")}
-                        <TextInput
-                          type="number"
-                          min={0}
-                          value={selectedStructureDraft.maxSize ?? ""}
-                          onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })}
-                          placeholder={t("editorShell.noMaximum")}
-                        />
-                      </label>
-                      {hasInvalidStructureSizeBounds ? (
-                        <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p>
-                      ) : null}
-                      {hasInvalidStructureValues ? (
-                        <p role="alert">{t("editorShell.invalidStructureValues")}</p>
-                      ) : null}
-                    </div>
-                    <div className="permissions-block-list">
-                      <div className="switch-line">
-                        <span>{t("editorShell.overrideRules")}</span>
+        <Workspace
+          className="level-editor-stage"
+          splitStorageKey="panel-split-ratio"
+          switcherLabel={t("board.workspaceSwitcher")}
+          panes={[
+            {
+              id: "code",
+              label: t("board.codeTab"),
+              icon: <Code2 size={18} />,
+              content: (
+                <IdePanel
+                  document={document}
+                  activeRoutineCompiled={activeRoutineCompiled}
+                  runState="idle"
+                  highlightedNodeId={null}
+                  breakpointNodeIds={breakpointNodeIds}
+                  events={[]}
+                  structures={draftLevel.initialState}
+                  allowedOperations={[...LEVEL_OPERATIONS]}
+                  blockLimits={blockLimits}
+                  onSetBlockLimit={(limitKey, nextValue) => {
+                    const normalized = Math.max(0, Math.floor(nextValue));
+                    setBlockLimits((previous) => ({ ...previous, [limitKey as BlockLimitKey]: normalized }));
+                  }}
+                  maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
+                  maxBlocksForDisplay={effectiveDisplayBlockLimit}
+                  outputMode={outputMode}
+                  visibleRoutineOperations={visibleRoutineOperations}
+                  dialog={dialog}
+                  status={statusMessage}
+                  onToggleBreakpoint={toggleBreakpoint}
+                  onChange={(nextDocument) => setDocument(nextDocument)}
+                  onStatus={(msg) => setStatusMessage(msg)}
+                  onSelectRoutine={(routineId) =>
+                    setDocument((previous) => setActiveRoutineId(previous, routineId))
+                  }
+                  onRenameRoutine={handleRenameRoutine}
+                  onCreateRoutine={handleCreateRoutine}
+                  disableCreateRoutine={!canCreateMoreRoutinesInEditor}
+                  runActions="none"
+                  disabledRunButtons
+                  onRun={() => setStatusMessage(t("editorShell.runHint"))}
+                  onStep={() => setStatusMessage(t("editorShell.stepHint"))}
+                  onPause={() => setStatusMessage(t("editorShell.pauseHint"))}
+                  onReset={() => {
+                    setDocument(createEditorDocument());
+                    setBreakpointNodeIds([]);
+                    setStatusMessage(t("editorShell.resetStatus"));
+                  }}
+                  onClear={() => {
+                    setDocument(createEditorDocument());
+                    setBreakpointNodeIds([]);
+                    setStatusMessage(t("editorShell.programCleared"));
+                  }}
+                  translateDiagnostic={(diagnostic) => diagnostic}
+                  hideOutputBlocksCounter
+                  topbarControls={
+                    <div className="script-limit-controls-inline">
+                      <div className="script-limit-inline-toggle">
+                        <span>{t("editorShell.freeScripts")}</span>
                         <ToggleSwitch
-                          ariaLabel={t("editorShell.overrideRules")}
-                          checked={hasSelectedStructureOverrides}
-                          onChange={(isSelected) =>
-                            updateStructure(selectedStructureIndex!, {
-                              overrideNoLargerOnSmaller: isSelected
-                                ? selectedStructureDraft.overrideNoLargerOnSmaller || !selectedStructureDraft.overrideValueDomain
-                                : false,
-                              overrideValueDomain: isSelected ? selectedStructureDraft.overrideValueDomain : false
-                            })
-                          }
+                          ariaLabel={t("editorShell.allowAdditionalRoutinesAriaLabel")}
+                          checked={allowAdditionalRoutines}
+                          onChange={setAllowAdditionalRoutines}
                         />
                       </div>
-                      {hasSelectedStructureOverrides ? (
-                        <>
-                          <div className="switch-line">
-                            <span>{t("editorShell.overrideNoLarger")}</span>
-                            <ToggleSwitch
-                              ariaLabel={t("editorShell.overrideNoLargerAriaLabel")}
-                              checked={selectedStructureDraft.overrideNoLargerOnSmaller}
-                              onChange={(isSelected) =>
-                                updateStructure(selectedStructureIndex!, {
-                                  overrideNoLargerOnSmaller: isSelected
-                                })
-                              }
-                            />
+                      {allowAdditionalRoutines ? (
+                        <TextField className="script-limit-inline-field">
+                          <Label>{t("editorShell.maxScripts")}</Label>
+                          <Input
+                            type="number"
+                            min={1}
+                            value={maxRoutineCount}
+                            onChange={(event) =>
+                              setMaxRoutineCount(Math.max(1, Number(event.target.value) || 1))
+                            }
+                          />
+                        </TextField>
+                      ) : null}
+                      <div className="script-limit-inline-toggle">
+                        <span>{t("editorShell.lockStarterBlocks")}</span>
+                        <ToggleSwitch
+                          ariaLabel={t("editorShell.lockStarterBlocksAriaLabel")}
+                          checked={lockStarterBlocks}
+                          onChange={setLockStarterBlocks}
+                        />
+                      </div>
+                    </div>
+                  }
+                  outputMetaControl={
+                    allowAdditionalRoutines ? (
+                      <TextField className="script-limit-inline-field script-limit-output-field">
+                        <Label>{t("editorShell.globalBlocks")}</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={maxBlocksGlobal}
+                          onChange={(event) =>
+                            setMaxBlocksGlobal(Math.max(0, Number(event.target.value) || 0))
+                          }
+                        />
+                      </TextField>
+                    ) : (
+                      <TextField className="script-limit-inline-field script-limit-output-field">
+                        <Label>{t("editorShell.scriptBlocks")}</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          value={activeRoutineLimit}
+                          onChange={(event) => {
+                            const nextValue = Math.max(0, Number(event.target.value) || 0);
+                            setMaxBlocksByRoutine((previous) => ({
+                              ...previous,
+                              [document.activeRoutineId]: nextValue
+                            }));
+                          }}
+                        />
+                      </TextField>
+                    )
+                  }
+                />
+              )
+            },
+            {
+              id: "board",
+              label: t("board.boardTab"),
+              icon: <LayoutGrid size={18} />,
+              content: (
+                <section className="level-editor-board-shell" ref={boardShellRef}>
+                  <BoardPanel
+                    levelId={draftLevel.id}
+                    isCompleted={false}
+                    isShowingGoalPreview={isGoalPreview}
+                    onTogglePreview={() => setIsGoalPreview((previous) => !previous)}
+                    structures={draftLevel.initialState}
+                    goalState={draftLevel.goalState}
+                    variableSnapshots={isGoalPreview ? [] : previewVariables}
+                    heapSnapshots={[]}
+                    showStructureConfigActions
+                    onStructureConfigClick={handleStructureConfigClick}
+                    onAddStructure={() => void addStructure()}
+                    isConfigOpen={isConfigOpen}
+                    onToggleConfig={() => setIsConfigOpen((previous) => !previous)}
+                    constraints={draftLevel.constraints}
+                  />
+                  {selectedStructureDraft ? (
+                    <aside
+                      className="level-editor-structure-config-overlay"
+                      ref={structureConfigOverlayRef}
+                      style={{
+                        left: `${structureConfigOverlayPosition?.left ?? 12}px`,
+                        top: `${structureConfigOverlayPosition?.top ?? 12}px`
+                      }}
+                    >
+                      <div className="level-editor-config-body">
+                        <div className="structure-draft-card">
+                          <div className="structure-draft-header">
+                            <strong>{selectedStructureDraft.id || t("editorShell.structureDefaultName", { index: selectedStructureIndex! + 1 })}</strong>
+                            <div className="level-editor-inline-actions">
+                              <TooltipTrigger delay={200} closeDelay={80}>
+                                <Button
+                                  className="icon-only-button icon-only-button-danger"
+                                  aria-label={t("editorShell.deleteStructure")}
+                                  onPress={() => removeStructure(selectedStructureIndex!)}
+                                >
+                                  🗑
+                                </Button>
+                                <Tooltip className="app-tooltip">{t("editorShell.deleteStructure")}</Tooltip>
+                              </TooltipTrigger>
+                            </div>
                           </div>
-                          {selectedStructureDraft.overrideNoLargerOnSmaller ? (
+                          <div className="structure-draft-fields">
+                            <label>
+                              {t("editorShell.name")}
+                              <TextInput
+                                value={selectedStructureDraft.id}
+                                onChange={(event) =>
+                                  updateStructure(selectedStructureIndex!, { id: event.target.value })
+                                }
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.initial")}
+                              <TextInput
+                                value={selectedStructureDraft.initialValues}
+                                onChange={(event) =>
+                                  updateStructure(selectedStructureIndex!, {
+                                    initialValues: event.target.value
+                                  })
+                                }
+                                placeholder="1,2,3"
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.goal")}
+                              <TextInput
+                                value={selectedStructureDraft.goalValues}
+                                onChange={(event) =>
+                                  updateStructure(selectedStructureIndex!, { goalValues: event.target.value })
+                                }
+                                placeholder="3,2,1"
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.minSize")}
+                              <TextInput
+                                type="number"
+                                min={0}
+                                value={selectedStructureDraft.minSize ?? ""}
+                                onChange={(event) => updateStructure(selectedStructureIndex!, { minSize: event.target.value })}
+                                placeholder={t("editorShell.noMinimum")}
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.maxSize")}
+                              <TextInput
+                                type="number"
+                                min={0}
+                                value={selectedStructureDraft.maxSize ?? ""}
+                                onChange={(event) => updateStructure(selectedStructureIndex!, { maxSize: event.target.value })}
+                                placeholder={t("editorShell.noMaximum")}
+                              />
+                            </label>
+                            {hasInvalidStructureSizeBounds ? (
+                              <p role="alert">{t("editorShell.sizeBoundsInvalid")}</p>
+                            ) : null}
+                            {hasInvalidStructureValues ? (
+                              <p role="alert">{t("editorShell.invalidStructureValues")}</p>
+                            ) : null}
+                          </div>
+                          <div className="permissions-block-list">
                             <div className="switch-line">
-                              <span>{t("editorShell.structureRuleActive")}</span>
+                              <span>{t("editorShell.overrideRules")}</span>
                               <ToggleSwitch
-                                ariaLabel={t("editorShell.structureRuleActive")}
-                                checked={selectedStructureDraft.noLargerOnSmallerEnabled}
+                                ariaLabel={t("editorShell.overrideRules")}
+                                checked={hasSelectedStructureOverrides}
                                 onChange={(isSelected) =>
                                   updateStructure(selectedStructureIndex!, {
-                                    noLargerOnSmallerEnabled: isSelected
+                                    overrideNoLargerOnSmaller: isSelected
+                                      ? selectedStructureDraft.overrideNoLargerOnSmaller || !selectedStructureDraft.overrideValueDomain
+                                      : false,
+                                    overrideValueDomain: isSelected ? selectedStructureDraft.overrideValueDomain : false
                                   })
                                 }
                               />
                             </div>
-                          ) : null}
-                          <div className="switch-line">
-                            <span>{t("editorShell.overrideValueDomain")}</span>
-                            <ToggleSwitch
-                              ariaLabel={t("editorShell.overrideValueDomainAriaLabel")}
-                              checked={selectedStructureDraft.overrideValueDomain}
-                              onChange={(isSelected) =>
-                                updateStructure(selectedStructureIndex!, {
-                                  overrideValueDomain: isSelected
-                                })
-                              }
-                            />
-                          </div>
-                          {selectedStructureDraft.overrideValueDomain ? (
-                            <>
-                              <div className="switch-line">
-                                <span>{t("editorShell.numericOnly")}</span>
-                                <ToggleSwitch
-                                  ariaLabel={t("editorShell.numericOnlyLocal")}
-                                  checked={selectedStructureDraft.valueDomainNumericOnly}
-                                  onChange={(isSelected) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainNumericOnly: isSelected
-                                    })
-                                  }
-                                />
-                              </div>
-                              <label>
-                                {t("editorShell.localMin")}
-                                <TextInput
-                                  type="number"
-                                  value={selectedStructureDraft.valueDomainMinRaw}
-                                  onChange={(event) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainMinRaw: event.target.value
-                                    })
-                                  }
-                                  placeholder={t("editorShell.noMin")}
-                                />
-                              </label>
-                              <label>
-                                {t("editorShell.localMax")}
-                                <TextInput
-                                  type="number"
-                                  value={selectedStructureDraft.valueDomainMaxRaw}
-                                  onChange={(event) =>
-                                    updateStructure(selectedStructureIndex!, {
-                                      valueDomainMaxRaw: event.target.value
-                                    })
-                                  }
-                                  placeholder={t("editorShell.noMax")}
-                                />
-                              </label>
-                            </>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </aside>
-            ) : null}
-            {isConfigOpen ? (
-              <aside
-                id="editor-board-config-panel"
-                className="level-editor-config-overlay"
-                {...tutorialAnchorProps("editor-board-config-panel")}
-              >
-                <div className="level-editor-config-body">
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.operationsPolicy")}</summary>
-                    <div className="operation-policy-list">
-                      {structureDrafts.length === 0 ? <p className="operation-policy-hint">{t("editorShell.policyNoStructures")}</p> : null}
-                      {operationGroups.map((group) => (
-                        <fieldset key={group.kind} className="operation-policy-group">
-                          <legend>{t(`editorShell.policyGroup_${group.kind}`)}</legend>
-                          {group.kind === "shared" ? <p className="operation-policy-hint">{t("editorShell.policySharedHint")}</p> : null}
-                          {group.kind === "unavailable" ? <p className="operation-policy-hint">{t("editorShell.policyUnavailableHint")}</p> : null}
-                          {group.kind === "unavailable" && group.operations.some((operation) => operationPolicy[operation] === "required") ? <p className="operation-policy-warning" role="status">{t("editorShell.policyUnavailableRequired")}</p> : null}
-                          {group.operations.map((operation) => {
-                            const currentState = operationPolicy[operation] ?? "forbidden";
-                            const operationName = translateOperationName(operation as BuilderOperation);
-                            return (
-                              <div key={operation} className="operation-policy-row">
-                                <span>{operationName}</span>
-                                <div className="operation-policy-state-group" role="group" aria-label={operationName}>
-                                  {(["forbidden", "permitted", "required"] as const).map((state) => (
-                                    <button
-                                      key={`${operation}-${state}`}
-                                      type="button"
-                                      className={`operation-policy-state-button${currentState === state ? " is-active" : ""}`}
-                                      onClick={() => setOperationState(operation, state)}
-                                      aria-pressed={currentState === state}
-                                    >
-                                      {state === "forbidden" ? t("editorShell.policyForbidden") : state === "permitted" ? t("editorShell.policyPermitted") : t("editorShell.policyRequired")}
-                                    </button>
-                                  ))}
+                            {hasSelectedStructureOverrides ? (
+                              <>
+                                <div className="switch-line">
+                                  <span>{t("editorShell.overrideNoLarger")}</span>
+                                  <ToggleSwitch
+                                    ariaLabel={t("editorShell.overrideNoLargerAriaLabel")}
+                                    checked={selectedStructureDraft.overrideNoLargerOnSmaller}
+                                    onChange={(isSelected) =>
+                                      updateStructure(selectedStructureIndex!, {
+                                        overrideNoLargerOnSmaller: isSelected
+                                      })
+                                    }
+                                  />
                                 </div>
-                              </div>
-                            );
-                          })}
-                        </fieldset>
-                      ))}
-                    </div>
-                  </details>
-
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.executionConstraints")}</summary>
-                    <div className="permissions-block-list">
-                      <div className="switch-line">
-                        <span>{t("editorShell.noLargerOnSmaller")}</span>
-                        <ToggleSwitch
-                          ariaLabel={t("editorShell.noLargerGlobal")}
-                          checked={noLargerOnSmallerEnabled}
-                          onChange={(value) => { queueVisualRuleSync(); setNoLargerOnSmallerEnabled(value); }}
-                        />
-                      </div>
-                      <div className="switch-line">
-                        <span>{t("editorShell.numericOnly")}</span>
-                        <ToggleSwitch
-                          ariaLabel={t("editorShell.numericOnlyGlobal")}
-                          checked={valueDomainNumericOnly}
-                          onChange={(value) => { queueVisualRuleSync(); setValueDomainNumericOnly(value); }}
-                        />
-                      </div>
-                      <label>
-                        {t("editorShell.minValueAllowed")}
-                        <TextInput
-                          type="number"
-                          value={valueDomainMinRaw}
-                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMinRaw(event.target.value); }}
-                          placeholder={t("editorShell.noMin")}
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.maxValueAllowed")}
-                        <TextInput
-                          type="number"
-                          value={valueDomainMaxRaw}
-                          onChange={(event) => { queueVisualRuleSync(); setValueDomainMaxRaw(event.target.value); }}
-                          placeholder={t("editorShell.noMax")}
-                        />
-                      </label>
-                    </div>
-                  </details>
-
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.validatorProgram")}</summary>
-                    <div className="details-grid">
-                      <label>
-                        {t("editorShell.validatorSource")}
-                        <TextArea
-                          ref={validatorSourceRef}
-                          value={validatorSource}
-                          onChange={(event) => updateValidatorSource(event.target.value)}
-                          onSelect={(event) => selectRuleFromSource(event.currentTarget.selectionStart)}
-                          placeholder={t("editorShell.validatorPlaceholder")}
-                          spellCheck={false}
-                        />
-                      </label>
-                      <p>{t("editorShell.syncVisualRulesHint")}</p>
-                      {!parsedValidatorProgram?.hasRulesBlock ? (
-                        <AppButton variant="secondary" size="sm" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
-                          {t("editorShell.syncVisualRules")}
-                        </AppButton>
-                      ) : null}
-                      {parsedValidatorRules.length > 0 ? (
-                        <div className="validator-rule-cards" aria-label={t("editorShell.visualRules")}>
-                          {parsedValidatorRules.map((rule) => (
-                            <button
-                              key={`${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
-                              type="button"
-                              className="validator-rule-card"
-                              aria-pressed={selectedRuleKey === `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
-                              onClick={() => selectValidatorRuleSource(rule.location.line, rule.location.column, `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`)}
-                            >
-                              <span>{rule.structureId}</span>
-                              <strong>{t(`editorShell.rule${rule.kind === "size-bound" ? "SizeBound" : rule.kind === "value-range" ? "ValueRange" : "DescendingStack"}`)}</strong>
-                            </button>
-                          ))}
+                                {selectedStructureDraft.overrideNoLargerOnSmaller ? (
+                                  <div className="switch-line">
+                                    <span>{t("editorShell.structureRuleActive")}</span>
+                                    <ToggleSwitch
+                                      ariaLabel={t("editorShell.structureRuleActive")}
+                                      checked={selectedStructureDraft.noLargerOnSmallerEnabled}
+                                      onChange={(isSelected) =>
+                                        updateStructure(selectedStructureIndex!, {
+                                          noLargerOnSmallerEnabled: isSelected
+                                        })
+                                      }
+                                    />
+                                  </div>
+                                ) : null}
+                                <div className="switch-line">
+                                  <span>{t("editorShell.overrideValueDomain")}</span>
+                                  <ToggleSwitch
+                                    ariaLabel={t("editorShell.overrideValueDomainAriaLabel")}
+                                    checked={selectedStructureDraft.overrideValueDomain}
+                                    onChange={(isSelected) =>
+                                      updateStructure(selectedStructureIndex!, {
+                                        overrideValueDomain: isSelected
+                                      })
+                                    }
+                                  />
+                                </div>
+                                {selectedStructureDraft.overrideValueDomain ? (
+                                  <>
+                                    <div className="switch-line">
+                                      <span>{t("editorShell.numericOnly")}</span>
+                                      <ToggleSwitch
+                                        ariaLabel={t("editorShell.numericOnlyLocal")}
+                                        checked={selectedStructureDraft.valueDomainNumericOnly}
+                                        onChange={(isSelected) =>
+                                          updateStructure(selectedStructureIndex!, {
+                                            valueDomainNumericOnly: isSelected
+                                          })
+                                        }
+                                      />
+                                    </div>
+                                    <label>
+                                      {t("editorShell.localMin")}
+                                      <TextInput
+                                        type="number"
+                                        value={selectedStructureDraft.valueDomainMinRaw}
+                                        onChange={(event) =>
+                                          updateStructure(selectedStructureIndex!, {
+                                            valueDomainMinRaw: event.target.value
+                                          })
+                                        }
+                                        placeholder={t("editorShell.noMin")}
+                                      />
+                                    </label>
+                                    <label>
+                                      {t("editorShell.localMax")}
+                                      <TextInput
+                                        type="number"
+                                        value={selectedStructureDraft.valueDomainMaxRaw}
+                                        onChange={(event) =>
+                                          updateStructure(selectedStructureIndex!, {
+                                            valueDomainMaxRaw: event.target.value
+                                          })
+                                        }
+                                        placeholder={t("editorShell.noMax")}
+                                      />
+                                    </label>
+                                  </>
+                                ) : null}
+                              </>
+                            ) : null}
+                          </div>
                         </div>
-                      ) : null}
-                      {validatorDiagnostic ? (
-                        <StatusMessage tone="error">{validatorDiagnostic}</StatusMessage>
-                      ) : (
-                        <StatusMessage>{t("editorShell.validatorReady")}</StatusMessage>
-                      )}
-                    </div>
-                  </details>
+                      </div>
+                    </aside>
+                  ) : null}
+                  {isConfigOpen ? (
+                    <aside
+                      id="editor-board-config-panel"
+                      className="level-editor-config-overlay"
+                      {...tutorialAnchorProps("editor-board-config-panel")}
+                    >
+                      <div className="level-editor-config-body">
+                        <details className="level-editor-details">
+                          <summary>{t("editorShell.operationsPolicy")}</summary>
+                          <div className="operation-policy-list">
+                            {structureDrafts.length === 0 ? <p className="operation-policy-hint">{t("editorShell.policyNoStructures")}</p> : null}
+                            {operationGroups.map((group) => (
+                              <fieldset key={group.kind} className="operation-policy-group">
+                                <legend>{t(`editorShell.policyGroup_${group.kind}`)}</legend>
+                                {group.kind === "shared" ? <p className="operation-policy-hint">{t("editorShell.policySharedHint")}</p> : null}
+                                {group.kind === "unavailable" ? <p className="operation-policy-hint">{t("editorShell.policyUnavailableHint")}</p> : null}
+                                {group.kind === "unavailable" && group.operations.some((operation) => operationPolicy[operation] === "required") ? <p className="operation-policy-warning" role="status">{t("editorShell.policyUnavailableRequired")}</p> : null}
+                                {group.operations.map((operation) => {
+                                  const currentState = operationPolicy[operation] ?? "forbidden";
+                                  const operationName = translateOperationName(operation as BuilderOperation);
+                                  return (
+                                    <div key={operation} className="operation-policy-row">
+                                      <span>{operationName}</span>
+                                      <div className="operation-policy-state-group" role="group" aria-label={operationName}>
+                                        {(["forbidden", "permitted", "required"] as const).map((state) => (
+                                          <button
+                                            key={`${operation}-${state}`}
+                                            type="button"
+                                            className={`operation-policy-state-button${currentState === state ? " is-active" : ""}`}
+                                            onClick={() => setOperationState(operation, state)}
+                                            aria-pressed={currentState === state}
+                                          >
+                                            {state === "forbidden" ? t("editorShell.policyForbidden") : state === "permitted" ? t("editorShell.policyPermitted") : t("editorShell.policyRequired")}
+                                          </button>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </fieldset>
+                            ))}
+                          </div>
+                        </details>
 
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.fullLevelSource")}</summary>
-                    <div className="details-grid">
-                      <p>{t("editorShell.fullLevelSourceHint")}</p>
-                      <label>
-                        {t("editorShell.fullLevelSourceLabel")}
-                        <TextArea
-                          rows={16}
-                          value={fullLevelSource}
-                          onChange={(event) => updateFullLevelSource(event.target.value)}
-                          onBlur={() => { if (!fullLevelDiagnostic) setFullLevelDirty(false); }}
-                          spellCheck={false}
-                          aria-invalid={Boolean(fullLevelDiagnostic)}
-                        />
-                      </label>
-                      {fullLevelDiagnostic ? <StatusMessage tone="error">{fullLevelDiagnostic}</StatusMessage> : null}
-                    </div>
-                  </details>
+                        <details className="level-editor-details">
+                          <summary>{t("editorShell.executionConstraints")}</summary>
+                          <div className="permissions-block-list">
+                            <div className="switch-line">
+                              <span>{t("editorShell.noLargerOnSmaller")}</span>
+                              <ToggleSwitch
+                                ariaLabel={t("editorShell.noLargerGlobal")}
+                                checked={noLargerOnSmallerEnabled}
+                                onChange={(value) => { queueVisualRuleSync(); setNoLargerOnSmallerEnabled(value); }}
+                              />
+                            </div>
+                            <div className="switch-line">
+                              <span>{t("editorShell.numericOnly")}</span>
+                              <ToggleSwitch
+                                ariaLabel={t("editorShell.numericOnlyGlobal")}
+                                checked={valueDomainNumericOnly}
+                                onChange={(value) => { queueVisualRuleSync(); setValueDomainNumericOnly(value); }}
+                              />
+                            </div>
+                            <label>
+                              {t("editorShell.minValueAllowed")}
+                              <TextInput
+                                type="number"
+                                value={valueDomainMinRaw}
+                                onChange={(event) => { queueVisualRuleSync(); setValueDomainMinRaw(event.target.value); }}
+                                placeholder={t("editorShell.noMin")}
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.maxValueAllowed")}
+                              <TextInput
+                                type="number"
+                                value={valueDomainMaxRaw}
+                                onChange={(event) => { queueVisualRuleSync(); setValueDomainMaxRaw(event.target.value); }}
+                                placeholder={t("editorShell.noMax")}
+                              />
+                            </label>
+                          </div>
+                        </details>
 
-                  <details className="level-editor-details">
-                    <summary>{t("editorShell.metadata")}</summary>
-                    <div className="details-grid">
-                      <label>
-                        {t("editorShell.author")}
-                        <TextInput value={author} onChange={(event) => setAuthor(event.target.value)} />
-                      </label>
-                      <label>
-                        {t("preview.difficulty")}
-                        <TextInput
-                          type="number"
-                          min={0}
-                          max={5}
-                          step={0.1}
-                          value={difficulty}
-                          onChange={(event) =>
-                            setDifficulty(
-                              Math.max(0, Math.min(5, Number(event.target.value) || 0))
-                            )
-                          }
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.maxSteps")}
-                        <TextInput
-                          type="number"
-                          min={0}
-                          value={maxSteps}
-                          onChange={(event) => setMaxSteps(Math.max(0, Number(event.target.value) || 0))}
-                        />
-                      </label>
-                      <label>
-                        {t("editorShell.description")}
-                        <TextArea value={description} onChange={(event) => setDescription(event.target.value)} />
-                      </label>
-                    </div>
-                  </details>
-                </div>
-              </aside>
-            ) : null}
-          </section>
-        </section>
+                        <details className="level-editor-details">
+                          <summary>{t("editorShell.validatorProgram")}</summary>
+                          <div className="details-grid">
+                            <label>
+                              {t("editorShell.validatorSource")}
+                              <TextArea
+                                ref={validatorSourceRef}
+                                value={validatorSource}
+                                onChange={(event) => updateValidatorSource(event.target.value)}
+                                onSelect={(event) => selectRuleFromSource(event.currentTarget.selectionStart)}
+                                placeholder={t("editorShell.validatorPlaceholder")}
+                                spellCheck={false}
+                              />
+                            </label>
+                            <p>{t("editorShell.syncVisualRulesHint")}</p>
+                            {!parsedValidatorProgram?.hasRulesBlock ? (
+                              <AppButton variant="secondary" size="sm" onClick={syncVisualRulesToSource} disabled={Boolean(validatorDiagnostic)}>
+                                {t("editorShell.syncVisualRules")}
+                              </AppButton>
+                            ) : null}
+                            {parsedValidatorRules.length > 0 ? (
+                              <div className="validator-rule-cards" aria-label={t("editorShell.visualRules")}>
+                                {parsedValidatorRules.map((rule) => (
+                                  <button
+                                    key={`${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
+                                    type="button"
+                                    className="validator-rule-card"
+                                    aria-pressed={selectedRuleKey === `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`}
+                                    onClick={() => selectValidatorRuleSource(rule.location.line, rule.location.column, `${rule.kind}-${rule.structureId}-${rule.location.line}-${rule.location.column}`)}
+                                  >
+                                    <span>{rule.structureId}</span>
+                                    <strong>{t(`editorShell.rule${rule.kind === "size-bound" ? "SizeBound" : rule.kind === "value-range" ? "ValueRange" : "DescendingStack"}`)}</strong>
+                                  </button>
+                                ))}
+                              </div>
+                            ) : null}
+                            {validatorDiagnostic ? (
+                              <StatusMessage tone="error">{validatorDiagnostic}</StatusMessage>
+                            ) : (
+                              <StatusMessage>{t("editorShell.validatorReady")}</StatusMessage>
+                            )}
+                          </div>
+                        </details>
+
+                        <details className="level-editor-details">
+                          <summary>{t("editorShell.fullLevelSource")}</summary>
+                          <div className="details-grid">
+                            <p>{t("editorShell.fullLevelSourceHint")}</p>
+                            <label>
+                              {t("editorShell.fullLevelSourceLabel")}
+                              <TextArea
+                                rows={16}
+                                value={fullLevelSource}
+                                onChange={(event) => updateFullLevelSource(event.target.value)}
+                                onBlur={() => { if (!fullLevelDiagnostic) setFullLevelDirty(false); }}
+                                spellCheck={false}
+                                aria-invalid={Boolean(fullLevelDiagnostic)}
+                              />
+                            </label>
+                            {fullLevelDiagnostic ? <StatusMessage tone="error">{fullLevelDiagnostic}</StatusMessage> : null}
+                          </div>
+                        </details>
+
+                        <details className="level-editor-details">
+                          <summary>{t("editorShell.metadata")}</summary>
+                          <div className="details-grid">
+                            <label>
+                              {t("editorShell.author")}
+                              <TextInput value={author} onChange={(event) => setAuthor(event.target.value)} />
+                            </label>
+                            <label>
+                              {t("preview.difficulty")}
+                              <TextInput
+                                type="number"
+                                min={0}
+                                max={5}
+                                step={0.1}
+                                value={difficulty}
+                                onChange={(event) =>
+                                  setDifficulty(
+                                    Math.max(0, Math.min(5, Number(event.target.value) || 0))
+                                  )
+                                }
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.maxSteps")}
+                              <TextInput
+                                type="number"
+                                min={0}
+                                value={maxSteps}
+                                onChange={(event) => setMaxSteps(Math.max(0, Number(event.target.value) || 0))}
+                              />
+                            </label>
+                            <label>
+                              {t("editorShell.description")}
+                              <TextArea value={description} onChange={(event) => setDescription(event.target.value)} />
+                            </label>
+                          </div>
+                        </details>
+                      </div>
+                    </aside>
+                  ) : null}
+                </section>
+              )
+            }
+          ]}
+        />
         <AppDialogs dialog={dialog} />
       </div>
     </Screen>

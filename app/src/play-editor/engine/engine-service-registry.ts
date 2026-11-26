@@ -150,6 +150,7 @@ export interface EngineRegistryDeps {
 	getMultiDragIds: (blockId: string) => string[] | null;
 	moveBlocksAfter: (document: import("../model").EditorDocument, afterBlockId: string, blockIds: string[]) => import("../model").EditorDocument;
 	onBlockTap: (blockId: string) => void;
+	onBlockLongPress: (event: PointerEvent, blockId: string) => void;
 	convertConditionalKind: (blockId: string, toKind: "conditional" | "else") => void;
 }
 
@@ -284,7 +285,8 @@ export class EngineServiceRegistry {
 				getMultiDragIds: (blockId) => this.deps.getMultiDragIds(blockId),
 				moveBlocksAfter: (document, afterBlockId, blockIds) =>
 					this.deps.moveBlocksAfter(document, afterBlockId, blockIds),
-				onBlockTap: (blockId) => this.deps.onBlockTap(blockId)
+				onBlockTap: (blockId) => this.deps.onBlockTap(blockId),
+				onBlockLongPress: (event, blockId) => this.deps.onBlockLongPress(event, blockId)
 			};
 			this.dragInteraction = new DragInteractionController(context);
 		}
@@ -365,8 +367,8 @@ export class EngineServiceRegistry {
 				getBlocksHeadingText: () => t("editor.blocks"),
 				getDragHintText: () => t("editor.dragHint"),
 				applyBlockColor: (element, color) => this.deps.applyBlockColor(element, color),
-				onStartPaletteDrag: (event, block, rect) =>
-					this.getDragInteraction().startPaletteDrag(event, block, rect)
+				onPressPaletteBlock: (event, block, element) =>
+					this.getDragInteraction().pressPaletteBlock(event, block, element)
 			};
 			this.paletteRenderer = new PaletteRenderer(context);
 		}

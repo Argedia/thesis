@@ -48,7 +48,7 @@ export interface PaletteRendererContext {
   getBlocksHeadingText(): string;
   getDragHintText(): string;
   applyBlockColor(element: HTMLElement, color?: string): void;
-  onStartPaletteDrag(event: PointerEvent, block: PaletteBlock, rect: DOMRect): void;
+  onPressPaletteBlock(event: PointerEvent, block: PaletteBlock, element: HTMLElement): void;
 }
 
 export class PaletteRenderer {
@@ -428,8 +428,7 @@ export class PaletteRenderer {
       if (this.ctx.getIsLocked() || isLevelLocked) {
         return;
       }
-      const rect = button.getBoundingClientRect();
-      this.ctx.onStartPaletteDrag(event, block, rect);
+      this.ctx.onPressPaletteBlock(event, block, button);
     });
     list.appendChild(button);
   }

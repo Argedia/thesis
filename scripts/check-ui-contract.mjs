@@ -26,6 +26,25 @@ for (const file of await cssFiles(STYLE_ROOT)) {
   }
 }
 
+const BREAKPOINTS_MODULE = fileURLToPath(new URL("../app/src/layout/breakpoints.ts", import.meta.url));
+const breakpointsSource = await readFile(BREAKPOINTS_MODULE, "utf8");
+const tokensSource = await readFile(join(STYLE_ROOT, "tokens.css"), "utf8");
+const scriptBreakpoints = new Map(
+  [...breakpointsSource.matchAll(/^\s*(sm|md|lg):\s*(\d+),?\s*$/gm)].map((match) => [match[1], match[2]])
+);
+const tokenBreakpoints = new Map(
+  [...tokensSource.matchAll(/--breakpoint-(sm|md|lg):\s*([\d.]+)rem/g)].map((match) => [match[1], String(Number(match[2]) * 16)])
+);
+for (const name of ["sm", "md", "lg"]) {
+  const scriptValue = scriptBreakpoints.get(name);
+  if (!scriptValue || !ALLOWED_MAX_WIDTHS.has(scriptValue)) {
+    violations.push(`${BREAKPOINTS_MODULE}: breakpoint ${name} must be one of ${[...ALLOWED_MAX_WIDTHS].join(", ")}`);
+  }
+  if (scriptValue !== tokenBreakpoints.get(name)) {
+    violations.push(`tokens.css --breakpoint-${name} does not match ${BREAKPOINTS_MODULE}`);
+  }
+}
+
 for (const name of SHARED_COLOR_FILES) {
   const file = join(STYLE_ROOT, name);
   const source = await readFile(file, "utf8");

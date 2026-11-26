@@ -1,4 +1,6 @@
 .terminal-device {
+	/* Sized by its pane, so the IDE adapts to the space it gets, not the viewport. */
+	container: ide-panel / inline-size;
 	background: #586f68;
 }
 
@@ -218,8 +220,12 @@
 }
 
 .ide-shell {
-	--ide-left-rail-width: 240px;
-	--ide-right-rail-width: 240px;
+	--ide-rail-width: 240px;
+	--ide-rail-collapsed-width: 54px;
+	--ide-left-rail-width: var(--ide-rail-width);
+	--ide-right-rail-width: var(--ide-rail-width);
+	--ide-topbar-height: 56px;
+	--ide-output-height: 0px;
 	display: grid;
 	grid-template-columns: var(--ide-left-rail-width) minmax(0, 1fr) var(--ide-right-rail-width);
 	grid-template-rows: auto minmax(0, 1fr);
@@ -241,11 +247,11 @@
 }
 
 .ide-shell:has(.scratch-workbench.palette-left-collapsed) {
-	--ide-left-rail-width: 54px;
+	--ide-left-rail-width: var(--ide-rail-collapsed-width);
 }
 
 .ide-shell:has(.scratch-workbench.palette-right-collapsed) {
-	--ide-right-rail-width: 54px;
+	--ide-right-rail-width: var(--ide-rail-collapsed-width);
 }
 
 .ide-shell:has(.scratch-shell.is-locked) {
@@ -254,11 +260,12 @@
 }
 
 .ide-shell.has-output {
-	grid-template-rows: auto minmax(0, 1fr) 112px;
+	--ide-output-height: 112px;
+	grid-template-rows: auto minmax(0, 1fr) var(--ide-output-height);
 }
 
 .ide-shell.has-output.output-collapsed {
-	grid-template-rows: auto minmax(0, 1fr) 46px;
+	--ide-output-height: 46px;
 }
 
 .ide-topbar {
@@ -267,7 +274,7 @@
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-row: 1;
 	align-items: stretch;
-	min-height: 56px;
+	min-height: var(--ide-topbar-height);
 	background: #eef3f8;
 	border-bottom: 1px solid var(--color-border-quiet);
 	position: relative;
@@ -410,7 +417,7 @@
 .ide-editor-block-counter {
 	position: absolute;
 	left: 1.15rem;
-	bottom: 126px;
+	bottom: calc(var(--ide-output-height) + 14px);
 	z-index: 3;
 	padding: 0.32rem 0.68rem;
 	border: 1px solid rgba(158, 197, 229, 0.92);
@@ -436,22 +443,10 @@
 .ide-editor-frame .scratch-workbench {
 	height: 100%;
 	min-height: 0;
-	grid-template-columns: 240px minmax(0, 1fr) 240px;
+	grid-template-columns: var(--ide-left-rail-width) minmax(0, 1fr) var(--ide-right-rail-width);
 	gap: 0;
 	background: var(--color-surface-muted);
 	overflow: hidden;
-}
-
-.ide-editor-frame .scratch-workbench.palette-left-collapsed {
-	grid-template-columns: 54px minmax(0, 1fr) 240px;
-}
-
-.ide-editor-frame .scratch-workbench.palette-right-collapsed {
-	grid-template-columns: 240px minmax(0, 1fr) 54px;
-}
-
-.ide-editor-frame .scratch-workbench.palette-left-collapsed.palette-right-collapsed {
-	grid-template-columns: 54px minmax(0, 1fr) 54px;
 }
 
 .ide-editor-frame .scratch-palette {
@@ -488,12 +483,12 @@
 }
 
 .ide-editor-frame .scratch-palette-left.collapsed {
-	width: 54px;
+	width: var(--ide-rail-collapsed-width);
 	border-right: 1px solid var(--color-border-quiet);
 }
 
 .ide-editor-frame .scratch-palette-right.collapsed {
-	width: 54px;
+	width: var(--ide-rail-collapsed-width);
 	border-left: 1px solid var(--color-border-quiet);
 }
 
@@ -506,14 +501,16 @@
 	grid-template-rows: minmax(0, 1fr);
 	min-height: 0;
 	gap: 0;
-	margin-top: 56px;
+	margin-top: var(--ide-topbar-height);
+	margin-bottom: var(--ide-output-height);
 	padding: 0.8rem 0.95rem 0.95rem;
 	background: var(--color-surface-muted);
 	overflow: hidden;
 }
 
 .ide-editor-frame .scratch-palette-right {
-	margin-top: 56px;
+	margin-top: var(--ide-topbar-height);
+	margin-bottom: var(--ide-output-height);
 }
 
 .ide-editor-frame .builder-heading {
@@ -683,20 +680,6 @@
 	border-top: 1px solid var(--color-border-quiet);
 	position: relative;
 	z-index: 2;
-}
-
-.ide-shell.has-output .ide-editor-frame .scratch-editor,
-.ide-shell.has-output .ide-editor-frame .scratch-palette-right {
-	margin-bottom: 112px;
-}
-
-.ide-shell.has-output.output-collapsed .ide-editor-frame .scratch-editor,
-.ide-shell.has-output.output-collapsed .ide-editor-frame .scratch-palette-right {
-	margin-bottom: 46px;
-}
-
-.ide-shell.has-output.output-collapsed .ide-editor-block-counter {
-	bottom: 60px;
 }
 
 .ide-output-tabs {
@@ -2455,3 +2438,157 @@
 	scrollbar-width: thin;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Pane-width adaptations. The IDE responds to its container (.terminal-    */
+/* device), so it behaves the same in a split view, a tab or a narrow window. */
+/* ------------------------------------------------------------------------ */
+
+.ide-run-actions--standalone {
+	padding: 0;
+	border-left: 0;
+	background: transparent;
+	gap: var(--space-1);
+}
+
+@media (pointer: coarse) {
+	/* Fingers scroll the palette and program; a block is dragged after a hold */
+	/* (see play-editor/interaction/TouchPressGesture.ts). */
+	.editor-block {
+		touch-action: pan-x pan-y;
+		-webkit-touch-callout: none;
+	}
+
+	.ide-run-actions .ide-run-icon-button,
+	.routine-strip.ide-tabs .routine-chip,
+	.ide-output-toggle {
+		min-width: var(--tap-target-min);
+		min-height: var(--tap-target-min);
+	}
+
+	/* A collapsed output still has to fit its enlarged toggle. */
+	.ide-shell.has-output.output-collapsed {
+		--ide-output-height: calc(var(--tap-target-min) + 1rem);
+	}
+}
+
+/* Without hover, blocks always show the grip that marks them as draggable. */
+@media (hover: none) {
+	.editor-block .block-drag-handle {
+		opacity: 0.6;
+	}
+}
+
+/* Medium panes: slimmer palette rails leave room for the program. */
+@container ide-panel (max-width: 56rem) {
+	.ide-shell {
+		--ide-rail-width: 188px;
+	}
+}
+
+/* Narrow panes: the program takes the full width and both palettes form a */
+/* drawer underneath it, so blocks are dragged upward into the program.    */
+@container ide-panel (max-width: 36rem) {
+	/* The pane title only repeats the tab name; keep it when it carries actions. */
+	.terminal-header:not(:has(.terminal-header-actions > *)) {
+		display: none;
+	}
+
+	.ide-shell {
+		--ide-drawer-height: clamp(6.5rem, 21dvh, 11rem);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ide-shell::before {
+		display: none;
+	}
+
+	.ide-topbar,
+	.ide-output-panel {
+		grid-column: 1 / -1;
+	}
+
+	.ide-editor-frame .scratch-workbench {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"program program"
+			"base side";
+		padding-bottom: var(--ide-output-height);
+	}
+
+	.ide-editor-frame .scratch-editor {
+		grid-area: program;
+		margin-bottom: 0;
+		padding: 0.6rem 0.6rem 0.75rem;
+	}
+
+	.ide-editor-frame .scratch-palette {
+		border-top: 1px solid var(--color-border-quiet);
+	}
+
+	.ide-editor-frame .scratch-palette-left {
+		grid-area: base;
+	}
+
+	.ide-editor-frame .scratch-palette-right {
+		grid-area: side;
+		margin: 0;
+		border-left: 1px solid var(--color-border-quiet);
+	}
+
+	/* With one palette open, the other stays a slim rail beside it. */
+	.ide-editor-frame .scratch-workbench.palette-left-collapsed:not(.palette-right-collapsed) {
+		grid-template-columns: var(--ide-rail-collapsed-width) minmax(0, 1fr);
+	}
+
+	.ide-editor-frame .scratch-workbench.palette-right-collapsed:not(.palette-left-collapsed) {
+		grid-template-columns: minmax(0, 1fr) var(--ide-rail-collapsed-width);
+	}
+
+	.ide-editor-frame .scratch-palette:not(.collapsed) {
+		height: var(--ide-drawer-height);
+	}
+
+	.ide-editor-frame .scratch-palette .palette-panel-body {
+		gap: var(--space-2);
+		padding: var(--space-2);
+	}
+
+	.ide-editor-frame .scratch-palette .builder-heading span {
+		display: none;
+	}
+
+	/* With both palettes closed, the drawer shrinks to two horizontal headers. */
+	.ide-editor-frame .scratch-workbench.palette-left-collapsed.palette-right-collapsed .scratch-palette {
+		width: auto;
+	}
+
+	.scratch-workbench.palette-left-collapsed.palette-right-collapsed .palette-panel-tabs {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.35rem 0.6rem;
+	}
+
+	.scratch-workbench.palette-left-collapsed.palette-right-collapsed .palette-panel-title {
+		writing-mode: horizontal-tb;
+		transform: none;
+		font-size: 0.7rem;
+	}
+
+	/* Closed headers open upward, so their sideways arrows turn to point up. */
+	.scratch-workbench.palette-left-collapsed.palette-right-collapsed .scratch-palette-left .palette-panel-toggle {
+		transform: rotate(-90deg);
+	}
+
+	.scratch-workbench.palette-left-collapsed.palette-right-collapsed .scratch-palette-right .palette-panel-toggle {
+		transform: rotate(90deg);
+	}
+
+	.ide-editor-block-counter {
+		top: calc(var(--ide-topbar-height) + 0.5rem);
+		right: 0.75rem;
+		bottom: auto;
+		left: auto;
+	}
+}

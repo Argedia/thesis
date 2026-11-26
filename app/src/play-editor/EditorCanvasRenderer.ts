@@ -2,6 +2,7 @@ import type { DataValue } from "@thesis/core-engine";
 import { t } from "../i18n-helpers";
 import { setTutorialAnchor } from "../features/tutorial/anchors";
 import { buildEditorLineLayout } from "./model";
+import { isTouchContextMenu } from "./interaction/TouchPressGesture";
 import { INDENT_STEP_PX } from "../features/program-editor-core/editor-layout-constants";
 import type {
   ControlBodyKey,
@@ -216,6 +217,7 @@ export class EditorCanvasRenderer {
     }
     element.addEventListener("contextmenu", (event) => {
       event.preventDefault();
+      if (isTouchContextMenu(event)) return;
       if (blockLocked) {
         this.ctx.emitStatus(t("messages.lockedBlockByLevel"));
         return;

@@ -254,6 +254,12 @@ export class PlayEditorEngine {
 				this.selection.select(blockId);
 				this.render();
 			},
+			onBlockLongPress: (event, blockId) => {
+				const block = this.registry.getTreeService().findBlockById(this.getBlocks(), blockId);
+				if (block) {
+					this.handleBlockRightClick(event, block);
+				}
+			},
 			convertConditionalKind: (blockId, toKind) =>
 				convertConditionalKind(this.buildHelperDeps(), blockId, toKind),
 			moveBlocksAfter: (_document, afterBlockId, blockIds) => {
@@ -647,12 +653,18 @@ export class PlayEditorEngine {
 		await this.registry.getDragInteraction().handlePointerUp(event);
 	};
 
+	private readonly handlePointerCancel = (event: PointerEvent): void => {
+		this.registry.getDragInteraction().handlePointerCancel(event);
+	};
+
 	private attachGlobalListeners(): void {
 		window.addEventListener("pointermove", this.handlePointerMove);
 		window.addEventListener("pointerup", this.handlePointerUp);
+		window.addEventListener("pointercancel", this.handlePointerCancel);
 		this.cleanupFns.push(() => {
 			window.removeEventListener("pointermove", this.handlePointerMove);
 			window.removeEventListener("pointerup", this.handlePointerUp);
+			window.removeEventListener("pointercancel", this.handlePointerCancel);
 		});
 	}
 

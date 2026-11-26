@@ -9,6 +9,7 @@ import {
 } from "../operations";
 import { inferExpressionFamilyFromOperationMode } from "../../features/program-editor-core/adapters/shared";
 import { getBlockAccentClass } from "./blockAccent";
+import { isTouchContextMenu } from "../interaction/TouchPressGesture";
 import { t } from "../../i18n-helpers";
 
 type ControlEditorBlock = EditorBlock & {
@@ -482,6 +483,7 @@ export class BlockInstanceRenderer {
 		nested.addEventListener("contextmenu", (event) => {
 			event.preventDefault();
 			event.stopPropagation();
+			if (isTouchContextMenu(event)) return;
 			if (blockLocked) {
 				return;
 			}
@@ -820,6 +822,7 @@ export class BlockInstanceRenderer {
 		slot.addEventListener("contextmenu", (event) => {
 			event.preventDefault();
 			event.stopPropagation();
+			if (isTouchContextMenu(event)) return;
 			this.ctx.clearSlot(slotKey);
 		});
 		this.ctx.registerSlotRef(slotKey, slot);

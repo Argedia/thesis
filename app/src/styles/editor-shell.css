@@ -254,5 +254,22 @@
 	.editor-drafts-list {
 		grid-template-columns: 1fr;
 	}
+
+	/* Stacked header: the title row, then one row of actions that scrolls sideways. */
+	.level-editor-actions {
+		flex-wrap: nowrap;
+		flex-shrink: 0;
+		align-items: stretch;
+	}
+
+	.level-editor-actions-right {
+		justify-content: flex-start;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.level-editor-actions-right > * {
+		flex: 0 0 auto;
+	}
 }
 

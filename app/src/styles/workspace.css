@@ -1,0 +1,164 @@
+/* Two-pane work area: side by side on wide screens, tabbed on compact ones. */
+
+.workspace {
+	display: grid;
+	width: 100%;
+	flex: 1 1 auto;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+}
+
+/* Wide screens: panes join the split grid directly. */
+
+.workspace--split {
+	grid-template-columns: minmax(0, 3fr) 8px minmax(0, 1fr);
+	gap: 0;
+	align-items: stretch;
+}
+
+.workspace--split > .workspace-pane {
+	display: contents;
+}
+
+.workspace-divider {
+	position: relative;
+	width: 8px;
+	min-height: 0;
+	align-self: stretch;
+	cursor: col-resize;
+	touch-action: none;
+	background: transparent;
+}
+
+.workspace-divider::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.workspace.is-resizing,
+.workspace.is-resizing * {
+	cursor: col-resize !important;
+	user-select: none;
+}
+
+/* Compact screens: one pane at a time above a switcher bar. */
+
+.workspace--compact {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: var(--space-2);
+}
+
+.workspace--compact > .workspace-pane {
+	grid-row: 1;
+	grid-column: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.workspace--compact > .workspace-pane[hidden] {
+	display: none;
+}
+
+.workspace--compact > .workspace-pane > * {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.workspace-bar {
+	container: workspace-bar / inline-size;
+	grid-row: 2;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-2);
+	border: 2px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-sm);
+}
+
+.workspace-tabs {
+	display: flex;
+	gap: var(--space-1);
+	flex: 0 0 auto;
+}
+
+.workspace-tab {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-width: var(--tap-target-min);
+	min-height: var(--tap-target-min);
+	padding: 0 var(--space-3);
+	border: 2px solid transparent;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: var(--color-text-muted);
+	font-size: var(--font-size-sm);
+	font-weight: 800;
+	transition: background var(--motion-fast), color var(--motion-fast);
+}
+
+.workspace-tab[aria-selected="true"] {
+	border-color: var(--color-border-strong);
+	background: var(--color-surface-selected);
+	color: var(--color-text-strong);
+}
+
+.workspace-tab:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.workspace-tab-icon {
+	display: inline-flex;
+}
+
+.workspace-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	margin-left: auto;
+	min-width: 0;
+}
+
+/*
+ * The app's floating help button would cover the bar, so it docks inside the
+ * bar's leading edge instead. The bar sits on the screen's bottom-left gutter,
+ * so the button is placed by the same tokens plus the bar's border and padding.
+ */
+.app-shell:has(.app-help-fab) .workspace-bar {
+	padding-left: calc(var(--space-2) * 2 + var(--tap-target-min));
+}
+
+.app-shell:has(.workspace--compact) .app-help-fab {
+	left: calc(var(--screen-frame-padding) + var(--screen-gutter) + 2px + var(--space-2));
+	bottom: calc(var(--screen-frame-padding) + var(--screen-gutter) + var(--safe-area-bottom) + 2px + var(--space-2));
+	width: var(--tap-target-min);
+	height: var(--tap-target-min);
+	border-radius: var(--radius-md);
+	font-size: 1.25rem;
+	box-shadow: none;
+}
+
+/* Narrow bars keep the icons and move the tab names to assistive tech only. */
+@container workspace-bar (max-width: 26rem) {
+	.workspace-tab {
+		padding: 0 var(--space-2);
+	}
+
+	.workspace-tab-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}

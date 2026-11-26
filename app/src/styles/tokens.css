@@ -58,7 +58,38 @@
 	--z-floating: 55;
 	--z-popover: 60;
 	--z-overlay: 70;
+	/* Mirrored in src/layout/breakpoints.ts; media queries must use 640px, 960px or 1280px. */
 	--breakpoint-sm: 40rem;
 	--breakpoint-md: 60rem;
 	--breakpoint-lg: 80rem;
+
+	/* Minimum hit area for interactive controls; grows for touch input. */
+	--tap-target-min: 2rem;
+	--safe-area-top: env(safe-area-inset-top, 0px);
+	--safe-area-bottom: env(safe-area-inset-bottom, 0px);
+	/* Space between the viewport edge and screen content: the outer Screen */
+	/* frame (ui-editor) plus each screen shell's own padding. */
+	--screen-frame-padding: 1rem;
+	--screen-gutter: 1.5rem;
+	/* Room left at the end of scrolling screens so the help button covers nothing. */
+	--fab-clearance: 0px;
+}
+
+@media (max-width: 960px) {
+	/* The frame alone provides the edge spacing on small screens. */
+	:root {
+		--screen-gutter: 0px;
+	}
+}
+
+@media (max-width: 640px) {
+	:root {
+		--fab-clearance: 5rem;
+	}
+}
+
+@media (pointer: coarse) {
+	:root {
+		--tap-target-min: 2.75rem;
+	}
 }

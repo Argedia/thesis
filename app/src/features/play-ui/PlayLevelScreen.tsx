@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Code2, LayoutGrid } from "lucide-react";
 import { JsonCampaignWorldRepository } from "@thesis/storage";
 import { Screen } from "@thesis/ui-editor";
 import {
@@ -28,9 +28,8 @@ import { AppDialog, AppModal } from "../../components/ui/AppOverlay";
 import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { useDialogManager } from "./useDialogManager";
-import { usePanelResize } from "./usePanelResize";
 import { AppDialogs } from "./AppDialogs";
-import { IdePanel } from "./IdePanel";
+import { IdePanel, RunActions } from "./IdePanel";
 import { BoardPanel } from "./BoardPanel";
 import { normalizeBlockLimits } from "../../play-editor/block-limits";
 import { countEditorBlocks } from "../../play-editor/block-count";
@@ -44,6 +43,8 @@ import {
   markTutorialSeen
 } from "../tutorial/storage";
 import { tutorialAnchorProps } from "../tutorial/anchors";
+import { Workspace } from "../../layout/Workspace";
+import { useIsCompactLayout } from "../../layout/useMediaQuery";
 import { savePendingCampaignCompletion } from "../campaign/completion-flow";
 import { getCampaignLevelText } from "../campaign/campaign-content";
 
@@ -404,6 +405,8 @@ const analyzeDocumentTutorialMetrics = (document: EditorDocument): DocumentTutor
   return metrics;
 };
 
+type PlayWorkspacePane = "code" | "board";
+
 export function PlayLevelScreen() {
   const { t, i18n } = useTranslation();
   const { levelId } = useParams<{ levelId: string }>();
@@ -414,9 +417,7 @@ export function PlayLevelScreen() {
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(true);
   const [activeTeachingMessage, setActiveTeachingMessage] = useState<LevelTeachingMessage | null>(null);
   const [outputMode, setOutputMode] = useState<"hidden" | "runtime" | "diagnostics">("diagnostics");
-  const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1280
-  );
+  const [activeWorkspacePane, setActiveWorkspacePane] = useState<PlayWorkspacePane>("code");
   const controllerRef = useRef<PlaySessionController | null>(null);
   const routineTabsRef = useRef<HTMLDivElement | null>(null);
   const previousStatusRef = useRef<string>("");
@@ -438,12 +439,7 @@ export function PlayLevelScreen() {
   };
 
   const dialog = useDialogManager();
-  const isCompactLayout = viewportWidth <= 640;
-  const { dualStageRef, dualStageStyle, isResizingPanels, startPanelResize } = usePanelResize(
-    isCompactLayout,
-    viewportWidth,
-    "panel-split-ratio:play"
-  );
+  const isCompactLayout = useIsCompactLayout();
 
   const controller = useMemo(() => {
     if (!controllerRef.current) {
@@ -462,17 +458,16 @@ export function PlayLevelScreen() {
   }, [controller]);
 
   useEffect(() => {
-    const handleResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
     if (levelId) {
       void controller.loadLevel(levelId);
-      setIsInstructionsOpen(true);
     }
   }, [controller, levelId]);
+
+  // Each level opens on the code pane; instructions start collapsed when space is tight.
+  useEffect(() => {
+    setActiveWorkspacePane("code");
+    setIsInstructionsOpen(!isCompactLayout);
+  }, [levelId, isCompactLayout]);
 
   useEffect(() => {
     const element = routineTabsRef.current;
@@ -950,9 +945,17 @@ export function PlayLevelScreen() {
     if (nextName !== null) controller.renameRoutine(routineId, nextName.trim() || currentName);
   };
 
+  // On compact screens the board is a separate pane; bring it forward to watch execution.
+  const showBoardForExecution = () => {
+    if (isCompactLayout) {
+      setActiveWorkspacePane("board");
+    }
+  };
+
   const handleRun = () => {
     ensureMainRoutineActive();
     setOutputMode("runtime");
+    showBoardForExecution();
 
     const guidedTutorialId = getGuidedCampaignTutorialId(level.id);
     if (activeTutorialId === guidedTutorialId) {
@@ -983,6 +986,7 @@ export function PlayLevelScreen() {
   const handleStep = () => {
     ensureMainRoutineActive();
     setOutputMode("runtime");
+    showBoardForExecution();
 
     const guidedTutorialId = getGuidedCampaignTutorialId(level.id);
     if (
@@ -1092,77 +1096,92 @@ export function PlayLevelScreen() {
           ) : null}
         </AppModal>
 
-        <section
-          ref={dualStageRef}
-          className={`play-dual-stage${isResizingPanels ? " is-resizing" : ""}`}
-          style={dualStageStyle}
-        >
-          <IdePanel
-            document={sessionState.document}
-            activeRoutineCompiled={activeRoutineCompiled}
-            runState={sessionState.runState}
-            highlightedNodeId={sessionState.highlightedNodeId}
-            breakpointNodeIds={sessionState.breakpointNodeIds}
-            events={sessionState.events}
-            structures={level.initialState}
-            lockedBlockIds={sessionState.lockedBlockIds}
-            allowedOperations={permittedOperations}
-            blockLimits={effectiveBlockLimits}
-            maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
-            maxBlocksForDisplay={effectiveDisplayBlockLimit}
-            hideOutputBlocksCounter={effectiveDisplayBlockLimit >= 99}
-            outputMode={outputMode}
-            visibleRoutineOperations={visibleRoutineOperations}
-            forceSidePaletteExpanded={forceSidePaletteExpanded}
-            dialog={dialog}
-            status={sessionState.status}
-            onToggleBreakpoint={(nodeId) => controller.toggleBreakpoint(nodeId)}
-            onChange={(doc) => { setOutputMode("diagnostics"); controller.setDocument(doc); }}
-            onStatus={(msg) => controller.setStatus(msg)}
-            onSelectRoutine={(id) => controller.selectRoutine(id)}
-            onRenameRoutine={handleRenameRoutine}
-            onCreateRoutine={handleCreateRoutine}
-            disableCreateRoutine={disableCreateRoutine}
-            onRun={handleRun}
-            onStep={handleStep}
-            onPause={() => controller.pause()}
-            onClear={() => controller.clearDocument()}
-            translateDiagnostic={translateDiagnostic}
-          />
-
-          {!isCompactLayout ? (
-            <div
-              className="play-stage-divider"
-              role="separator"
-              aria-orientation="vertical"
-              onPointerDown={startPanelResize}
+        <Workspace
+          splitStorageKey="panel-split-ratio:play"
+          switcherLabel={t("board.workspaceSwitcher")}
+          activePaneId={activeWorkspacePane}
+          onActivePaneChange={(paneId) => setActiveWorkspacePane(paneId as PlayWorkspacePane)}
+          compactActions={
+            <RunActions
+              className="ide-run-actions--standalone"
+              onRun={handleRun}
+              onStep={handleStep}
+              onPause={() => controller.pause()}
             />
-          ) : null}
-
-          <BoardPanel
-            levelId={level.id}
-            constraints={level.constraints}
-            missingRequiredOperations={sessionState.hasAttemptedExecution ? getMissingRequiredOperations({ constraints: level.constraints, operationUsage: new Map(Object.entries(sessionState.operationUsage)) }) : []}
-            isCompleted={sessionState.completedLevelIds.includes(level.id)}
-            isShowingGoalPreview={isShowingGoalPreview}
-            onTogglePreview={() => {
-              const next = !isShowingGoalPreview;
-              setIsShowingGoalPreview(next);
-              void analyticsRepository.logEvent({
-                sessionId: uiSessionIdRef.current,
-                levelId: level.id,
-                eventType: next ? "goal_preview_started" : "goal_preview_ended"
-              });
-            }}
-            onReset={handleReset}
-            isRunning={sessionState.runState === "running"}
-            structures={sessionState.structures}
-            goalState={level.goalState}
-            variableSnapshots={sessionState.variableSnapshots}
-            heapSnapshots={sessionState.heapSnapshots}
-            events={sessionState.events}
-          />
-        </section>
+          }
+          panes={[
+            {
+              id: "code",
+              label: t("board.codeTab"),
+              icon: <Code2 size={18} />,
+              content: (
+                <IdePanel
+                  document={sessionState.document}
+                  activeRoutineCompiled={activeRoutineCompiled}
+                  runState={sessionState.runState}
+                  highlightedNodeId={sessionState.highlightedNodeId}
+                  breakpointNodeIds={sessionState.breakpointNodeIds}
+                  events={sessionState.events}
+                  structures={level.initialState}
+                  lockedBlockIds={sessionState.lockedBlockIds}
+                  allowedOperations={permittedOperations}
+                  blockLimits={effectiveBlockLimits}
+                  maxBlocksForActiveRoutine={effectiveActiveRoutineBlockLimit}
+                  maxBlocksForDisplay={effectiveDisplayBlockLimit}
+                  hideOutputBlocksCounter={effectiveDisplayBlockLimit >= 99}
+                  outputMode={outputMode}
+                  visibleRoutineOperations={visibleRoutineOperations}
+                  forceSidePaletteExpanded={forceSidePaletteExpanded}
+                  dialog={dialog}
+                  status={sessionState.status}
+                  onToggleBreakpoint={(nodeId) => controller.toggleBreakpoint(nodeId)}
+                  onChange={(doc) => { setOutputMode("diagnostics"); controller.setDocument(doc); }}
+                  onStatus={(msg) => controller.setStatus(msg)}
+                  onSelectRoutine={(id) => controller.selectRoutine(id)}
+                  onRenameRoutine={handleRenameRoutine}
+                  onCreateRoutine={handleCreateRoutine}
+                  disableCreateRoutine={disableCreateRoutine}
+                  runActions={isCompactLayout ? "edit-only" : "all"}
+                  onRun={handleRun}
+                  onStep={handleStep}
+                  onPause={() => controller.pause()}
+                  onClear={() => controller.clearDocument()}
+                  translateDiagnostic={translateDiagnostic}
+                />
+              )
+            },
+            {
+              id: "board",
+              label: t("board.boardTab"),
+              icon: <LayoutGrid size={18} />,
+              content: (
+                <BoardPanel
+                  levelId={level.id}
+                  constraints={level.constraints}
+                  missingRequiredOperations={sessionState.hasAttemptedExecution ? getMissingRequiredOperations({ constraints: level.constraints, operationUsage: new Map(Object.entries(sessionState.operationUsage)) }) : []}
+                  isCompleted={sessionState.completedLevelIds.includes(level.id)}
+                  isShowingGoalPreview={isShowingGoalPreview}
+                  onTogglePreview={() => {
+                    const next = !isShowingGoalPreview;
+                    setIsShowingGoalPreview(next);
+                    void analyticsRepository.logEvent({
+                      sessionId: uiSessionIdRef.current,
+                      levelId: level.id,
+                      eventType: next ? "goal_preview_started" : "goal_preview_ended"
+                    });
+                  }}
+                  onReset={handleReset}
+                  isRunning={sessionState.runState === "running"}
+                  structures={sessionState.structures}
+                  goalState={level.goalState}
+                  variableSnapshots={sessionState.variableSnapshots}
+                  heapSnapshots={sessionState.heapSnapshots}
+                  events={sessionState.events}
+                />
+              )
+            }
+          ]}
+        />
 
         <AppDialogs dialog={dialog} />
       </div>

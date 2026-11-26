@@ -10,6 +10,45 @@ import type {
 import { getOutputType } from "../features/program-editor-core/adapters/block-slots";
 import { t } from "../i18n-helpers";
 import type { PendingPress, ResolvedDropPlacement } from "./contracts/types";
+import { isTouchPointer, trackTouchPress } from "./interaction/TouchPressGesture";
+
+/** Touch drags carry the block this far above the fingertip so it stays visible. */
+const TOUCH_GHOST_LIFT_PX = 24;
+
+const paletteDragFields = (block: PaletteBlock) => ({
+  source: "palette" as const,
+  blockKind: block.kind,
+  outputType: block.outputType,
+  color: block.color,
+  structureId: block.structureId,
+  structureKind: block.structureKind,
+  literalValue: block.literalValue,
+  declaredTypeRef: block.declaredTypeRef,
+  variableName: block.variableName,
+  variableSourceId: block.variableSourceId,
+  variableOperationMode: block.variableOperationMode,
+  expressionFamily: block.expressionFamily,
+  bindingKind: block.bindingKind,
+  routineId: block.routineId,
+  routineName: block.routineName,
+  typeRoutineId: block.typeRoutineId,
+  typeName: block.typeName,
+  typeFieldName: block.typeFieldName,
+  routineReturnKind: block.routineReturnKind,
+  routineParamNames: block.routineParamNames,
+  routineCallMode: block.routineCallMode,
+  routineExportKind: block.routineExportKind,
+  routineMemberName: block.routineMemberName,
+  routineMemberKind: block.routineMemberKind,
+  routineMemberRoutineId: block.routineMemberRoutineId,
+  routineMemberRoutineName: block.routineMemberRoutineName,
+  forEachItemDeclarationId: block.forEachItemDeclarationId,
+  forEachItemName: block.forEachItemName,
+  forEachSourceStructureId: block.forEachSourceStructureId,
+  forEachSourceStructureKind: block.forEachSourceStructureKind,
+  referenceTargetKind: block.referenceTargetKind,
+  referenceTargetId: block.referenceTargetId
+});
 
 export interface DragInteractionControllerContext {
   isLocked(): boolean;
@@ -56,6 +95,8 @@ export interface DragInteractionControllerContext {
   getMultiDragIds(blockId: string): string[] | null;
   /** Called when a block is tapped (pressed then released without dragging). */
   onBlockTap(blockId: string): void;
+  /** Called when a finger holds a block and lifts without dragging it. */
+  onBlockLongPress(event: PointerEvent, blockId: string): void;
   /**
    * Moves blocks with the given ids so they appear immediately after `afterBlockId`
    * in the block tree (same container). Returns the updated document.
@@ -66,7 +107,50 @@ export interface DragInteractionControllerContext {
 export class DragInteractionController {
   public constructor(private readonly ctx: DragInteractionControllerContext) {}
 
-  public startPaletteDrag(
+  /**
+   * Handles a press on a palette block. Mouse and pen drag right away; a
+   * finger must hold first so the palette can still scroll, and a tap appends
+   * the block to the program instead.
+   */
+  public pressPaletteBlock(event: PointerEvent, block: PaletteBlock, element: HTMLElement): void {
+    if (this.ctx.isLocked()) {
+      return;
+    }
+    if (!isTouchPointer(event)) {
+      this.startPaletteDrag(event, block, element.getBoundingClientRect());
+      return;
+    }
+    trackTouchPress(event, {
+      onHold: (latest) => this.startPaletteDrag(latest, block, element.getBoundingClientRect()),
+      onTap: () => void this.appendPaletteBlock(block)
+    });
+  }
+
+  /** Adds a palette block at the end of the active routine. */
+  public async appendPaletteBlock(block: PaletteBlock): Promise<void> {
+    if (this.ctx.isLocked()) {
+      return;
+    }
+    this.ctx.closeWheel();
+    await this.commitDrop({
+      pointerId: -1,
+      ...paletteDragFields(block),
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      offsetX: 0,
+      offsetY: 0,
+      rowIndex: buildEditorLineLayout(this.ctx.getBlocks()).length,
+      chosenIndent: 0,
+      isOverEditor: true,
+      laneLogicalTop: 0,
+      slotTargetKey: null
+    });
+    this.ctx.render();
+  }
+
+  private startPaletteDrag(
     event: PointerEvent,
     block: PaletteBlock,
     rect: DOMRect
@@ -74,8 +158,9 @@ export class DragInteractionController {
     if (this.ctx.isLocked()) {
       return;
     }
-    const offsetX = 20;
-    const offsetY = 14;
+    const isTouch = isTouchPointer(event);
+    const offsetX = isTouch ? rect.width / 2 : 20;
+    const offsetY = isTouch ? rect.height + TOUCH_GHOST_LIFT_PX : 14;
     const dragGeometry = ghostGeometry(
       event.clientX,
       event.clientY,
@@ -95,40 +180,9 @@ export class DragInteractionController {
     this.ctx.closeWheel();
     this.ctx.setDragState({
       pointerId: event.pointerId,
-      source: "palette",
-      blockKind: block.kind,
-      outputType: block.outputType,
-      color: block.color,
-      structureId: block.structureId,
-      structureKind: block.structureKind,
-      literalValue: block.literalValue,
-      declaredTypeRef: block.declaredTypeRef,
-      variableName: block.variableName,
-      variableSourceId: block.variableSourceId,
-      variableOperationMode: block.variableOperationMode,
-      expressionFamily: block.expressionFamily,
-      bindingKind: block.bindingKind,
-      routineId: block.routineId,
-      routineName: block.routineName,
-      typeRoutineId: block.typeRoutineId,
-      typeName: block.typeName,
-      typeFieldName: block.typeFieldName,
-      routineReturnKind: block.routineReturnKind,
-      routineParamNames: block.routineParamNames,
-      routineCallMode: block.routineCallMode,
-      routineExportKind: block.routineExportKind,
-      routineMemberName: block.routineMemberName,
-      routineMemberKind: block.routineMemberKind,
-      routineMemberRoutineId: block.routineMemberRoutineId,
-      routineMemberRoutineName: block.routineMemberRoutineName,
-      forEachItemDeclarationId: block.forEachItemDeclarationId,
-      forEachItemName: block.forEachItemName,
-      forEachSourceStructureId: block.forEachSourceStructureId,
-      forEachSourceStructureKind: block.forEachSourceStructureKind,
-      referenceTargetKind: block.referenceTargetKind,
-      referenceTargetId: block.referenceTargetId,
-      x: rect.left,
-      y: rect.top,
+      ...paletteDragFields(block),
+      x: isTouch ? event.clientX - offsetX : rect.left,
+      y: isTouch ? event.clientY - offsetY : rect.top,
       width: rect.width,
       height: rect.height,
       offsetX,
@@ -142,7 +196,31 @@ export class DragInteractionController {
     this.ctx.render();
   }
 
+  /**
+   * Handles a press on a program block. Mouse and pen arm a drag that starts
+   * once the pointer moves; a finger must hold first so the program can still
+   * scroll. A touch tap selects the block and a hold-and-release opens its menu.
+   */
   public startProgramPress(
+    event: PointerEvent,
+    block: EditorBlock,
+    rect: DOMRect
+  ): void {
+    if (!isTouchPointer(event)) {
+      this.armProgramDrag(event, block, rect);
+      return;
+    }
+    if (this.ctx.isLocked()) {
+      return;
+    }
+    trackTouchPress(event, {
+      onHold: (latest) => this.armProgramDrag(latest, block, rect),
+      onTap: () => this.ctx.onBlockTap(block.id),
+      onHoldRelease: (up) => this.ctx.onBlockLongPress(up, block.id)
+    });
+  }
+
+  private armProgramDrag(
     event: PointerEvent,
     block: EditorBlock,
     rect: DOMRect
@@ -347,6 +425,25 @@ export class DragInteractionController {
     this.ctx.setDragState(null);
     this.ctx.render();
 
+    await this.commitDrop(dragState);
+    this.ctx.render();
+  };
+
+  /** The browser took over the pointer (e.g. to scroll); abandon any press or drag. */
+  public handlePointerCancel = (event: PointerEvent): void => {
+    const pressState = this.ctx.getPressState();
+    if (pressState && pressState.pointerId === event.pointerId) {
+      this.clearPress();
+    }
+    const dragState = this.ctx.getDragState();
+    if (dragState && dragState.pointerId === event.pointerId) {
+      this.ctx.setDragState(null);
+      this.ctx.render();
+    }
+  };
+
+  /** Inserts or moves the dragged block at the drop target described by `dragState`. */
+  private async commitDrop(dragState: EditorDragState): Promise<void> {
     const slotTargetId = dragState.slotTargetKey ?? null;
     const matchesPaletteBlock = (block: PaletteBlock): boolean => {
       switch (dragState.blockKind) {
@@ -513,7 +610,5 @@ export class DragInteractionController {
         }
       }
     }
-
-    this.ctx.render();
-  };
+  }
 }

@@ -721,3 +721,15 @@
 	box-shadow: 0 7px 0 #d5a83f;
 }
 
+
+@media (max-width: 640px) {
+	.filters-column,
+	.preview-column {
+		position: static;
+	}
+
+	.preview-header {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}

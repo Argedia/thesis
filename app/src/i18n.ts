@@ -220,6 +220,9 @@ const resources = {
 			board: {
 				programConsole: "Program Console",
 				playBoard: "Play Board",
+				workspaceSwitcher: "Work area",
+				codeTab: "Code",
+				boardTab: "Board",
 				executionFeed: "Execution Feed",
 				output: "Output",
 				blocksCount: "{{count}}/{{max}}",
@@ -937,6 +940,9 @@ const resources = {
 			board: {
 				programConsole: "Consola del Programa",
 				playBoard: "Tablero de Ejecución",
+				workspaceSwitcher: "Área de trabajo",
+				codeTab: "Código",
+				boardTab: "Tablero",
 				executionFeed: "Registro de Ejecución",
 				output: "Salida",
 				blocksCount: "{{count}}/{{max}}",

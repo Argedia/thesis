@@ -7,6 +7,7 @@ import type { EditorDocument, CompiledRoutine } from "../program-editor-core/typ
 import { PlayEditorSurface } from "../../play-editor/PlayEditorSurface";
 import type { DialogManager } from "./useDialogManager";
 import { tutorialAnchorProps } from "../tutorial/anchors";
+import { useIsCompactLayout } from "../../layout/useMediaQuery";
 
 interface IdePanelProps {
   document: EditorDocument;
@@ -33,7 +34,11 @@ interface IdePanelProps {
   onRenameRoutine: (routineId: string, currentName: string) => void;
   onCreateRoutine: () => void;
   disableCreateRoutine?: boolean;
-  hideRunActions?: boolean;
+  /**
+   * Which program controls the topbar shows: everything, only editing actions
+   * (when execution controls live elsewhere, e.g. a compact layout's bar), or none.
+   */
+  runActions?: "all" | "edit-only" | "none";
   disabledRunButtons?: boolean;
   onRun: () => void;
   onStep: () => void;
@@ -99,6 +104,47 @@ function StepDebugIcon({ size = 16, strokeWidth = 2, ...props }: LucideProps) {
   );
 }
 
+interface RunActionsProps {
+  onRun?: () => void;
+  onStep?: () => void;
+  onPause?: () => void;
+  onClear?: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+/** Program controls; each button is shown only when its handler is given. */
+export function RunActions({ onRun, onStep, onPause, onClear, disabled, className }: RunActionsProps) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={`ide-run-actions${className ? ` ${className}` : ""}`}
+      {...(onRun ? tutorialAnchorProps("play-run-actions") : {})}
+    >
+      {onRun ? (
+        <RunIconButton
+          Icon={Play}
+          label={t("actions.play")}
+          onClick={onRun}
+          disabled={disabled}
+          tutorialAnchorId="play-run-button"
+        />
+      ) : null}
+      {onStep ? (
+        <RunIconButton
+          Icon={StepDebugIcon}
+          label={t("actions.step")}
+          onClick={onStep}
+          disabled={disabled}
+          tutorialAnchorId="play-step-button"
+        />
+      ) : null}
+      {onPause ? <RunIconButton Icon={Square} label={t("actions.stop")} onClick={onPause} disabled={disabled} /> : null}
+      {onClear ? <RunIconButton Icon={Trash2} label={t("actions.clear")} onClick={onClear} disabled={disabled} /> : null}
+    </div>
+  );
+}
+
 export function IdePanel({
   document,
   activeRoutineCompiled,
@@ -125,7 +171,7 @@ export function IdePanel({
   onRenameRoutine,
   onCreateRoutine,
   disableCreateRoutine,
-  hideRunActions,
+  runActions = "all",
   onRun,
   onStep,
   onPause,
@@ -142,7 +188,9 @@ export function IdePanel({
   const routineTabsRef = useRef<HTMLDivElement | null>(null);
   const outputBodyRef = useRef<HTMLDivElement | null>(null);
   const isOutputVisible = outputMode !== "hidden";
-  const [isOutputCollapsed, setIsOutputCollapsed] = useState(false);
+  const isCompactLayout = useIsCompactLayout();
+  // Compact screens keep the program visible; the output opens on demand.
+  const [isOutputCollapsed, setIsOutputCollapsed] = useState(isCompactLayout);
 
   useEffect(() => {
     if (!isOutputCollapsed && outputBodyRef.current) {
@@ -240,25 +288,16 @@ export function IdePanel({
               </div>
             ) : null}
 
-            {!hideRunActions ? (
-              <div className="ide-run-actions" {...tutorialAnchorProps("play-run-actions")}>
-                <RunIconButton
-                  Icon={Play}
-                  label={t("actions.play")}
-                  onClick={onRun}
-                  disabled={disabledRunButtons}
-                  tutorialAnchorId="play-run-button"
-                />
-                <RunIconButton
-                  Icon={StepDebugIcon}
-                  label={t("actions.step")}
-                  onClick={onStep}
-                  disabled={disabledRunButtons}
-                  tutorialAnchorId="play-step-button"
-                />
-                <RunIconButton Icon={Square} label={t("actions.stop")} onClick={onPause} disabled={disabledRunButtons} />
-                <RunIconButton Icon={Trash2} label={t("actions.clear")} onClick={onClear} disabled={disabledRunButtons} />
-              </div>
+            {runActions === "all" ? (
+              <RunActions
+                onRun={onRun}
+                onStep={onStep}
+                onPause={onPause}
+                onClear={onClear}
+                disabled={disabledRunButtons}
+              />
+            ) : runActions === "edit-only" ? (
+              <RunActions onClear={onClear} disabled={disabledRunButtons} />
             ) : null}
           </div>
         </div>

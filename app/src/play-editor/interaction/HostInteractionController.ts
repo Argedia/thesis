@@ -1,3 +1,5 @@
+import { attachTouchScrollGuard } from "./TouchPressGesture";
+
 export interface HostInteractionContext {
   isLocked(): boolean;
   hasOpenWheel(): boolean;
@@ -44,10 +46,12 @@ export class HostInteractionController {
 
     host.addEventListener("contextmenu", preventContextMenu);
     host.addEventListener("pointerdown", closeWheelOnBackgroundPress);
+    const detachTouchScrollGuard = attachTouchScrollGuard(host);
 
     return () => {
       host.removeEventListener("contextmenu", preventContextMenu);
       host.removeEventListener("pointerdown", closeWheelOnBackgroundPress);
+      detachTouchScrollGuard();
     };
   }
 }

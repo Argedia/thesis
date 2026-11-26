@@ -8,17 +8,21 @@
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	padding: 1.5rem;
+	padding: var(--screen-gutter);
+	padding-top: calc(var(--screen-gutter) + var(--safe-area-top));
+	padding-bottom: calc(var(--screen-gutter) + var(--safe-area-bottom));
 	overflow: hidden;
 }
 
 .community-shell {
 	gap: 0.9rem;
+	padding-bottom: calc(var(--screen-gutter) + var(--safe-area-bottom) + var(--fab-clearance));
 	overflow: auto;
 	scrollbar-gutter: stable;
 }
 
 .settings-shell {
+	padding-bottom: calc(var(--screen-gutter) + var(--safe-area-bottom) + var(--fab-clearance));
 	overflow: auto;
 	scrollbar-gutter: stable;
 }
@@ -547,44 +551,6 @@
 	margin-bottom: 1rem;
 }
 
-.play-dual-stage {
-	display: grid;
-	grid-template-columns: minmax(0, 3fr) 8px minmax(0, 1fr);
-	gap: 0;
-	align-items: stretch;
-	width: 100%;
-	flex: 1 1 auto;
-	height: 100%;
-	min-height: 0;
-	min-width: 0;
-}
-
-.play-stage-divider {
-	position: relative;
-	width: 8px;
-	min-height: 0;
-	align-self: stretch;
-	cursor: col-resize;
-	touch-action: none;
-	background: transparent;
-}
-
-.play-stage-divider::before {
-	content: none;
-}
-
-.play-stage-divider::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-}
-
-.play-dual-stage.is-resizing,
-.play-dual-stage.is-resizing * {
-	cursor: col-resize !important;
-	user-select: none;
-}
-
 .play-level-topbar {
 	display: flex;
 	align-items: center;
@@ -785,7 +751,95 @@
 	padding: 0.62rem 1rem;
 }
 
+@media (max-width: 1280px) {
+	.catalog-layout--full {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Compact layout: work panes are tabbed (see layout/Workspace.tsx). */
+@media (max-width: 960px) {
+	.play-shell {
+		gap: var(--space-2);
+	}
+
+	/* Headers wrap onto more lines here; keep their full height inside flex-column shells. */
+	.screen-header {
+		flex-shrink: 0;
+	}
+
+	.play-level-topbar {
+		min-height: 0;
+		padding: var(--space-3);
+		border-radius: var(--radius-xl);
+	}
+
+	.play-level-instructions-body {
+		max-height: 30dvh;
+		overflow-y: auto;
+	}
+}
+
 @media (max-width: 640px) {
+	.menu-card {
+		padding: 1.5rem;
+	}
+
+	.topbar,
+	.player-status {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.play-level-topbar {
+		gap: var(--space-2);
+	}
+
+	.play-level-topbar-left {
+		gap: var(--space-3);
+	}
+
+	.play-level-instructions {
+		align-self: stretch;
+		padding-left: 0;
+		padding-top: var(--space-2);
+		border-left: 0;
+		border-top: 2px solid var(--color-border);
+	}
+
+	.settings-section {
+		padding: var(--space-4);
+		gap: var(--space-4);
+	}
+
+	.settings-section--data {
+		grid-column: auto;
+	}
+
+	.settings-execution-content,
+	.settings-danger-actions,
+	.settings-option-row {
+		grid-template-columns: 1fr;
+	}
+
+	.settings-option-row {
+		display: grid;
+		justify-content: stretch;
+	}
+
+	.settings-execution-content .settings-field,
+	.settings-danger-actions .ui-button {
+		width: 100%;
+	}
+
+	.settings-danger-actions > .ui-button:nth-of-type(n + 2) {
+		margin-top: 0;
+	}
+
+	.settings-danger-actions > div:not(:first-child) {
+		padding-top: var(--space-3);
+	}
+
 	.screen-header {
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: start;
@@ -795,6 +849,11 @@
 	.screen-header-actions {
 		grid-column: 1 / -1;
 		justify-content: start;
+	}
+
+	/* Several navigation buttons leave no room beside them, so the title moves below. */
+	.screen-header:has(.screen-header-navigation > :nth-child(2)) .screen-header-copy {
+		grid-column: 1 / -1;
 	}
 }
 
