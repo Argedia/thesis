@@ -217,7 +217,7 @@ test("catalog search, filters, and expanded level details stay usable", async ({
   const hanoiCard = page.locator(".level-card", { has: page.getByRole("heading", { name: "Hanoi", level: 3 }) });
   await hanoiCard.locator(".level-card-select").click();
   await expect(page.getByRole("heading", { name: "Hanoi", level: 2 })).toBeVisible();
-  await page.locator(".level-card.selected").click({ position: { x: 12, y: 12 } });
+  await page.getByRole("button", { name: "Close level details" }).click();
   await expect(page.locator(".level-card-expanded")).toHaveCount(0);
 });
 

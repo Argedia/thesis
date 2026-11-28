@@ -499,6 +499,16 @@ export function CommunityLevelsScreen() {
                             <div>
                               <h2>{displayedText.title}</h2>
                             </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setIsLevelDetailOpen(false);
+                              }}
+                            >
+                              {t("preview.closeLevelDetails")}
+                            </Button>
                             <span className="difficulty-pill">
                               {t("preview.difficulty")}:&nbsp;
                               {renderDifficultyStars(level.metadata.difficulty)}
