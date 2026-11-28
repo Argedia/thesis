@@ -128,6 +128,7 @@ const resources = {
 				delete: "Delete",
 				notice: "Notice",
 				nextLevel: "Next Level",
+				continue: "Continue",
 				hideResult: "Hide Result",
 				levelInfo: "Level Info",
 				author: "Author",
@@ -232,6 +233,8 @@ const resources = {
 				expandOutput: "Expand output",
 				collapseOutput: "Collapse output",
 				addStructure: "Add structure",
+				fitToView: "Fit to view",
+				fitLabel: "fit",
 				configureBoard: "Configure board",
 				configureStructure: "Configure structure {{id}}",
 				eventsCount: "{{count}} events",
@@ -368,7 +371,17 @@ const resources = {
 				,
 				missingRequiredBlockKinds: "This level requires using: {{blocks}}.",
 				blockKindFunction: "function",
-				blockKindValue: "value block"
+				blockKindValue: "value block",
+				runtimeErrors: {
+					emptyStack: "You tried to pop from stack \"{{id}}\", but it is empty: there is no top value to remove. Check the order of your blocks and try again.",
+					emptyQueue: "You tried to dequeue from queue \"{{id}}\", but it is empty: there is no front value to remove. Check the order of your blocks and try again.",
+					emptyList: "You tried to remove from list \"{{id}}\", but it is empty. Check the order of your blocks and try again.",
+					outOfBounds: "Position {{index}} does not exist in list \"{{id}}\". Check its current size before accessing it.",
+					noValueToInsert: "There is no value to insert into \"{{id}}\". Put a block that produces a value in the empty slot.",
+					structureMissing: "Structure \"{{id}}\" does not exist in this level.",
+					onlyOperation: "\"{{id}}\" only allows {{operation}} for this action.",
+					unsupportedOperation: "\"{{id}}\" does not support the {{operation}} operation."
+				}
 			},
 			diagnostics: {
 				loopConditionIncomplete: "Loop blocks need a complete condition input.",
@@ -677,6 +690,7 @@ const resources = {
 				valueUpdated: "Value updated.",
 				variableBlockUpdated: "Variable block updated.",
 				operationBlockUpdated: "Operation block updated.",
+				blockInsertedIntoSlot: "Block inserted into slot.",
 				declarationToInput: "Declaration converted to function input.",
 				inputToDeclaration: "Function input converted to declaration.",
 				readingField: "Reading field {{field}}.",
@@ -849,6 +863,7 @@ const resources = {
 				delete: "Eliminar",
 				notice: "Aviso",
 				nextLevel: "Siguiente nivel",
+				continue: "Continuar",
 				hideResult: "Ocultar resultado",
 				levelInfo: "Info del nivel",
 				author: "Autor",
@@ -953,6 +968,8 @@ const resources = {
 				expandOutput: "Expandir salida",
 				collapseOutput: "Contraer salida",
 				addStructure: "Añadir estructura",
+				fitToView: "Ajustar a la vista",
+				fitLabel: "ajustar",
 				configureBoard: "Configurar tablero",
 				configureStructure: "Configurar estructura {{id}}",
 				eventsCount: "{{count}} eventos",
@@ -1089,7 +1106,17 @@ const resources = {
 				,
 				missingRequiredBlockKinds: "Este nivel requiere usar: {{blocks}}.",
 				blockKindFunction: "función",
-				blockKindValue: "bloque literal"
+				blockKindValue: "bloque literal",
+				runtimeErrors: {
+					emptyStack: "Intentaste desapilar de la pila \"{{id}}\", pero está vacía: no hay ningún valor en el tope. Revisa el orden de tus bloques e inténtalo de nuevo.",
+					emptyQueue: "Intentaste desencolar de la cola \"{{id}}\", pero está vacía: no hay ningún valor en el frente. Revisa el orden de tus bloques e inténtalo de nuevo.",
+					emptyList: "Intentaste quitar un elemento de la lista \"{{id}}\", pero está vacía. Revisa el orden de tus bloques e inténtalo de nuevo.",
+					outOfBounds: "La posición {{index}} no existe en la lista \"{{id}}\". Revisa su tamaño actual antes de acceder a ella.",
+					noValueToInsert: "No hay ningún valor para insertar en \"{{id}}\". Coloca un bloque que produzca un valor en el espacio vacío.",
+					structureMissing: "La estructura \"{{id}}\" no existe en este nivel.",
+					onlyOperation: "\"{{id}}\" solo permite {{operation}} para esta acción.",
+					unsupportedOperation: "\"{{id}}\" no admite la operación {{operation}}."
+				}
 			},
 			diagnostics: {
 				loopConditionIncomplete: "Los bloques de bucle necesitan una condición completa.",
@@ -1398,6 +1425,7 @@ const resources = {
 				valueUpdated: "Valor actualizado.",
 				variableBlockUpdated: "Bloque de variable actualizado.",
 				operationBlockUpdated: "Bloque de operación actualizado.",
+				blockInsertedIntoSlot: "Bloque insertado en el espacio.",
 				declarationToInput: "La declaración se convirtió en entrada de función.",
 				inputToDeclaration: "La entrada de función se convirtió en declaración.",
 				readingField: "Leyendo campo {{field}}.",

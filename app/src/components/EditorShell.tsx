@@ -1101,7 +1101,7 @@ export function EditorShell(_props: EditorShellProps) {
         <div className="topbar primary-screen-topbar level-editor-actions">
           <div className="level-editor-actions-left">
             <IconButton
-              className="back-link back-link--icon"
+              className="back-link"
               icon={<ArrowLeft size={20} aria-hidden="true" />}
               label={t("editorShell.backToDrafts")}
               onClick={() => navigate(returnTo)}

@@ -23,6 +23,7 @@ import type {
 } from "./types";
 import { t } from "../../i18n-helpers";
 import { goalMatches } from "./runtime/progress";
+import { localizeEngineError } from "./runtime/engine-errors";
 import {
   getHeapSnapshots,
   getVisibleVariableSnapshots,
@@ -736,7 +737,7 @@ export class DefaultPlaySessionController implements PlaySessionController {
         : t(error.message as never);
       return t("playSession.validatorRuleFailed", { message });
     }
-    return error instanceof Error ? error.message : t("playSession.programRunError");
+    return error instanceof Error ? localizeEngineError(error.message) : t("playSession.programRunError");
   }
 
   private assertRuntimeStepBudget(): void {

@@ -126,74 +126,74 @@
   },
   "teaching": {
     "introduces": [
-      "queue front behavior",
-      "using a stack as auxiliary memory",
-      "contrasting FIFO and LIFO"
+      "comportamiento del frente de la cola",
+      "uso de una pila como memoria auxiliar",
+      "contraste entre FIFO y LIFO"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces queue order",
-        "body": "Queues and stacks do not release values the same way. A queue removes from the front, while a stack removes from the top. This level teaches how a stack can temporarily change the order of values coming from a queue.",
+        "title": "Este nivel introduce el orden de la cola",
+        "body": "Las colas y las pilas no liberan valores de la misma forma. Una cola retira desde el frente, mientras que una pila retira desde el tope. Este nivel enseña cómo una pila puede cambiar temporalmente el orden de los valores que salen de una cola.",
         "concepts": [
-          "queue front",
-          "stack top",
+          "frente de la cola",
+          "tope de la pila",
           "FIFO vs LIFO"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Watch where values leave from",
-        "body": "If the order is wrong, the mistake is usually assuming the queue behaves like a stack. Dequeue removes the oldest visible value, not the newest one.",
+        "title": "Observa desde dónde salen los valores",
+        "body": "Si el orden es incorrecto, el error suele ser suponer que la cola se comporta como una pila. DEQUEUE retira el valor visible más antiguo, no el más reciente.",
         "concepts": [
           "DEQUEUE",
-          "oldest first"
+          "el más antiguo primero"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "The helper structure changes order",
-        "body": "The stack is not the final goal here; it is the mechanism that flips order while values pass through it. Think about what order values have after entering and leaving the helper stack.",
+        "title": "La estructura auxiliar cambia el orden",
+        "body": "Aquí la pila no es la meta final; es el mecanismo que invierte el orden mientras los valores pasan por ella. Piensa en qué orden tienen los valores después de entrar y salir de la pila auxiliar.",
         "concepts": [
-          "auxiliary structure",
-          "order reversal"
+          "estructura auxiliar",
+          "inversión del orden"
         ]
       }
     ]
   },
   "teachingPlan": {
     "introduces": [
-      "queue front behavior",
-      "using a stack as auxiliary memory",
-      "contrasting FIFO and LIFO"
+      "comportamiento del frente de la cola",
+      "uso de una pila como memoria auxiliar",
+      "contraste entre FIFO y LIFO"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces queue order",
-        "body": "Queues and stacks do not release values the same way. A queue removes from the front, while a stack removes from the top. This level teaches how a stack can temporarily change the order of values coming from a queue.",
+        "title": "Este nivel introduce el orden de la cola",
+        "body": "Las colas y las pilas no liberan valores de la misma forma. Una cola retira desde el frente, mientras que una pila retira desde el tope. Este nivel enseña cómo una pila puede cambiar temporalmente el orden de los valores que salen de una cola.",
         "concepts": [
-          "queue front",
-          "stack top",
+          "frente de la cola",
+          "tope de la pila",
           "FIFO vs LIFO"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Watch where values leave from",
-        "body": "If the order is wrong, the mistake is usually assuming the queue behaves like a stack. Dequeue removes the oldest visible value, not the newest one.",
+        "title": "Observa desde dónde salen los valores",
+        "body": "Si el orden es incorrecto, el error suele ser suponer que la cola se comporta como una pila. DEQUEUE retira el valor visible más antiguo, no el más reciente.",
         "concepts": [
           "DEQUEUE",
-          "oldest first"
+          "el más antiguo primero"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "The helper structure changes order",
-        "body": "The stack is not the final goal here; it is the mechanism that flips order while values pass through it. Think about what order values have after entering and leaving the helper stack.",
+        "title": "La estructura auxiliar cambia el orden",
+        "body": "Aquí la pila no es la meta final; es el mecanismo que invierte el orden mientras los valores pasan por ella. Piensa en qué orden tienen los valores después de entrar y salir de la pila auxiliar.",
         "concepts": [
-          "auxiliary structure",
-          "order reversal"
+          "estructura auxiliar",
+          "inversión del orden"
         ]
       }
     ]

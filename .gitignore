@@ -46,6 +46,7 @@ Thumbs.db
 
 # Package manager caches
 .npm/
+.npm-cache/
 .pnpm-store/
 .yarn/
 
@@ -54,6 +55,13 @@ Estructuras2025-2/
 
 # Thesis docs (local writing workspace)
 docs/tesis/
+
+# Thesis defense / presentation materials (local only)
+deliverables/
+deliverables.pdf
+_thesis_source/
+/*.zip
+scripts/generate-thesis-presentation.mjs
 
 .agents/
 playwright-report/

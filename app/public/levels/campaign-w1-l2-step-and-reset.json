@@ -104,9 +104,9 @@
       "ejecución paso a paso y reinicio mientras repites una acción de pila"
     ],
     "reinforces": [
-      "observe intermediate states",
-      "repeat the same operation twice",
-      "watch execution timeline"
+      "observar estados intermedios",
+      "repetir la misma operación dos veces",
+      "seguir la línea de ejecución"
     ],
     "messages": [
       {
@@ -114,10 +114,10 @@
         "title": "Usa Paso y Reiniciar con una sola pila",
         "body": "Este nivel usa solo la pila A. La meta es vaciarla aplicando la misma acción dos veces. Construye esa solución corta y luego usa Paso para ver cómo cambia la pila un movimiento a la vez, y Reiniciar para volver al inicio.",
         "concepts": [
-          "step",
-          "reset",
-          "intermediate state",
-          "repeated action"
+          "paso",
+          "reiniciar",
+          "estado intermedio",
+          "acción repetida"
         ]
       },
       {
@@ -125,9 +125,9 @@
         "title": "Revisa la pila después del primer movimiento",
         "body": "Después de un Paso, la pila A todavía debería tener un elemento. Usa ese estado intermedio para confirmar si tu primera acción es correcta antes de terminar el nivel.",
         "concepts": [
-          "step",
-          "intermediate state",
-          "one remaining element"
+          "paso",
+          "estado intermedio",
+          "un elemento restante"
         ]
       },
       {
@@ -135,9 +135,9 @@
         "title": "Este nivel repite el mismo movimiento dos veces",
         "body": "Aquí no necesitas una segunda estructura. Coloca la acción de pila dos veces, inspecciona el tablero después de cada Paso y usa Reiniciar cuando quieras volver al estado original.",
         "concepts": [
-          "repeatable move",
-          "single structure",
-          "reset"
+          "movimiento repetible",
+          "una sola estructura",
+          "reiniciar"
         ]
       }
     ]
@@ -147,9 +147,9 @@
       "ejecución paso a paso y reinicio mientras repites una acción de pila"
     ],
     "reinforces": [
-      "observe intermediate states",
-      "repeat the same operation twice",
-      "watch execution timeline"
+      "observar estados intermedios",
+      "repetir la misma operación dos veces",
+      "seguir la línea de ejecución"
     ],
     "messages": [
       {
@@ -157,10 +157,10 @@
         "title": "Usa Paso y Reiniciar con una sola pila",
         "body": "Este nivel usa solo la pila A. La meta es vaciarla aplicando la misma acción dos veces. Construye esa solución corta y luego usa Paso para ver cómo cambia la pila un movimiento a la vez, y Reiniciar para volver al inicio.",
         "concepts": [
-          "step",
-          "reset",
-          "intermediate state",
-          "repeated action"
+          "paso",
+          "reiniciar",
+          "estado intermedio",
+          "acción repetida"
         ]
       },
       {
@@ -168,9 +168,9 @@
         "title": "Revisa la pila después del primer movimiento",
         "body": "Después de un Paso, la pila A todavía debería tener un elemento. Usa ese estado intermedio para confirmar si tu primera acción es correcta antes de terminar el nivel.",
         "concepts": [
-          "step",
-          "intermediate state",
-          "one remaining element"
+          "paso",
+          "estado intermedio",
+          "un elemento restante"
         ]
       },
       {
@@ -178,9 +178,9 @@
         "title": "Este nivel repite el mismo movimiento dos veces",
         "body": "Aquí no necesitas una segunda estructura. Coloca la acción de pila dos veces, inspecciona el tablero después de cada Paso y usa Reiniciar cuando quieras volver al estado original.",
         "concepts": [
-          "repeatable move",
-          "single structure",
-          "reset"
+          "movimiento repetible",
+          "una sola estructura",
+          "reiniciar"
         ]
       }
     ]

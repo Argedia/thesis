@@ -111,9 +111,9 @@
       "usar la descripción del nivel, la paleta izquierda y la salida para completar un nivel"
     ],
     "reinforces": [
-      "enqueue needs a value",
-      "read feedback before guessing",
-      "literal blocks can complete an action"
+      "encolar necesita un valor",
+      "leer la retroalimentación antes de adivinar",
+      "los bloques literales completan una acción"
     ],
     "messages": [
       {
@@ -121,11 +121,11 @@
         "title": "Usa la descripción, los bloques y la salida",
         "body": "Este nivel cierra la introducción. Lee primero la descripción, coloca la cola A, elige encolar y usa el bloque literal de la paleta izquierda para insertar item. Si falta algo, el área de salida te lo dirá.",
         "concepts": [
-          "description",
-          "left palette",
-          "output",
+          "descripción",
+          "paleta izquierda",
+          "salida",
           "literal",
-          "enqueue"
+          "encolar"
         ]
       },
       {
@@ -133,9 +133,9 @@
         "title": "La salida te dice qué falta",
         "body": "Si la cola no cambió, lee el área de salida antes de probar cambios al azar. En este nivel, lo más probable es que encolar todavía necesite su valor.",
         "concepts": [
-          "output feedback",
-          "missing value",
-          "enqueue"
+          "retroalimentación de salida",
+          "valor faltante",
+          "encolar"
         ]
       },
       {
@@ -143,9 +143,9 @@
         "title": "Usa el literal que pide el nivel",
         "body": "La descripción del nivel ya te dice el valor exacto que debes insertar. Arrastra el bloque literal desde la paleta izquierda al espacio vacío de la acción de la cola y vuelve a jugar.",
         "concepts": [
-          "literal block",
-          "description",
-          "exact target"
+          "bloque literal",
+          "descripción",
+          "objetivo exacto"
         ]
       }
     ]
@@ -155,9 +155,9 @@
       "usar la descripción del nivel, la paleta izquierda y la salida para completar un nivel"
     ],
     "reinforces": [
-      "enqueue needs a value",
-      "read feedback before guessing",
-      "literal blocks can complete an action"
+      "encolar necesita un valor",
+      "leer la retroalimentación antes de adivinar",
+      "los bloques literales completan una acción"
     ],
     "messages": [
       {
@@ -165,11 +165,11 @@
         "title": "Usa la descripción, los bloques y la salida",
         "body": "Este nivel cierra la introducción. Lee primero la descripción, coloca la cola A, elige encolar y usa el bloque literal de la paleta izquierda para insertar item. Si falta algo, el área de salida te lo dirá.",
         "concepts": [
-          "description",
-          "left palette",
-          "output",
+          "descripción",
+          "paleta izquierda",
+          "salida",
           "literal",
-          "enqueue"
+          "encolar"
         ]
       },
       {
@@ -177,9 +177,9 @@
         "title": "La salida te dice qué falta",
         "body": "Si la cola no cambió, lee el área de salida antes de probar cambios al azar. En este nivel, lo más probable es que encolar todavía necesite su valor.",
         "concepts": [
-          "output feedback",
-          "missing value",
-          "enqueue"
+          "retroalimentación de salida",
+          "valor faltante",
+          "encolar"
         ]
       },
       {
@@ -187,9 +187,9 @@
         "title": "Usa el literal que pide el nivel",
         "body": "La descripción del nivel ya te dice el valor exacto que debes insertar. Arrastra el bloque literal desde la paleta izquierda al espacio vacío de la acción de la cola y vuelve a jugar.",
         "concepts": [
-          "literal block",
-          "description",
-          "exact target"
+          "bloque literal",
+          "descripción",
+          "objetivo exacto"
         ]
       }
     ]

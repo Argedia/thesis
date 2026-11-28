@@ -16,12 +16,14 @@
 
 .community-shell {
 	gap: 0.9rem;
+	padding-top: 0;
 	padding-bottom: calc(var(--screen-gutter) + var(--safe-area-bottom) + var(--fab-clearance));
 	overflow: auto;
 	scrollbar-gutter: stable;
 }
 
 .settings-shell {
+	padding-top: 0;
 	padding-bottom: calc(var(--screen-gutter) + var(--safe-area-bottom) + var(--fab-clearance));
 	overflow: auto;
 	scrollbar-gutter: stable;
@@ -95,6 +97,7 @@
 	position: sticky;
 	top: 0;
 	z-index: var(--z-sticky);
+	isolation: isolate;
 }
 
 .settings-section {
@@ -474,6 +477,7 @@
 	position: sticky;
 	top: 0;
 	z-index: var(--z-sticky);
+	isolation: isolate;
 	padding: 0.85rem 1rem;
 	margin-bottom: 0;
 	background:

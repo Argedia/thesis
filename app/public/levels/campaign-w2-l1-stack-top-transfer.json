@@ -125,76 +125,76 @@
   },
   "teaching": {
     "introduces": [
-      "goal-state reading",
-      "stack top behavior",
-      "pop then push transfer"
+      "lectura del estado objetivo",
+      "comportamiento del tope de la pila",
+      "transferencia con POP y luego PUSH"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces stack transfers",
-        "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+        "title": "Este nivel introduce la transferencia entre pilas",
+        "body": "Primero lee el estado inicial y el objetivo. Con POP solo sale el valor del tope de una pila, así que este nivel consiste en mover exactamente ese elemento visible del tope hacia la otra pila con PUSH.",
         "concepts": [
-          "stack top",
+          "tope de la pila",
           "POP",
           "PUSH",
-          "goal state"
+          "estado objetivo"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Focus on the top value only",
-        "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+        "title": "Concéntrate solo en el valor del tope",
+        "body": "Si cambió más de un valor, probablemente el programa movió de más. Este nivel solo necesita que el tope actual de A termine en el tope de B.",
         "concepts": [
-          "single transfer",
-          "top element"
+          "una sola transferencia",
+          "elemento del tope"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Transfer has an order",
-        "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+        "title": "La transferencia tiene un orden",
+        "body": "En este nivel, piensa en dos acciones: primero retira de la pila de origen y luego inserta en la pila destino. El resultado debe cambiar ambas estructuras en una sola transferencia controlada.",
         "concepts": [
-          "source then target",
-          "ordered actions"
+          "origen y luego destino",
+          "acciones ordenadas"
         ]
       }
     ]
   },
   "teachingPlan": {
     "introduces": [
-      "goal-state reading",
-      "stack top behavior",
-      "pop then push transfer"
+      "lectura del estado objetivo",
+      "comportamiento del tope de la pila",
+      "transferencia con POP y luego PUSH"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces stack transfers",
-        "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+        "title": "Este nivel introduce la transferencia entre pilas",
+        "body": "Primero lee el estado inicial y el objetivo. Con POP solo sale el valor del tope de una pila, así que este nivel consiste en mover exactamente ese elemento visible del tope hacia la otra pila con PUSH.",
         "concepts": [
-          "stack top",
+          "tope de la pila",
           "POP",
           "PUSH",
-          "goal state"
+          "estado objetivo"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Focus on the top value only",
-        "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+        "title": "Concéntrate solo en el valor del tope",
+        "body": "Si cambió más de un valor, probablemente el programa movió de más. Este nivel solo necesita que el tope actual de A termine en el tope de B.",
         "concepts": [
-          "single transfer",
-          "top element"
+          "una sola transferencia",
+          "elemento del tope"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Transfer has an order",
-        "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+        "title": "La transferencia tiene un orden",
+        "body": "En este nivel, piensa en dos acciones: primero retira de la pila de origen y luego inserta en la pila destino. El resultado debe cambiar ambas estructuras en una sola transferencia controlada.",
         "concepts": [
-          "source then target",
-          "ordered actions"
+          "origen y luego destino",
+          "acciones ordenadas"
         ]
       }
     ]

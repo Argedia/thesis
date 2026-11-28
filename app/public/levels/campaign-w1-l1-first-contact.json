@@ -103,9 +103,9 @@
       "colocar un bloque de estructura, seleccionar una operación y ejecutarla"
     ],
     "reinforces": [
-      "read initial state",
-      "read goal state",
-      "top element of a stack"
+      "leer el estado inicial",
+      "leer el estado objetivo",
+      "elemento del tope de una pila"
     ],
     "messages": [
       {
@@ -113,10 +113,10 @@
         "title": "Coloca el bloque de pila y usa su operación",
         "body": "Primero mira el tablero inicial y el objetivo. La pila A tiene un solo elemento y la meta es quitarlo. Arrastra la estructura A al programa, abre su menú de acciones, elige la única operación disponible y luego presiona Jugar para ver qué ocurre. Así es como el software aplica acciones sobre estructuras de datos.",
         "concepts": [
-          "structure block",
-          "structure operation",
-          "run",
-          "top value"
+          "bloque de estructura",
+          "operación de estructura",
+          "ejecutar",
+          "valor del tope"
         ]
       },
       {
@@ -125,8 +125,8 @@
         "body": "Este primer nivel solo usa una acción de pila. Coloca A, abre su menú, selecciona la operación disponible y juega el programa para quitar el único elemento.",
         "concepts": [
           "POP",
-          "structure operation",
-          "run"
+          "operación de estructura",
+          "ejecutar"
         ]
       },
       {
@@ -134,9 +134,9 @@
         "title": "Haz coincidir la diferencia visible exacta",
         "body": "El tablero objetivo muestra una pila vacía. Usa la acción de pila disponible en el bloque, vuelve a jugar y observa el tablero.",
         "concepts": [
-          "goal comparison",
-          "top element",
-          "single operation"
+          "comparación con el objetivo",
+          "elemento del tope",
+          "una sola operación"
         ]
       }
     ]
@@ -146,9 +146,9 @@
       "colocar un bloque de estructura, seleccionar una operación y ejecutarla"
     ],
     "reinforces": [
-      "read initial state",
-      "read goal state",
-      "top element of a stack"
+      "leer el estado inicial",
+      "leer el estado objetivo",
+      "elemento del tope de una pila"
     ],
     "messages": [
       {
@@ -156,10 +156,10 @@
         "title": "Coloca el bloque de pila y usa su operación",
         "body": "Primero mira el tablero inicial y el objetivo. La pila A tiene un solo elemento y la meta es quitarlo. Arrastra la estructura A al programa, abre su menú de acciones, elige la única operación disponible y luego presiona Jugar para ver qué ocurre. Así es como el software aplica acciones sobre estructuras de datos.",
         "concepts": [
-          "structure block",
-          "structure operation",
-          "run",
-          "top value"
+          "bloque de estructura",
+          "operación de estructura",
+          "ejecutar",
+          "valor del tope"
         ]
       },
       {
@@ -168,8 +168,8 @@
         "body": "Este primer nivel solo usa una acción de pila. Coloca A, abre su menú, selecciona la operación disponible y juega el programa para quitar el único elemento.",
         "concepts": [
           "POP",
-          "structure operation",
-          "run"
+          "operación de estructura",
+          "ejecutar"
         ]
       },
       {
@@ -177,9 +177,9 @@
         "title": "Haz coincidir la diferencia visible exacta",
         "body": "El tablero objetivo muestra una pila vacía. Usa la acción de pila disponible en el bloque, vuelve a jugar y observa el tablero.",
         "concepts": [
-          "goal comparison",
-          "top element",
-          "single operation"
+          "comparación con el objetivo",
+          "elemento del tope",
+          "una sola operación"
         ]
       }
     ]

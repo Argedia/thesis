@@ -5,6 +5,7 @@ import type {
   EditorDragState
 } from "../model";
 import { buildEditorLineLayout } from "../model";
+import { t } from "../../i18n-helpers";
 import {
   detachExpression,
   detachNode,
@@ -132,7 +133,7 @@ export class DropPlacementService {
     if (options.slotTargetId) {
       return {
         nextDocument: this.assignBlockIntoSlot(document, options.slotTargetId, insertedBlock),
-        status: "Block inserted into slot."
+        status: t("messages.blockInsertedIntoSlot")
       };
     }
 

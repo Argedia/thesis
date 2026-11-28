@@ -102,49 +102,49 @@
   },
   "teachingPlan": {
     "introduces": ["resolución autónoma de un reto corto usando el flujo completo del editor"],
-    "reinforces": ["plan move order", "run and correct intentionally"],
+    "reinforces": ["planificar el orden de los movimientos", "ejecutar y corregir con intención"],
     "messages": [
       {
         "trigger": "level_start",
         "title": "Hora de un pequeño reto independiente",
         "body": "Este nivel combina el flujo de trabajo de los niveles anteriores de introducción. Lee ambos tableros, decide el orden correcto de los movimientos y luego resuélvelo sin guía paso a paso.",
-        "concepts": ["independent solve", "workflow integration"]
+        "concepts": ["resolución autónoma", "integración del flujo de trabajo"]
       },
       {
         "trigger": "first_failure",
         "title": "Ahora el orden importa",
         "body": "La pila objetivo C debe recibir los valores en el orden correcto. Si el resultado quedó invertido, revisa qué transferencia debía ocurrir primero.",
-        "concepts": ["move order", "target order"]
+        "concepts": ["orden de los movimientos", "orden objetivo"]
       },
       {
         "trigger": "repeated_failure",
         "title": "Usa todo el proceso que aprendiste",
         "body": "Compara, planifica, juega y corrige. Este punto de control no introduce una herramienta nueva; comprueba que ya puedes usar por tu cuenta el flujo del editor.",
-        "concepts": ["compare-plan-run-correct", "editor autonomy"]
+        "concepts": ["comparar-planificar-ejecutar-corregir", "autonomía en el editor"]
       }
     ]
   },
   "teaching": {
     "introduces": ["resolución autónoma de un reto corto usando el flujo completo del editor"],
-    "reinforces": ["plan move order", "run and correct intentionally"],
+    "reinforces": ["planificar el orden de los movimientos", "ejecutar y corregir con intención"],
     "messages": [
       {
         "trigger": "level_start",
         "title": "Hora de un pequeño reto independiente",
         "body": "Este nivel combina el flujo de trabajo de los niveles anteriores de introducción. Lee ambos tableros, decide el orden correcto de los movimientos y luego resuélvelo sin guía paso a paso.",
-        "concepts": ["independent solve", "workflow integration"]
+        "concepts": ["resolución autónoma", "integración del flujo de trabajo"]
       },
       {
         "trigger": "first_failure",
         "title": "Ahora el orden importa",
         "body": "La pila objetivo C debe recibir los valores en el orden correcto. Si el resultado quedó invertido, revisa qué transferencia debía ocurrir primero.",
-        "concepts": ["move order", "target order"]
+        "concepts": ["orden de los movimientos", "orden objetivo"]
       },
       {
         "trigger": "repeated_failure",
         "title": "Usa todo el proceso que aprendiste",
         "body": "Compara, planifica, juega y corrige. Este punto de control no introduce una herramienta nueva; comprueba que ya puedes usar por tu cuenta el flujo del editor.",
-        "concepts": ["compare-plan-run-correct", "editor autonomy"]
+        "concepts": ["comparar-planificar-ejecutar-corregir", "autonomía en el editor"]
       }
     ]
   }

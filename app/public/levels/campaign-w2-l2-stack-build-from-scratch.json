@@ -126,70 +126,70 @@
   },
   "teaching": {
     "introduces": [
-      "repeating a stack pattern",
-      "building a target state step by step"
+      "repetición de un patrón con pilas",
+      "construcción del estado objetivo paso a paso"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces repetition",
-        "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
+        "title": "Este nivel introduce la repetición",
+        "body": "La misma idea de transferencia entre pilas debe ocurrir varias veces seguidas. En lugar de pensar en una gran respuesta, piensa en un movimiento repetible que retire el tope actual de A y lo coloque en B.",
         "concepts": [
-          "repeatable pattern",
-          "stack sequence"
+          "patrón repetible",
+          "secuencia en pila"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Build the result one layer at a time",
-        "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
+        "title": "Construye el resultado capa por capa",
+        "body": "B no se llena de una sola vez. Cada transferencia crea la siguiente capa visible de la pila objetivo, así que revisa cómo debe crecer B después de cada movimiento.",
         "concepts": [
-          "incremental build",
-          "visible layers"
+          "construcción incremental",
+          "capas visibles"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Keep the same transfer rule",
-        "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
+        "title": "Mantén la misma regla de transferencia",
+        "body": "Si tu programa funciona una vez pero no para toda la pila, el problema suele ser de consistencia. La solución debe aplicar la misma idea de POP y luego PUSH hasta que A quede vacía.",
         "concepts": [
-          "consistency",
-          "repeat until empty"
+          "consistencia",
+          "repetir hasta vaciar"
         ]
       }
     ]
   },
   "teachingPlan": {
     "introduces": [
-      "repeating a stack pattern",
-      "building a target state step by step"
+      "repetición de un patrón con pilas",
+      "construcción del estado objetivo paso a paso"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces repetition",
-        "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
+        "title": "Este nivel introduce la repetición",
+        "body": "La misma idea de transferencia entre pilas debe ocurrir varias veces seguidas. En lugar de pensar en una gran respuesta, piensa en un movimiento repetible que retire el tope actual de A y lo coloque en B.",
         "concepts": [
-          "repeatable pattern",
-          "stack sequence"
+          "patrón repetible",
+          "secuencia en pila"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Build the result one layer at a time",
-        "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
+        "title": "Construye el resultado capa por capa",
+        "body": "B no se llena de una sola vez. Cada transferencia crea la siguiente capa visible de la pila objetivo, así que revisa cómo debe crecer B después de cada movimiento.",
         "concepts": [
-          "incremental build",
-          "visible layers"
+          "construcción incremental",
+          "capas visibles"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Keep the same transfer rule",
-        "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
+        "title": "Mantén la misma regla de transferencia",
+        "body": "Si tu programa funciona una vez pero no para toda la pila, el problema suele ser de consistencia. La solución debe aplicar la misma idea de POP y luego PUSH hasta que A quede vacía.",
         "concepts": [
-          "consistency",
-          "repeat until empty"
+          "consistencia",
+          "repetir hasta vaciar"
         ]
       }
     ]

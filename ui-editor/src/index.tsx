@@ -2425,7 +2425,7 @@ export function StructuresBoard({
 				<button
 					type="button"
 					onClick={fitToView}
-					title="Fit to view"
+					title={t("board.fitToView")}
 					style={{
 						position: "absolute",
 						bottom: 10,
@@ -2441,7 +2441,7 @@ export function StructuresBoard({
 						backdropFilter: "blur(4px)"
 					}}
 				>
-					⊡ fit
+					⊡ {t("board.fitLabel")}
 				</button>
 			</div>
 		</section>
@@ -2514,9 +2514,10 @@ export interface ScreenProps {
 export function Screen({ children, mode }: ScreenProps) {
 	return (
 		<main
+			data-layout-mode={mode}
 			style={{
 				...screenStyle,
-				background: mode === "player" ? "#eef6ff" : "#f4f7fb"
+				background: "var(--color-page, #eef6ff)"
 			}}
 		>
 			{children}

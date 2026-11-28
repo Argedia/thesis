@@ -229,7 +229,7 @@ export class DragInteractionController {
       return;
     }
     if (this.ctx.isBlockLocked(block.id)) {
-      this.ctx.emitStatus("This block is locked by level configuration.");
+      this.ctx.emitStatus(t("messages.lockedBlockByLevel"));
       return;
     }
     this.clearPress();
@@ -559,7 +559,7 @@ export class DragInteractionController {
         if (dragState.source === "palette") {
           const insertValidation = this.ctx.canInsertPaletteBlock(dragState);
           if (!insertValidation.allowed) {
-            this.ctx.emitStatus(insertValidation.message ?? "Block limit reached.");
+            this.ctx.emitStatus(insertValidation.message ?? t("messages.blockLimitReached"));
             return;
           }
         }

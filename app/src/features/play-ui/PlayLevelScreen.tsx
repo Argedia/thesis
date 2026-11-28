@@ -1093,7 +1093,7 @@ export function PlayLevelScreen() {
               ) : null}
               <div className="app-dialog-actions">
                 <Button className="app-dialog-button" onClick={() => setActiveTeachingMessage(null)}>
-                  Continue
+                  {t("common.continue")}
                 </Button>
               </div>
             </AppDialog>

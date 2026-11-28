@@ -174,15 +174,22 @@
 }
 
 .editor-draft-card {
-	border: 1px solid var(--color-border-field);
-	border-radius: 1.35rem;
-	background:
-		linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 249, 255, 0.98)),
-		linear-gradient(135deg, rgba(208, 228, 248, 0.35), rgba(255, 255, 255, 0));
+	border: 2px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
 	padding: 1rem 1rem 1.05rem;
 	display: grid;
 	gap: 0.85rem;
-	box-shadow: 0 18px 40px rgba(72, 108, 146, 0.08);
+	box-shadow: none;
+	transition: transform var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast), background-color var(--motion-fast);
+}
+
+.editor-draft-card:has(.editor-draft-card-actions):hover,
+.editor-draft-card:has(.editor-draft-card-actions):focus-within {
+	border-color: var(--color-border-hover);
+	background: var(--color-surface-hover);
+	box-shadow: 0 4px 0 rgba(53, 80, 112, 0.16);
+	transform: translateY(-1px);
 }
 
 .editor-draft-card h2 {

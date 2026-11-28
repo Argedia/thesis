@@ -107,72 +107,72 @@
   },
   "teaching": {
     "introduces": [
-      "list edge operations",
-      "first and last element as separate positions"
+      "operaciones en los extremos de la lista",
+      "primer y último elemento como posiciones distintas"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces list edges",
-        "body": "A list lets you act on the first and last positions directly. This level teaches the difference between trimming the left edge and trimming the right edge without disturbing the middle values.",
+        "title": "Este nivel introduce los extremos de la lista",
+        "body": "Una lista permite actuar directamente sobre la primera y la última posición. Este nivel enseña la diferencia entre recortar el extremo izquierdo y el derecho sin alterar los valores del medio.",
         "concepts": [
           "REMOVE_FIRST",
           "REMOVE_LAST",
-          "list edges"
+          "extremos de la lista"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Preserve the middle",
-        "body": "The center of the list should survive unchanged. If the middle values moved or disappeared, the operation sequence trimmed more than the two outer positions.",
+        "title": "Conserva el interior",
+        "body": "El centro de la lista debe quedar sin cambios. Si los valores del medio se movieron o desaparecieron, la secuencia de operaciones recortó más que las dos posiciones externas.",
         "concepts": [
-          "middle values",
-          "edge-only changes"
+          "valores del medio",
+          "cambios solo en los extremos"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Each edge is a different position",
-        "body": "This level is not about general stack or queue movement. It is about targeting the current first item and the current last item of the same structure.",
+        "title": "Cada extremo es una posición distinta",
+        "body": "Este nivel no trata de movimientos generales de pila o cola. Se trata de actuar sobre el primer y el último elemento actuales de la misma estructura.",
         "concepts": [
-          "first position",
-          "last position"
+          "primera posición",
+          "última posición"
         ]
       }
     ]
   },
   "teachingPlan": {
     "introduces": [
-      "list edge operations",
-      "first and last element as separate positions"
+      "operaciones en los extremos de la lista",
+      "primer y último elemento como posiciones distintas"
     ],
     "messages": [
       {
         "trigger": "level_start",
-        "title": "This level introduces list edges",
-        "body": "A list lets you act on the first and last positions directly. This level teaches the difference between trimming the left edge and trimming the right edge without disturbing the middle values.",
+        "title": "Este nivel introduce los extremos de la lista",
+        "body": "Una lista permite actuar directamente sobre la primera y la última posición. Este nivel enseña la diferencia entre recortar el extremo izquierdo y el derecho sin alterar los valores del medio.",
         "concepts": [
           "REMOVE_FIRST",
           "REMOVE_LAST",
-          "list edges"
+          "extremos de la lista"
         ]
       },
       {
         "trigger": "first_failure",
-        "title": "Preserve the middle",
-        "body": "The center of the list should survive unchanged. If the middle values moved or disappeared, the operation sequence trimmed more than the two outer positions.",
+        "title": "Conserva el interior",
+        "body": "El centro de la lista debe quedar sin cambios. Si los valores del medio se movieron o desaparecieron, la secuencia de operaciones recortó más que las dos posiciones externas.",
         "concepts": [
-          "middle values",
-          "edge-only changes"
+          "valores del medio",
+          "cambios solo en los extremos"
         ]
       },
       {
         "trigger": "repeated_failure",
-        "title": "Each edge is a different position",
-        "body": "This level is not about general stack or queue movement. It is about targeting the current first item and the current last item of the same structure.",
+        "title": "Cada extremo es una posición distinta",
+        "body": "Este nivel no trata de movimientos generales de pila o cola. Se trata de actuar sobre el primer y el último elemento actuales de la misma estructura.",
         "concepts": [
-          "first position",
-          "last position"
+          "primera posición",
+          "última posición"
         ]
       }
     ]

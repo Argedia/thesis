@@ -121,7 +121,7 @@
       {
         "trigger": "level_start",
         "title": "La lista trabaja por ambos extremos",
-        "body": "A diferencia de stack y queue, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
+        "body": "A diferencia de la pila y la cola, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
         "concepts": [
           "APPEND",
           "PREPEND",
@@ -161,7 +161,7 @@
       {
         "trigger": "level_start",
         "title": "La lista trabaja por ambos extremos",
-        "body": "A diferencia de stack y queue, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
+        "body": "A diferencia de la pila y la cola, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
         "concepts": [
           "APPEND",
           "PREPEND",

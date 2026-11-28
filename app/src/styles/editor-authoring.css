@@ -291,9 +291,20 @@
 }
 
 .operation-policy-state-button.is-active {
-	border-color: var(--color-control-active);
-	background: #e8f4ff;
-	color: #1f4f7a;
+	border-color: var(--color-text);
+	background: var(--color-text);
+	color: var(--color-surface);
+	box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+}
+
+.operation-policy-state-button:hover:not(.is-active) {
+	border-color: var(--color-border-hover);
+	background: var(--color-surface-hover);
+}
+
+.operation-policy-state-button.is-active:hover {
+	border-color: var(--color-text-strong);
+	background: var(--color-text-strong);
 }
 
 .constraint-operation-grid {
@@ -340,7 +351,6 @@
 .editor-shell .details-grid input,
 .editor-shell .details-grid select,
 .editor-shell .details-grid textarea,
-.editor-shell .operation-policy-state-button,
 .editor-shell .board-preview-action.board-icon-action,
 .editor-shell .ide-output-toggle,
 .editor-shell .routine-chip.routine-chip-add {
@@ -350,7 +360,6 @@
 }
 
 .editor-shell .level-editor-actions-right > button:not(:disabled):hover,
-.editor-shell .operation-policy-state-button:hover,
 .editor-shell .board-preview-action.board-icon-action:hover,
 .editor-shell .ide-output-toggle:hover,
 .editor-shell .routine-chip.routine-chip-add:hover,
@@ -366,7 +375,6 @@
 }
 
 .editor-shell .level-editor-actions-right > button:not(:disabled):focus-visible,
-.editor-shell .operation-policy-state-button:focus-visible,
 .editor-shell .board-preview-action.board-icon-action:focus-visible,
 .editor-shell .ide-output-toggle:focus-visible,
 .editor-shell .routine-chip.routine-chip-add:focus-visible,

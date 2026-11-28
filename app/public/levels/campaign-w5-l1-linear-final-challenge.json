@@ -159,7 +159,7 @@
   },
   "teachingPlan": {
     "introduces": [
-      "Integración final de stack, queue y list con una estrategia compuesta"
+      "Integración final de pila, cola y lista con una estrategia compuesta"
     ],
     "reinforces": [
       "PREPEND para preservar orden desde pila",
@@ -169,12 +169,12 @@
     "messages": [
       {
         "trigger": "level_start",
-        "title": "Final boss: cada estructura pide un trato distinto",
+        "title": "Desafío final: cada estructura pide un trato distinto",
         "body": "La pila y la cola no pueden vaciarse de la misma manera si quieres llegar al mismo orden final en la lista. El reto es escoger la operación correcta según la semántica de origen.",
         "concepts": [
-          "stack",
-          "queue",
-          "list",
+          "pila",
+          "cola",
+          "lista",
           "estrategia"
         ]
       },
@@ -202,7 +202,7 @@
   },
   "teaching": {
     "introduces": [
-      "Integración final de stack, queue y list con una estrategia compuesta"
+      "Integración final de pila, cola y lista con una estrategia compuesta"
     ],
     "reinforces": [
       "PREPEND para preservar orden desde pila",
@@ -212,12 +212,12 @@
     "messages": [
       {
         "trigger": "level_start",
-        "title": "Final boss: cada estructura pide un trato distinto",
+        "title": "Desafío final: cada estructura pide un trato distinto",
         "body": "La pila y la cola no pueden vaciarse de la misma manera si quieres llegar al mismo orden final en la lista. El reto es escoger la operación correcta según la semántica de origen.",
         "concepts": [
-          "stack",
-          "queue",
-          "list",
+          "pila",
+          "cola",
+          "lista",
           "estrategia"
         ]
       },

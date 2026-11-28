@@ -24,7 +24,11 @@ test("operation policies show relevant groups and retain configured unavailable 
   const shared = page.getByRole("group", { name: "Shared operations" });
   const unavailable = page.getByRole("group", { name: "Not available in this level" });
   const policy = (scope: ReturnType<typeof page.getByRole>, operation: string) => scope.getByRole("group", { name: operation, exact: true });
-  await expect(policy(stack, "push").getByRole("button", { name: "Forbidden" })).toHaveAttribute("aria-pressed", "true");
+  const pushForbidden = policy(stack, "push").getByRole("button", { name: "Forbidden" });
+  const pushPermitted = policy(stack, "push").getByRole("button", { name: "Permitted" });
+  await expect(pushForbidden).toHaveAttribute("aria-pressed", "true");
+  await expect(pushForbidden).toHaveCSS("background-color", "rgb(53, 80, 112)");
+  await expect(pushPermitted).toHaveCSS("background-color", "rgb(248, 251, 255)");
   await expect(policy(queue, "enqueue").getByRole("button", { name: "Forbidden" })).toHaveAttribute("aria-pressed", "true");
   await expect(policy(shared, "size")).toHaveCount(1);
   await expect(policy(unavailable, "append").getByRole("button", { name: "Required" })).toHaveAttribute("aria-pressed", "true");

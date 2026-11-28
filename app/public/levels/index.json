@@ -372,9 +372,9 @@
         "colocar un bloque de estructura, seleccionar una operación y ejecutarla"
       ],
       "reinforces": [
-        "read initial state",
-        "read goal state",
-        "top element of a stack"
+        "leer el estado inicial",
+        "leer el estado objetivo",
+        "elemento del tope de una pila"
       ],
       "messages": [
         {
@@ -382,10 +382,10 @@
           "title": "Coloca el bloque de pila y usa su operación",
           "body": "Primero mira el tablero inicial y el objetivo. La pila A tiene un solo elemento y la meta es quitarlo. Arrastra la estructura A al programa, abre su menú de acciones, elige la única operación disponible y luego presiona Jugar para ver qué ocurre. Así es como el software aplica acciones sobre estructuras de datos.",
           "concepts": [
-            "structure block",
-            "structure operation",
-            "run",
-            "top value"
+            "bloque de estructura",
+            "operación de estructura",
+            "ejecutar",
+            "valor del tope"
           ]
         },
         {
@@ -394,8 +394,8 @@
           "body": "Este primer nivel solo usa una acción de pila. Coloca A, abre su menú, selecciona la operación disponible y juega el programa para quitar el único elemento.",
           "concepts": [
             "POP",
-            "structure operation",
-            "run"
+            "operación de estructura",
+            "ejecutar"
           ]
         },
         {
@@ -403,9 +403,9 @@
           "title": "Haz coincidir la diferencia visible exacta",
           "body": "El tablero objetivo muestra una pila vacía. Usa la acción de pila disponible en el bloque, vuelve a jugar y observa el tablero.",
           "concepts": [
-            "goal comparison",
-            "top element",
-            "single operation"
+            "comparación con el objetivo",
+            "elemento del tope",
+            "una sola operación"
           ]
         }
       ]
@@ -415,9 +415,9 @@
         "colocar un bloque de estructura, seleccionar una operación y ejecutarla"
       ],
       "reinforces": [
-        "read initial state",
-        "read goal state",
-        "top element of a stack"
+        "leer el estado inicial",
+        "leer el estado objetivo",
+        "elemento del tope de una pila"
       ],
       "messages": [
         {
@@ -425,10 +425,10 @@
           "title": "Coloca el bloque de pila y usa su operación",
           "body": "Primero mira el tablero inicial y el objetivo. La pila A tiene un solo elemento y la meta es quitarlo. Arrastra la estructura A al programa, abre su menú de acciones, elige la única operación disponible y luego presiona Jugar para ver qué ocurre. Así es como el software aplica acciones sobre estructuras de datos.",
           "concepts": [
-            "structure block",
-            "structure operation",
-            "run",
-            "top value"
+            "bloque de estructura",
+            "operación de estructura",
+            "ejecutar",
+            "valor del tope"
           ]
         },
         {
@@ -437,8 +437,8 @@
           "body": "Este primer nivel solo usa una acción de pila. Coloca A, abre su menú, selecciona la operación disponible y juega el programa para quitar el único elemento.",
           "concepts": [
             "POP",
-            "structure operation",
-            "run"
+            "operación de estructura",
+            "ejecutar"
           ]
         },
         {
@@ -446,9 +446,9 @@
           "title": "Haz coincidir la diferencia visible exacta",
           "body": "El tablero objetivo muestra una pila vacía. Usa la acción de pila disponible en el bloque, vuelve a jugar y observa el tablero.",
           "concepts": [
-            "goal comparison",
-            "top element",
-            "single operation"
+            "comparación con el objetivo",
+            "elemento del tope",
+            "una sola operación"
           ]
         }
       ]
@@ -560,9 +560,9 @@
         "ejecución paso a paso y reinicio mientras repites una acción de pila"
       ],
       "reinforces": [
-        "observe intermediate states",
-        "repeat the same operation twice",
-        "watch execution timeline"
+        "observar estados intermedios",
+        "repetir la misma operación dos veces",
+        "seguir la línea de ejecución"
       ],
       "messages": [
         {
@@ -570,10 +570,10 @@
           "title": "Usa Paso y Reiniciar con una sola pila",
           "body": "Este nivel usa solo la pila A. La meta es vaciarla aplicando la misma acción dos veces. Construye esa solución corta y luego usa Paso para ver cómo cambia la pila un movimiento a la vez, y Reiniciar para volver al inicio.",
           "concepts": [
-            "step",
-            "reset",
-            "intermediate state",
-            "repeated action"
+            "paso",
+            "reiniciar",
+            "estado intermedio",
+            "acción repetida"
           ]
         },
         {
@@ -581,9 +581,9 @@
           "title": "Revisa la pila después del primer movimiento",
           "body": "Después de un Paso, la pila A todavía debería tener un elemento. Usa ese estado intermedio para confirmar si tu primera acción es correcta antes de terminar el nivel.",
           "concepts": [
-            "step",
-            "intermediate state",
-            "one remaining element"
+            "paso",
+            "estado intermedio",
+            "un elemento restante"
           ]
         },
         {
@@ -591,9 +591,9 @@
           "title": "Este nivel repite el mismo movimiento dos veces",
           "body": "Aquí no necesitas una segunda estructura. Coloca la acción de pila dos veces, inspecciona el tablero después de cada Paso y usa Reiniciar cuando quieras volver al estado original.",
           "concepts": [
-            "repeatable move",
-            "single structure",
-            "reset"
+            "movimiento repetible",
+            "una sola estructura",
+            "reiniciar"
           ]
         }
       ]
@@ -603,9 +603,9 @@
         "ejecución paso a paso y reinicio mientras repites una acción de pila"
       ],
       "reinforces": [
-        "observe intermediate states",
-        "repeat the same operation twice",
-        "watch execution timeline"
+        "observar estados intermedios",
+        "repetir la misma operación dos veces",
+        "seguir la línea de ejecución"
       ],
       "messages": [
         {
@@ -613,10 +613,10 @@
           "title": "Usa Paso y Reiniciar con una sola pila",
           "body": "Este nivel usa solo la pila A. La meta es vaciarla aplicando la misma acción dos veces. Construye esa solución corta y luego usa Paso para ver cómo cambia la pila un movimiento a la vez, y Reiniciar para volver al inicio.",
           "concepts": [
-            "step",
-            "reset",
-            "intermediate state",
-            "repeated action"
+            "paso",
+            "reiniciar",
+            "estado intermedio",
+            "acción repetida"
           ]
         },
         {
@@ -624,9 +624,9 @@
           "title": "Revisa la pila después del primer movimiento",
           "body": "Después de un Paso, la pila A todavía debería tener un elemento. Usa ese estado intermedio para confirmar si tu primera acción es correcta antes de terminar el nivel.",
           "concepts": [
-            "step",
-            "intermediate state",
-            "one remaining element"
+            "paso",
+            "estado intermedio",
+            "un elemento restante"
           ]
         },
         {
@@ -634,9 +634,9 @@
           "title": "Este nivel repite el mismo movimiento dos veces",
           "body": "Aquí no necesitas una segunda estructura. Coloca la acción de pila dos veces, inspecciona el tablero después de cada Paso y usa Reiniciar cuando quieras volver al estado original.",
           "concepts": [
-            "repeatable move",
-            "single structure",
-            "reset"
+            "movimiento repetible",
+            "una sola estructura",
+            "reiniciar"
           ]
         }
       ]
@@ -755,9 +755,9 @@
         "usar la descripción del nivel, la paleta izquierda y la salida para completar un nivel"
       ],
       "reinforces": [
-        "enqueue needs a value",
-        "read feedback before guessing",
-        "literal blocks can complete an action"
+        "encolar necesita un valor",
+        "leer la retroalimentación antes de adivinar",
+        "los bloques literales completan una acción"
       ],
       "messages": [
         {
@@ -765,11 +765,11 @@
           "title": "Usa la descripción, los bloques y la salida",
           "body": "Este nivel cierra la introducción. Lee primero la descripción, coloca la cola A, elige encolar y usa el bloque literal de la paleta izquierda para insertar item. Si falta algo, el área de salida te lo dirá.",
           "concepts": [
-            "description",
-            "left palette",
-            "output",
+            "descripción",
+            "paleta izquierda",
+            "salida",
             "literal",
-            "enqueue"
+            "encolar"
           ]
         },
         {
@@ -777,9 +777,9 @@
           "title": "La salida te dice qué falta",
           "body": "Si la cola no cambió, lee el área de salida antes de probar cambios al azar. En este nivel, lo más probable es que encolar todavía necesite su valor.",
           "concepts": [
-            "output feedback",
-            "missing value",
-            "enqueue"
+            "retroalimentación de salida",
+            "valor faltante",
+            "encolar"
           ]
         },
         {
@@ -787,9 +787,9 @@
           "title": "Usa el literal que pide el nivel",
           "body": "La descripción del nivel ya te dice el valor exacto que debes insertar. Arrastra el bloque literal desde la paleta izquierda al espacio vacío de la acción de la cola y vuelve a jugar.",
           "concepts": [
-            "literal block",
-            "description",
-            "exact target"
+            "bloque literal",
+            "descripción",
+            "objetivo exacto"
           ]
         }
       ]
@@ -799,9 +799,9 @@
         "usar la descripción del nivel, la paleta izquierda y la salida para completar un nivel"
       ],
       "reinforces": [
-        "enqueue needs a value",
-        "read feedback before guessing",
-        "literal blocks can complete an action"
+        "encolar necesita un valor",
+        "leer la retroalimentación antes de adivinar",
+        "los bloques literales completan una acción"
       ],
       "messages": [
         {
@@ -809,11 +809,11 @@
           "title": "Usa la descripción, los bloques y la salida",
           "body": "Este nivel cierra la introducción. Lee primero la descripción, coloca la cola A, elige encolar y usa el bloque literal de la paleta izquierda para insertar item. Si falta algo, el área de salida te lo dirá.",
           "concepts": [
-            "description",
-            "left palette",
-            "output",
+            "descripción",
+            "paleta izquierda",
+            "salida",
             "literal",
-            "enqueue"
+            "encolar"
           ]
         },
         {
@@ -821,9 +821,9 @@
           "title": "La salida te dice qué falta",
           "body": "Si la cola no cambió, lee el área de salida antes de probar cambios al azar. En este nivel, lo más probable es que encolar todavía necesite su valor.",
           "concepts": [
-            "output feedback",
-            "missing value",
-            "enqueue"
+            "retroalimentación de salida",
+            "valor faltante",
+            "encolar"
           ]
         },
         {
@@ -831,9 +831,9 @@
           "title": "Usa el literal que pide el nivel",
           "body": "La descripción del nivel ya te dice el valor exacto que debes insertar. Arrastra el bloque literal desde la paleta izquierda al espacio vacío de la acción de la cola y vuelve a jugar.",
           "concepts": [
-            "literal block",
-            "description",
-            "exact target"
+            "bloque literal",
+            "descripción",
+            "objetivo exacto"
           ]
         }
       ]
@@ -966,76 +966,76 @@
     },
     "teaching": {
       "introduces": [
-        "goal-state reading",
-        "stack top behavior",
-        "pop then push transfer"
+        "lectura del estado objetivo",
+        "comportamiento del tope de la pila",
+        "transferencia con POP y luego PUSH"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces stack transfers",
-          "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+          "title": "Este nivel introduce la transferencia entre pilas",
+          "body": "Primero lee el estado inicial y el objetivo. Con POP solo sale el valor del tope de una pila, así que este nivel consiste en mover exactamente ese elemento visible del tope hacia la otra pila con PUSH.",
           "concepts": [
-            "stack top",
+            "tope de la pila",
             "POP",
             "PUSH",
-            "goal state"
+            "estado objetivo"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Focus on the top value only",
-          "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+          "title": "Concéntrate solo en el valor del tope",
+          "body": "Si cambió más de un valor, probablemente el programa movió de más. Este nivel solo necesita que el tope actual de A termine en el tope de B.",
           "concepts": [
-            "single transfer",
-            "top element"
+            "una sola transferencia",
+            "elemento del tope"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Transfer has an order",
-          "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+          "title": "La transferencia tiene un orden",
+          "body": "En este nivel, piensa en dos acciones: primero retira de la pila de origen y luego inserta en la pila destino. El resultado debe cambiar ambas estructuras en una sola transferencia controlada.",
           "concepts": [
-            "source then target",
-            "ordered actions"
+            "origen y luego destino",
+            "acciones ordenadas"
           ]
         }
       ]
     },
     "teachingPlan": {
       "introduces": [
-        "goal-state reading",
-        "stack top behavior",
-        "pop then push transfer"
+        "lectura del estado objetivo",
+        "comportamiento del tope de la pila",
+        "transferencia con POP y luego PUSH"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces stack transfers",
-          "body": "Read the initial and goal states first. Only the top value of a stack comes out when you POP, so this level is about moving exactly that visible top element into the other stack with PUSH.",
+          "title": "Este nivel introduce la transferencia entre pilas",
+          "body": "Primero lee el estado inicial y el objetivo. Con POP solo sale el valor del tope de una pila, así que este nivel consiste en mover exactamente ese elemento visible del tope hacia la otra pila con PUSH.",
           "concepts": [
-            "stack top",
+            "tope de la pila",
             "POP",
             "PUSH",
-            "goal state"
+            "estado objetivo"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Focus on the top value only",
-          "body": "If more than one value changed, the program probably moved too much. This level only needs the current top of A to end up on top of B.",
+          "title": "Concéntrate solo en el valor del tope",
+          "body": "Si cambió más de un valor, probablemente el programa movió de más. Este nivel solo necesita que el tope actual de A termine en el tope de B.",
           "concepts": [
-            "single transfer",
-            "top element"
+            "una sola transferencia",
+            "elemento del tope"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Transfer has an order",
-          "body": "For this level, think in two actions: remove from the source stack first, then insert into the target stack. The result should change both structures in one controlled transfer.",
+          "title": "La transferencia tiene un orden",
+          "body": "En este nivel, piensa en dos acciones: primero retira de la pila de origen y luego inserta en la pila destino. El resultado debe cambiar ambas estructuras en una sola transferencia controlada.",
           "concepts": [
-            "source then target",
-            "ordered actions"
+            "origen y luego destino",
+            "acciones ordenadas"
           ]
         }
       ]
@@ -1169,70 +1169,70 @@
     },
     "teaching": {
       "introduces": [
-        "repeating a stack pattern",
-        "building a target state step by step"
+        "repetición de un patrón con pilas",
+        "construcción del estado objetivo paso a paso"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces repetition",
-          "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
+          "title": "Este nivel introduce la repetición",
+          "body": "La misma idea de transferencia entre pilas debe ocurrir varias veces seguidas. En lugar de pensar en una gran respuesta, piensa en un movimiento repetible que retire el tope actual de A y lo coloque en B.",
           "concepts": [
-            "repeatable pattern",
-            "stack sequence"
+            "patrón repetible",
+            "secuencia en pila"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Build the result one layer at a time",
-          "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
+          "title": "Construye el resultado capa por capa",
+          "body": "B no se llena de una sola vez. Cada transferencia crea la siguiente capa visible de la pila objetivo, así que revisa cómo debe crecer B después de cada movimiento.",
           "concepts": [
-            "incremental build",
-            "visible layers"
+            "construcción incremental",
+            "capas visibles"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Keep the same transfer rule",
-          "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
+          "title": "Mantén la misma regla de transferencia",
+          "body": "Si tu programa funciona una vez pero no para toda la pila, el problema suele ser de consistencia. La solución debe aplicar la misma idea de POP y luego PUSH hasta que A quede vacía.",
           "concepts": [
-            "consistency",
-            "repeat until empty"
+            "consistencia",
+            "repetir hasta vaciar"
           ]
         }
       ]
     },
     "teachingPlan": {
       "introduces": [
-        "repeating a stack pattern",
-        "building a target state step by step"
+        "repetición de un patrón con pilas",
+        "construcción del estado objetivo paso a paso"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces repetition",
-          "body": "The same stack transfer idea must happen several times in a row. Instead of thinking about one big answer, think about a repeatable move that removes the current top of A and places it on B.",
+          "title": "Este nivel introduce la repetición",
+          "body": "La misma idea de transferencia entre pilas debe ocurrir varias veces seguidas. En lugar de pensar en una gran respuesta, piensa en un movimiento repetible que retire el tope actual de A y lo coloque en B.",
           "concepts": [
-            "repeatable pattern",
-            "stack sequence"
+            "patrón repetible",
+            "secuencia en pila"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Build the result one layer at a time",
-          "body": "B is not filled at once. Each transfer creates the next visible layer of the target stack, so check how B should grow after every move.",
+          "title": "Construye el resultado capa por capa",
+          "body": "B no se llena de una sola vez. Cada transferencia crea la siguiente capa visible de la pila objetivo, así que revisa cómo debe crecer B después de cada movimiento.",
           "concepts": [
-            "incremental build",
-            "visible layers"
+            "construcción incremental",
+            "capas visibles"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Keep the same transfer rule",
-          "body": "If your program works once but not for the whole stack, the issue is usually consistency. The solution should apply the same POP then PUSH idea until A is empty.",
+          "title": "Mantén la misma regla de transferencia",
+          "body": "Si tu programa funciona una vez pero no para toda la pila, el problema suele ser de consistencia. La solución debe aplicar la misma idea de POP y luego PUSH hasta que A quede vacía.",
           "concepts": [
-            "consistency",
-            "repeat until empty"
+            "consistencia",
+            "repetir hasta vaciar"
           ]
         }
       ]
@@ -2441,74 +2441,74 @@
     },
     "teaching": {
       "introduces": [
-        "queue front behavior",
-        "using a stack as auxiliary memory",
-        "contrasting FIFO and LIFO"
+        "comportamiento del frente de la cola",
+        "uso de una pila como memoria auxiliar",
+        "contraste entre FIFO y LIFO"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces queue order",
-          "body": "Queues and stacks do not release values the same way. A queue removes from the front, while a stack removes from the top. This level teaches how a stack can temporarily change the order of values coming from a queue.",
+          "title": "Este nivel introduce el orden de la cola",
+          "body": "Las colas y las pilas no liberan valores de la misma forma. Una cola retira desde el frente, mientras que una pila retira desde el tope. Este nivel enseña cómo una pila puede cambiar temporalmente el orden de los valores que salen de una cola.",
           "concepts": [
-            "queue front",
-            "stack top",
+            "frente de la cola",
+            "tope de la pila",
             "FIFO vs LIFO"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Watch where values leave from",
-          "body": "If the order is wrong, the mistake is usually assuming the queue behaves like a stack. Dequeue removes the oldest visible value, not the newest one.",
+          "title": "Observa desde dónde salen los valores",
+          "body": "Si el orden es incorrecto, el error suele ser suponer que la cola se comporta como una pila. DEQUEUE retira el valor visible más antiguo, no el más reciente.",
           "concepts": [
             "DEQUEUE",
-            "oldest first"
+            "el más antiguo primero"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "The helper structure changes order",
-          "body": "The stack is not the final goal here; it is the mechanism that flips order while values pass through it. Think about what order values have after entering and leaving the helper stack.",
+          "title": "La estructura auxiliar cambia el orden",
+          "body": "Aquí la pila no es la meta final; es el mecanismo que invierte el orden mientras los valores pasan por ella. Piensa en qué orden tienen los valores después de entrar y salir de la pila auxiliar.",
           "concepts": [
-            "auxiliary structure",
-            "order reversal"
+            "estructura auxiliar",
+            "inversión del orden"
           ]
         }
       ]
     },
     "teachingPlan": {
       "introduces": [
-        "queue front behavior",
-        "using a stack as auxiliary memory",
-        "contrasting FIFO and LIFO"
+        "comportamiento del frente de la cola",
+        "uso de una pila como memoria auxiliar",
+        "contraste entre FIFO y LIFO"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces queue order",
-          "body": "Queues and stacks do not release values the same way. A queue removes from the front, while a stack removes from the top. This level teaches how a stack can temporarily change the order of values coming from a queue.",
+          "title": "Este nivel introduce el orden de la cola",
+          "body": "Las colas y las pilas no liberan valores de la misma forma. Una cola retira desde el frente, mientras que una pila retira desde el tope. Este nivel enseña cómo una pila puede cambiar temporalmente el orden de los valores que salen de una cola.",
           "concepts": [
-            "queue front",
-            "stack top",
+            "frente de la cola",
+            "tope de la pila",
             "FIFO vs LIFO"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Watch where values leave from",
-          "body": "If the order is wrong, the mistake is usually assuming the queue behaves like a stack. Dequeue removes the oldest visible value, not the newest one.",
+          "title": "Observa desde dónde salen los valores",
+          "body": "Si el orden es incorrecto, el error suele ser suponer que la cola se comporta como una pila. DEQUEUE retira el valor visible más antiguo, no el más reciente.",
           "concepts": [
             "DEQUEUE",
-            "oldest first"
+            "el más antiguo primero"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "The helper structure changes order",
-          "body": "The stack is not the final goal here; it is the mechanism that flips order while values pass through it. Think about what order values have after entering and leaving the helper stack.",
+          "title": "La estructura auxiliar cambia el orden",
+          "body": "Aquí la pila no es la meta final; es el mecanismo que invierte el orden mientras los valores pasan por ella. Piensa en qué orden tienen los valores después de entrar y salir de la pila auxiliar.",
           "concepts": [
-            "auxiliary structure",
-            "order reversal"
+            "estructura auxiliar",
+            "inversión del orden"
           ]
         }
       ]
@@ -2637,7 +2637,7 @@
         {
           "trigger": "level_start",
           "title": "La lista trabaja por ambos extremos",
-          "body": "A diferencia de stack y queue, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
+          "body": "A diferencia de la pila y la cola, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
           "concepts": [
             "APPEND",
             "PREPEND",
@@ -2677,7 +2677,7 @@
         {
           "trigger": "level_start",
           "title": "La lista trabaja por ambos extremos",
-          "body": "A diferencia de stack y queue, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
+          "body": "A diferencia de la pila y la cola, aquí puedes decidir si el nuevo valor entra por el inicio o por el final. Usa esa flexibilidad para reproducir la secuencia objetivo.",
           "concepts": [
             "APPEND",
             "PREPEND",
@@ -2814,72 +2814,72 @@
     },
     "teaching": {
       "introduces": [
-        "list edge operations",
-        "first and last element as separate positions"
+        "operaciones en los extremos de la lista",
+        "primer y último elemento como posiciones distintas"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces list edges",
-          "body": "A list lets you act on the first and last positions directly. This level teaches the difference between trimming the left edge and trimming the right edge without disturbing the middle values.",
+          "title": "Este nivel introduce los extremos de la lista",
+          "body": "Una lista permite actuar directamente sobre la primera y la última posición. Este nivel enseña la diferencia entre recortar el extremo izquierdo y el derecho sin alterar los valores del medio.",
           "concepts": [
             "REMOVE_FIRST",
             "REMOVE_LAST",
-            "list edges"
+            "extremos de la lista"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Preserve the middle",
-          "body": "The center of the list should survive unchanged. If the middle values moved or disappeared, the operation sequence trimmed more than the two outer positions.",
+          "title": "Conserva el interior",
+          "body": "El centro de la lista debe quedar sin cambios. Si los valores del medio se movieron o desaparecieron, la secuencia de operaciones recortó más que las dos posiciones externas.",
           "concepts": [
-            "middle values",
-            "edge-only changes"
+            "valores del medio",
+            "cambios solo en los extremos"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Each edge is a different position",
-          "body": "This level is not about general stack or queue movement. It is about targeting the current first item and the current last item of the same structure.",
+          "title": "Cada extremo es una posición distinta",
+          "body": "Este nivel no trata de movimientos generales de pila o cola. Se trata de actuar sobre el primer y el último elemento actuales de la misma estructura.",
           "concepts": [
-            "first position",
-            "last position"
+            "primera posición",
+            "última posición"
           ]
         }
       ]
     },
     "teachingPlan": {
       "introduces": [
-        "list edge operations",
-        "first and last element as separate positions"
+        "operaciones en los extremos de la lista",
+        "primer y último elemento como posiciones distintas"
       ],
       "messages": [
         {
           "trigger": "level_start",
-          "title": "This level introduces list edges",
-          "body": "A list lets you act on the first and last positions directly. This level teaches the difference between trimming the left edge and trimming the right edge without disturbing the middle values.",
+          "title": "Este nivel introduce los extremos de la lista",
+          "body": "Una lista permite actuar directamente sobre la primera y la última posición. Este nivel enseña la diferencia entre recortar el extremo izquierdo y el derecho sin alterar los valores del medio.",
           "concepts": [
             "REMOVE_FIRST",
             "REMOVE_LAST",
-            "list edges"
+            "extremos de la lista"
           ]
         },
         {
           "trigger": "first_failure",
-          "title": "Preserve the middle",
-          "body": "The center of the list should survive unchanged. If the middle values moved or disappeared, the operation sequence trimmed more than the two outer positions.",
+          "title": "Conserva el interior",
+          "body": "El centro de la lista debe quedar sin cambios. Si los valores del medio se movieron o desaparecieron, la secuencia de operaciones recortó más que las dos posiciones externas.",
           "concepts": [
-            "middle values",
-            "edge-only changes"
+            "valores del medio",
+            "cambios solo en los extremos"
           ]
         },
         {
           "trigger": "repeated_failure",
-          "title": "Each edge is a different position",
-          "body": "This level is not about general stack or queue movement. It is about targeting the current first item and the current last item of the same structure.",
+          "title": "Cada extremo es una posición distinta",
+          "body": "Este nivel no trata de movimientos generales de pila o cola. Se trata de actuar sobre el primer y el último elemento actuales de la misma estructura.",
           "concepts": [
-            "first position",
-            "last position"
+            "primera posición",
+            "última posición"
           ]
         }
       ]
@@ -3469,7 +3469,7 @@
     },
     "teachingPlan": {
       "introduces": [
-        "Integración final de stack, queue y list con una estrategia compuesta"
+        "Integración final de pila, cola y lista con una estrategia compuesta"
       ],
       "reinforces": [
         "PREPEND para preservar orden desde pila",
@@ -3479,12 +3479,12 @@
       "messages": [
         {
           "trigger": "level_start",
-          "title": "Final boss: cada estructura pide un trato distinto",
+          "title": "Desafío final: cada estructura pide un trato distinto",
           "body": "La pila y la cola no pueden vaciarse de la misma manera si quieres llegar al mismo orden final en la lista. El reto es escoger la operación correcta según la semántica de origen.",
           "concepts": [
-            "stack",
-            "queue",
-            "list",
+            "pila",
+            "cola",
+            "lista",
             "estrategia"
           ]
         },
@@ -3512,7 +3512,7 @@
     },
     "teaching": {
       "introduces": [
-        "Integración final de stack, queue y list con una estrategia compuesta"
+        "Integración final de pila, cola y lista con una estrategia compuesta"
       ],
       "reinforces": [
         "PREPEND para preservar orden desde pila",
@@ -3522,12 +3522,12 @@
       "messages": [
         {
           "trigger": "level_start",
-          "title": "Final boss: cada estructura pide un trato distinto",
+          "title": "Desafío final: cada estructura pide un trato distinto",
           "body": "La pila y la cola no pueden vaciarse de la misma manera si quieres llegar al mismo orden final en la lista. El reto es escoger la operación correcta según la semántica de origen.",
           "concepts": [
-            "stack",
-            "queue",
-            "list",
+            "pila",
+            "cola",
+            "lista",
             "estrategia"
           ]
         },

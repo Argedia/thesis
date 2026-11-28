@@ -45,7 +45,10 @@ for (const locale of [
 test("author rules synchronize between code and visual controls", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("visual-data-structures-language", "en");
-    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: { "editor-basics": true } }));
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "editor-basics": true,
+      "editor-drafts-basics": true
+    } }));
     localStorage.setItem("visual-data-structures-editor-drafts-v2", JSON.stringify([{
       id: "rule-test", name: "Rule test", updatedAt: "2026-01-01T00:00:00.000Z",
       snapshot: {
@@ -67,7 +70,13 @@ test("author rules synchronize between code and visual controls", async ({ page 
       }
     }]));
   });
+  await page.goto("/#/editor");
+  const draftCard = page.locator(".editor-draft-card", { hasText: "Rule test" });
+  await expect(draftCard).toHaveCSS("box-shadow", "none");
+  await draftCard.hover();
+  await expect(draftCard).toHaveCSS("box-shadow", /rgba\(53, 80, 112, 0\.16\)/);
   await page.goto("/#/editor/rule-test");
+  await expect(page.locator(".level-editor-actions .back-link")).toHaveCSS("min-width", "88px");
   await page.getByRole("button", { name: "Configure board" }).click();
   await page.getByText("Programmable validation", { exact: true }).click();
   const source = page.getByLabel("LevelScript (author only)");
@@ -222,6 +231,38 @@ test("catalog header keeps its size while catalog data loads", async ({ page }) 
 
   await page.goto("/#/play");
   await expect(page.locator(".community-topbar")).toHaveCSS("flex-shrink", "0");
+});
+
+test("editor-mode screens use the shared page background", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "settings-basics": true
+    } }));
+  });
+
+  await page.goto("/#/settings");
+  await expect(page.locator('main[data-layout-mode="editor"]')).toHaveCSS(
+    "background-color",
+    "rgb(238, 246, 255)"
+  );
+});
+
+test("catalog and settings headers own the top edge while content scrolls", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("visual-data-structures-language", "en");
+    localStorage.setItem("visual-data-structures-tutorial-progress", JSON.stringify({ completedTutorialsById: {
+      "settings-basics": true,
+      "community-basics": true
+    } }));
+  });
+
+  await page.goto("/#/settings");
+  await page.locator(".settings-shell").evaluate((element) => element.scrollTo({ top: 400 }));
+  await expect.poll(async () => (await page.locator(".settings-topbar").boundingBox())?.y ?? Infinity).toBeLessThanOrEqual(16);
+
+  await page.goto("/#/play");
+  await expect.poll(async () => (await page.locator(".community-topbar").boundingBox())?.y ?? Infinity).toBeLessThanOrEqual(16);
 });
 
 test("stateful controls expose selected and expanded states", async ({ page }) => {
