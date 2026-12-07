@@ -1,6 +1,7 @@
 {
   "name": "@thesis/app",
   "version": "0.1.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "description": "Desktop and web app for the visual data structures editor thesis project.",
   "author": "Argedia",
